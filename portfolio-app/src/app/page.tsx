@@ -1,61 +1,71 @@
-
 "use client";
+
+import { useEffect, useState } from "react";
 
 const projects = [
   {
     number: "01",
     name: "VelType",
-    subtitle: "Online Typing Platform",
+    category: "Typing Platform",
     description:
       "An interactive typing platform with structured lessons and WPM tests to improve typing speed and accuracy.",
-    tags: ["HTML", "CSS", "JavaScript"],
+    stack: ["HTML", "CSS", "JavaScript"],
     link: "https://veltype.vercel.app",
-    image: "/images/veltype-preview.png",
-    imageAlt: "VelType typing platform website preview",
+    style: "veltype",
+    previewText: "TYPE BETTER.",
+    previewSub: "Practice · Improve · Repeat",
   },
   {
     number: "02",
     name: "Bizvero",
-    subtitle: "Digital Business Platform",
+    category: "Digital Business Platform",
     description:
-      "Helping small businesses grow digitally through online catalogues, digital storefronts and optional buying features.",
-    tags: ["HTML", "CSS", "JavaScript", "Supabase"],
+      "Helping small businesses build digital catalogues, storefronts and explore online selling.",
+    stack: ["HTML", "CSS", "JavaScript", "Supabase"],
     link: "https://bizvero.vercel.app",
-    image: "/images/bizvero-preview.png",
-    imageAlt: "Bizvero digital storefront website preview",
+    style: "bizvero",
+    previewText: "YOUR BUSINESS.",
+    previewSub: "One digital storefront.",
   },
+];
+
+const stats = [
+  { number: "02", label: "Personal projects" },
+  { number: "01", label: "Internship" },
+  { number: "06", label: "Technologies" },
+  { number: "∞", label: "Always learning" },
 ];
 
 const capabilities = [
   {
+    number: "01",
     title: "Frontend Development",
-    description:
-      "Building responsive and interactive interfaces using modern web technologies.",
+    text: "Building responsive, interactive interfaces with modern web technologies.",
   },
   {
+    number: "02",
     title: "Web Development",
-    description:
-      "Creating clean, functional and user-friendly websites for the web.",
+    text: "Creating clean, functional and user-friendly websites.",
   },
   {
+    number: "03",
     title: "UI Implementation",
-    description:
-      "Turning design concepts into attractive and consistent web experiences.",
+    text: "Turning design ideas into consistent and engaging web experiences.",
   },
   {
+    number: "04",
     title: "Backend Integration",
-    description:
-      "Connecting applications with databases and backend services.",
+    text: "Connecting applications with databases and backend services.",
   },
   {
+    number: "05",
     title: "Responsive Design",
-    description:
-      "Making websites work smoothly across mobile, tablet and desktop.",
+    text: "Building experiences that work smoothly across different screen sizes.",
   },
   {
+    number: "06",
     title: "Problem Solving",
-    description:
-      "Writing organised code and solving practical development challenges.",
+    text: "Learning by solving practical development challenges.",
   },
 ];
 
@@ -72,413 +82,449 @@ const process = [
   {
     number: "01",
     title: "IDEA",
-    description: "Understand the purpose and define the project.",
+    text: "Understand the purpose and define what needs to be built.",
   },
   {
     number: "02",
     title: "PLAN",
-    description: "Structure the layout, features and user experience.",
+    text: "Structure the layout, features and user experience.",
   },
   {
     number: "03",
     title: "DEVELOP",
-    description: "Build the experience with clean, organised code.",
+    text: "Build with clean, organised and maintainable code.",
   },
   {
     number: "04",
     title: "TEST",
-    description: "Check functionality, responsiveness and performance.",
+    text: "Check functionality, responsiveness and performance.",
   },
   {
     number: "05",
     title: "DEPLOY",
-    description: "Launch the project and make it available online.",
+    text: "Launch the project and make it available online.",
   },
 ];
 
-export default function Home() {
+function Reveal({
+  children,
+  className = "",
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return <div className={`reveal ${className}`}>{children}</div>;
+}
+
+function Portrait() {
+  const [imageLoaded, setImageLoaded] = useState(true);
+
   return (
-    <main className="portfolio" id="top">
+    <div className="portrait-shell">
+      <div className="portrait-glow" />
+      <div className="portrait-frame">
+        {imageLoaded ? (
+          <img
+            src="/images/profile.jpg"
+            alt="Portrait of Santosh"
+            className="portrait-image"
+            onError={() => setImageLoaded(false)}
+          />
+        ) : (
+          <div className="portrait-placeholder">
+            <span>RS.</span>
+            <small>YOUR PORTRAIT</small>
+          </div>
+        )}
+      </div>
+      <div className="portrait-caption">
+        <span className="status-dot" />
+        <span>Focused on building for the web</span>
+      </div>
+    </div>
+  );
+}
+
+export default function Home() {
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const elements = document.querySelectorAll(".reveal");
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("revealed");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      {
+        threshold: 0.12,
+        rootMargin: "0px 0px -35px 0px",
+      }
+    );
+
+    elements.forEach((element) => observer.observe(element));
+
+    return () => observer.disconnect();
+  }, []);
+
+  const closeMenu = () => setMenuOpen(false);
+
+  return (
+    <main className="portfolio">
       {/* NAVIGATION */}
       <header className="navbar">
-        <a href="#top" className="logo" aria-label="RS home">
+        <a href="#home" className="logo" onClick={closeMenu}>
           RS<span>.</span>
         </a>
 
-        <nav className="nav-links">
-          <a href="#about">ABOUT</a>
-          <a href="#experience">EXPERIENCE</a>
-          <a href="#work">WORK</a>
-          <a href="#skills">SKILLS</a>
-          <a href="#contact" className="talk-button">
-            LET'S TALK <span>↗</span>
+        <nav className={`nav-links ${menuOpen ? "nav-open" : ""}`}>
+          <a href="#about" onClick={closeMenu}>ABOUT</a>
+          <a href="#experience" onClick={closeMenu}>EXPERIENCE</a>
+          <a href="#work" onClick={closeMenu}>WORK</a>
+          <a href="#skills" onClick={closeMenu}>SKILLS</a>
+          <a href="#contact" className="nav-contact" onClick={closeMenu}>
+            LET&apos;S TALK <span>↗</span>
           </a>
         </nav>
 
-        <a href="#work" className="mobile-menu" aria-label="View projects">
-          ☰
-        </a>
+        <button
+          className={`menu-toggle ${menuOpen ? "menu-active" : ""}`}
+          onClick={() => setMenuOpen(!menuOpen)}
+          aria-label="Toggle navigation"
+          aria-expanded={menuOpen}
+        >
+          <span />
+          <span />
+        </button>
       </header>
 
       {/* HERO */}
-      <section className="hero">
-        <div className="hero-copy">
-          <p className="eyebrow">HELLO, I'M SANTOSH</p>
+      <section className="hero" id="home">
+        <div className="hero-orb" />
 
-          <h1 className="hero-title">
-            FULL STACK
-            <br />
-            <span>WEB DEVELOPER</span>
-          </h1>
+        <div className="hero-inner">
+          <div className="hero-copy">
+            <Reveal>
+              <p className="eyebrow">
+                HELLO, I&apos;M RITVIK <span>—</span>
+              </p>
+            </Reveal>
 
-          <p className="hero-description">
-            I build modern, responsive and user-friendly web experiences
-            with a focus on thoughtful design, clean code and functionality.
-          </p>
+            <h1 className="hero-title">
+              <span className="title-line reveal">FULL STACK</span>
+              <span className="title-line reveal">WEB</span>
+              <span className="title-line title-accent reveal">
+                DEVELOPER<span className="title-dot">.</span>
+              </span>
+            </h1>
 
-          <div className="hero-actions">
-            <a href="#work" className="primary-button">
-              VIEW MY PROJECTS <span>↗</span>
-            </a>
+            <Reveal>
+              <p className="hero-description">
+                I build modern, responsive and user-friendly web experiences
+                with a focus on thoughtful design, clean code and functionality.
+              </p>
+            </Reveal>
 
-            <a href="#contact" className="text-button">
-              LET'S CONNECT
-            </a>
+            <Reveal className="hero-actions">
+              <a href="#work" className="button button-primary">
+                VIEW MY PROJECTS <span>↗</span>
+              </a>
+              <a href="#contact" className="button button-ghost">
+                LET&apos;S CONNECT
+              </a>
+            </Reveal>
+
+            <Reveal className="hero-socials">
+              <a href="https://github.com/" target="_blank" rel="noreferrer">
+                GITHUB ↗
+              </a>
+              <a href="https://linkedin.com/" target="_blank" rel="noreferrer">
+                LINKEDIN ↗
+              </a>
+              <a href="mailto:your-email@example.com">EMAIL ↗</a>
+            </Reveal>
           </div>
 
-          <div className="social-links">
-            <a href="https://github.com/" target="_blank" rel="noreferrer">
-              GitHub
-            </a>
-            <a href="https://linkedin.com/" target="_blank" rel="noreferrer">
-              LinkedIn
-            </a>
-            <a href="mailto:your-email@example.com">Email</a>
-          </div>
+          <Reveal className="hero-portrait">
+            <Portrait />
+          </Reveal>
         </div>
 
-        {/* Replace this portrait area with your own image later */}
-        <div className="hero-visual">
-          <div className="hero-glow" />
-          <div className="portrait-frame">
-            <div className="portrait-placeholder">
-              <span>RS</span>
-            </div>
-          </div>
-
-          <div className="hero-caption">
-            <span>FOCUSED ON</span>
-            <strong>BUILDING</strong>
-            <span>WEB EXPERIENCES</span>
-          </div>
+        <div className="hero-bottom">
+          <span>SCROLL TO EXPLORE</span>
+          <span className="scroll-line" />
+          <span>01 / 06</span>
         </div>
       </section>
 
       {/* STATS */}
-      <section className="stats">
-        <div className="stat">
-          <span className="stat-label">PROJECTS</span>
-          <strong>02</strong>
-          <p>Personal Projects</p>
-        </div>
-
-        <div className="stat">
-          <span className="stat-label">EXPERIENCE</span>
-          <strong>01</strong>
-          <p>Internship</p>
-        </div>
-
-        <div className="stat">
-          <span className="stat-label">TECH STACK</span>
-          <strong>06</strong>
-          <p>Technologies</p>
-        </div>
-
-        <div className="stat">
-          <span className="stat-label">MINDSET</span>
-          <strong>∞</strong>
-          <p>Always Learning</p>
+      <section className="stats-section">
+        <div className="stats-grid">
+          {stats.map((stat, index) => (
+            <Reveal className="stat" key={stat.label}>
+              <span className="stat-label">{stat.label}</span>
+              <span className="stat-number">{stat.number}</span>
+              <span className="stat-index">0{index + 1}</span>
+            </Reveal>
+          ))}
         </div>
       </section>
 
-      {/* ABOUT ME */}
-      <section className="about-section section" id="about">
-        <div className="section-label">
-          <span>01</span>
-          ABOUT ME
-        </div>
-
-        <div className="about-content">
+      {/* ABOUT */}
+      <section className="section about-section" id="about">
+        <Reveal className="section-heading">
+          <span className="section-number">01 / ABOUT</span>
           <h2>
             Turning ideas into
-            <span> digital experiences.</span>
+            <br />
+            <span className="accent-text">digital experiences.</span>
           </h2>
+        </Reveal>
 
-          <div className="about-text">
-            <p>
-              I'm a web developer interested in building modern websites
-              that are useful, intuitive and enjoyable to use.
-            </p>
+        <Reveal className="about-content">
+          <p className="about-lead">
+            I&apos;m a web developer interested in building modern websites
+            that are useful, intuitive and enjoyable to use.
+          </p>
 
-            <p>
-              I enjoy exploring new technologies, improving my development
-              skills and turning ideas into working projects. My focus is
-              on learning through practical development and continuously
-              improving the way I build for the web.
-            </p>
+          <p className="about-text">
+            I enjoy exploring new technologies, improving my development skills
+            and turning ideas into working projects. My focus is on learning
+            through practical development and continuously improving the way I
+            build for the web.
+          </p>
 
-            <a href="#skills" className="text-button">
-              EXPLORE MY SKILLS <span>↗</span>
-            </a>
-          </div>
-        </div>
+          <a href="#skills" className="text-link">
+            EXPLORE MY SKILLS <span>↗</span>
+          </a>
+        </Reveal>
       </section>
 
       {/* EXPERIENCE */}
-      <section className="experience-section section" id="experience">
-        <div className="section-top">
-          <div className="section-label">
-            <span>02</span>
-            EXPERIENCE
-          </div>
-        </div>
+      <section className="section experience-section" id="experience">
+        <Reveal className="section-heading section-heading-row">
+          <span className="section-number">02 / EXPERIENCE</span>
+          <span className="section-side-label">LEARNING THROUGH PRACTICE</span>
+        </Reveal>
 
-        <article className="experience-card">
-          <div className="experience-left">
-            <span className="experience-type">INTERNSHIP</span>
-            <h2>Rainbow Media Tech</h2>
+        <Reveal className="experience-card">
+          <div className="experience-meta">
+            <span className="experience-tag">INTERNSHIP</span>
+            <span className="experience-number">01</span>
+          </div>
+
+          <div className="experience-main">
+            <h3>Rainbow Media Tech</h3>
             <p className="experience-role">
-              SEO Expert · Frontend Development · Backend System Design
+              SEO · Frontend Development · Backend System Design
             </p>
-          </div>
-
-          <div className="experience-right">
-            <p>
+            <p className="experience-description">
               Gained practical exposure to website optimisation, frontend
-              development and backend system design while working with
-              digital tools and real-world development practices.
+              development and backend system design while working with digital
+              tools and real-world development practices.
             </p>
 
             <div className="experience-tags">
               <span>SEO</span>
               <span>Frontend</span>
-              <span>Backend System Design</span>
+              <span>System Design</span>
             </div>
           </div>
-        </article>
+        </Reveal>
       </section>
 
-      {/* FEATURED WORK */}
+      {/* PROJECTS */}
       <section className="section work-section" id="work">
-        <div className="section-top">
-          <div className="section-label">
-            <span>03</span>
-            FEATURED WORK
-          </div>
-
-          <span className="section-note">SELECTED PROJECTS</span>
-        </div>
+        <Reveal className="section-heading section-heading-row">
+          <span className="section-number">03 / SELECTED WORK</span>
+          <span className="section-side-label">PROJECTS BUILT WITH PURPOSE</span>
+        </Reveal>
 
         <div className="projects-grid">
           {projects.map((project) => (
-            <article className="project-card" key={project.number}>
+            <Reveal className="project-card" key={project.name}>
               <a
                 href={project.link}
                 target="_blank"
-                rel="noopener noreferrer"
-                className="project-image"
-                aria-label={`Visit ${project.name}`}
+                rel="noreferrer"
+                className="project-link"
               >
-                <img
-                  src={project.image}
-                  alt={project.imageAlt}
-                />
-                <span className="project-image-arrow">↗</span>
-              </a>
+                <div className={`project-visual ${project.style}`}>
+                  <div className="project-visual-top">
+                    <span>{project.name}</span>
+                    <span>↗</span>
+                  </div>
 
-              <div className="project-info">
-                <div className="project-heading">
-                  <span className="project-number">{project.number}</span>
-                  <div>
+                  <div className="project-visual-content">
+                    <span className="project-visual-kicker">
+                      DIGITAL EXPERIENCE
+                    </span>
+                    <h3>{project.previewText}</h3>
+                    <p>{project.previewSub}</p>
+                    <span className="project-visual-index">
+                      PROJECT {project.number}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="project-details">
+                  <div className="project-info">
+                    <span className="project-number">{project.number}</span>
                     <h3>{project.name}</h3>
-                    <p>{project.subtitle}</p>
-                  </div>
-                </div>
-
-                <p className="project-description">
-                  {project.description}
-                </p>
-
-                <div className="project-bottom">
-                  <div className="project-tags">
-                    {project.tags.map((tag) => (
-                      <span key={tag}>{tag}</span>
-                    ))}
+                    <p className="project-category">{project.category}</p>
                   </div>
 
-                  <a
-                    href={project.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="project-link"
-                  >
-                    LIVE PROJECT ↗
-                  </a>
+                  <div className="project-description">
+                    <p>{project.description}</p>
+                    <div className="project-stack">
+                      {project.stack.map((item) => (
+                        <span key={item}>{item}</span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="project-arrow">
+                    VIEW PROJECT <span>↗</span>
+                  </div>
                 </div>
-              </div>
-            </article>
+              </a>
+            </Reveal>
           ))}
         </div>
       </section>
 
       {/* EDUCATION */}
-      <section className="education-section section" id="education">
-        <div className="section-label">
-          <span>04</span>
-          EDUCATION
-        </div>
+      <section className="section education-section" id="education">
+        <Reveal className="section-heading section-heading-row">
+          <span className="section-number">04 / EDUCATION</span>
+          <span className="section-side-label">ACADEMIC BACKGROUND</span>
+        </Reveal>
 
-        <div className="education-content">
-          <div>
-            <span className="education-overline">ACADEMIC BACKGROUND</span>
-            <h2>Learning today.<br />Building for tomorrow.</h2>
+        <Reveal className="education-card">
+          <div className="education-top">
+            <span>UNDERGRADUATE</span>
+            <span>2027</span>
           </div>
 
-          <div className="education-details">
-            {/* Replace these details with your actual course and college */}
-            <h3>Bachelor of Science Information Technology (B.Sc.IT)</h3>
-            <p>Abhinav College of Arts, Commerce & Science /Mumbai University </p>
-            <span>Graduation Year 2027</span>
+          <h3>Bachelor of Science</h3>
+          <h4>Information Technology (B.Sc.IT)</h4>
+
+          <p className="education-institution">
+            Abhinav College of Arts, Commerce &amp; Science
+            <br />
+            Mumbai University
+          </p>
+
+          <div className="education-bottom">
+            <span>Learning today.</span>
+            <span>Building for tomorrow.</span>
           </div>
-        </div>
+        </Reveal>
       </section>
 
-      {/* CAPABILITIES + TECHNOLOGIES */}
-      <section className="skills-layout section" id="skills">
-        <div className="capabilities">
-          <div className="section-label">
-            <span>05</span>
-            CAPABILITIES
-          </div>
+      {/* SKILLS */}
+      <section className="section skills-section" id="skills">
+        <Reveal className="section-heading section-heading-row">
+          <span className="section-number">05 / CAPABILITIES</span>
+          <span className="section-side-label">WHAT I&apos;M DEVELOPING</span>
+        </Reveal>
 
+        <div className="skills-layout">
           <div className="capability-grid">
-            {capabilities.map((item, index) => (
-              <article className="capability" key={item.title}>
-                <span className="capability-number">
-                  0{index + 1}
-                </span>
-
+            {capabilities.map((capability) => (
+              <Reveal className="capability" key={capability.number}>
+                <span className="capability-number">{capability.number}</span>
                 <div>
-                  <h3>{item.title}</h3>
-                  <p>{item.description}</p>
+                  <h3>{capability.title}</h3>
+                  <p>{capability.text}</p>
                 </div>
-              </article>
-            ))}
-          </div>
-        </div>
-
-        <div className="technology-section">
-          <div className="section-label">
-            TECHNOLOGIES
-          </div>
-
-          <div className="technology-grid">
-            {technologies.map((technology, index) => (
-              <div className="technology-card" key={technology}>
-                <span>0{index + 1}</span>
-                <strong>{technology}</strong>
-              </div>
+              </Reveal>
             ))}
           </div>
 
-          <div className="learning-note">
-            <span className="learning-dot" />
-            <p>
-              Continuously learning, experimenting and improving
-              through practical projects.
+          <Reveal className="technology-panel">
+            <span className="panel-label">TECHNOLOGIES</span>
+
+            <div className="technology-list">
+              {technologies.map((technology, index) => (
+                <div className="technology" key={technology}>
+                  <span>0{index + 1}</span>
+                  <strong>{technology}</strong>
+                </div>
+              ))}
+            </div>
+
+            <p className="technology-note">
+              Continuously learning, experimenting and improving through practical
+              projects.
             </p>
-          </div>
+          </Reveal>
         </div>
       </section>
 
-      {/* DEVELOPMENT PROCESS */}
-      <section className="process-section section">
-        <div className="section-top">
-          <div className="section-label">
-            <span>06</span>
-            MY DEVELOPMENT PROCESS
-          </div>
+      {/* PROCESS */}
+      <section className="section process-section">
+        <Reveal className="section-heading section-heading-row">
+          <span className="section-number">06 / MY PROCESS</span>
+          <span className="section-side-label">FROM IDEA TO DEPLOYMENT</span>
+        </Reveal>
 
-          <span className="section-note">
-            FROM IDEA TO DEPLOYMENT
-          </span>
-        </div>
-
-        <div className="process-panel">
+        <div className="process-grid">
           {process.map((step) => (
-            <article className="process-step" key={step.number}>
+            <Reveal className="process-step" key={step.number}>
               <span className="process-number">{step.number}</span>
               <h3>{step.title}</h3>
-              <p>{step.description}</p>
-            </article>
+              <p>{step.text}</p>
+            </Reveal>
           ))}
         </div>
       </section>
 
       {/* CONTACT */}
       <section className="contact-section" id="contact">
-        <div className="contact-content">
-          <span className="contact-overline">
-            HAVE AN IDEA?
-          </span>
+        <Reveal className="contact-inner">
+          <span className="section-number">HAVE AN IDEA?</span>
 
           <h2>
-            Let's build
+            Let&apos;s build
             <br />
             <span>something meaningful.</span>
           </h2>
 
           <p>
-            I'm open to opportunities, collaborations and projects
-            that help me learn, grow and create.
+            I&apos;m open to opportunities, collaborations and projects that
+            help me learn, grow and create.
           </p>
 
-          <a
-            href="mailto: ritvikjadhav338@gmail.com.com"
-            className="primary-button"
-          >
+          <a href="mailto:your-email@example.com" className="button button-primary">
             GET IN TOUCH <span>↗</span>
           </a>
-        </div>
-
-        <div className="contact-links">
-          <a href="mailto: ritvikjadhav338@gmail.com">
-            EMAIL <span>↗</span>
-          </a>
-
-          <a href="https://github.com/" target="_blank" rel="noreferrer">
-            GITHUB <span>↗</span>
-          </a>
-
-          <a href="https://linkedin.com/" target="_blank" rel="noreferrer">
-            LINKEDIN <span>↗</span>
-          </a>
-        </div>
+        </Reveal>
       </section>
 
       {/* FOOTER */}
       <footer className="footer">
-        <a href="#top" className="logo">
+        <a href="#home" className="footer-logo">
           RS<span>.</span>
         </a>
 
-        <span>© 2026 RS. ALL RIGHTS RESERVED.</span>
-
         <div className="footer-links">
-          <a href="#about">ABOUT</a>
-          <a href="#experience">EXPERIENCE</a>
-          <a href="#work">WORK</a>
-          <a href="#top">BACK TO TOP ↑</a>
+          <a href="mailto:your-email@example.com">EMAIL ↗</a>
+          <a href="https://github.com/" target="_blank" rel="noreferrer">
+            GITHUB ↗
+          </a>
+          <a href="https://linkedin.com/" target="_blank" rel="noreferrer">
+            LINKEDIN ↗
+          </a>
+        </div>
+
+        <div className="footer-bottom">
+          <span>© 2026 RS. ALL RIGHTS RESERVED.</span>
+          <a href="#home">BACK TO TOP ↑</a>
         </div>
       </footer>
     </main>
