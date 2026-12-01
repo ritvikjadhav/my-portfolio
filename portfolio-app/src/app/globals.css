@@ -1,9 +1,5 @@
 @import "tailwindcss";
 
-/* ================================
-   DESIGN SYSTEM
-================================ */
-
 :root {
   --background: #08080b;
   --surface: #101014;
@@ -64,10 +60,6 @@ button {
   overflow: clip;
   width: 100%;
 }
-
-/* ================================
-   NAVIGATION
-================================ */
 
 .navbar {
   width: min(var(--container), calc(100% - var(--page-padding) * 2));
@@ -132,10 +124,6 @@ button {
 .menu-toggle {
   display: none;
 }
-
-/* ================================
-   HERO
-================================ */
 
 .hero {
   min-height: 650px;
