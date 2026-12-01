@@ -436,10 +436,6 @@ button {
   color: var(--purple);
 }
 
-/* ================================
-   GENERAL SECTIONS
-================================ */
-
 .section {
   width: min(var(--container), calc(100% - var(--page-padding) * 2));
   margin: 0 auto;
@@ -464,10 +460,6 @@ button {
 .accent-text {
   color: var(--purple-light);
 }
-
-/* ================================
-   ABOUT
-================================ */
 
 .about-section {
   display: grid;
@@ -521,11 +513,6 @@ button {
 .text-link:hover span {
   transform: translate(3px, -3px);
 }
-
-/* ================================
-   EXPERIENCE
-================================ */
-
 .experience-card {
   display: grid;
   grid-template-columns: 200px 1fr;
@@ -597,10 +584,6 @@ button {
   border-radius: 999px;
   font-size: 10px;
 }
-
-/* ================================
-   PROJECTS
-================================ */
 
 .projects-grid {
   display: grid;
@@ -783,11 +766,7 @@ button {
 .project-arrow span {
   color: var(--purple-light);
   font-size: 18px;
-}
 
-/* ================================
-   EDUCATION
-================================ */
 
 .education-card {
   padding: clamp(28px, 4vw, 48px);
@@ -831,10 +810,6 @@ button {
   border-top: 1px solid var(--border);
   padding-top: 20px;
 }
-
-/* ================================
-   SKILLS
-================================ */
 
 .skills-layout {
   display: grid;
@@ -915,10 +890,6 @@ button {
   margin: 18px 0 0;
 }
 
-/* ================================
-   PROCESS
-================================ */
-
 .process-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -962,10 +933,6 @@ button {
   margin: 0;
 }
 
-/* ================================
-   CONTACT
-================================ */
-
 .contact-section {
   width: min(var(--container), calc(100% - var(--page-padding) * 2));
   margin: 0 auto;
@@ -996,11 +963,6 @@ button {
   font-size: 14px;
   margin: 0 0 32px;
 }
-
-/* ================================
-   FOOTER
-================================ */
-
 .footer {
   width: min(var(--container), calc(100% - var(--page-padding) * 2));
   margin: 0 auto;
@@ -1028,10 +990,6 @@ button {
   font-size: 9px;
   letter-spacing: 1px;
 }
-
-/* ================================
-   ANIMATIONS
-================================ */
 
 .reveal {
   opacity: 0;
@@ -1081,11 +1039,6 @@ button {
 .process-step:nth-child(5) {
   transition-delay: 0.24s;
 }
-
-/* ================================
-   TABLET
-================================ */
-
 @media (max-width: 950px) {
   :root {
     --page-padding: 32px;
@@ -1136,11 +1089,6 @@ button {
     border-top: 1px solid var(--border);
   }
 }
-
-
-/* ================================
-   MOBILE
-================================ */
 
 @media (max-width: 600px) {
   :root {
@@ -1543,8 +1491,6 @@ button {
     font-size: 13px;
   }
 
-  /* Process: tidy two-column mobile grid */
-
   .process-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     border-radius: 14px;
@@ -1631,10 +1577,6 @@ button {
   }
 }
 
-/* ================================
-   SMALL PHONES
-================================ */
-
 @media (max-width: 380px) {
   :root {
     --page-padding: 18px;
@@ -1656,10 +1598,6 @@ button {
     padding: 18px 14px;
   }
 }
-
-/* ================================
-   ACCESSIBILITY
-================================ */
 
 @media (prefers-reduced-motion: reduce) {
   *,
