@@ -1620,12 +1620,17 @@ button {
    PREMIUM MOTION & VISUAL POLISH
    ========================================= */
 
-/* HERO — SINGLE FLOWING PURPLE LIGHT STROKE */
+
+/* =========================================
+   HERO — SINGLE FLOWING PURPLE LIGHT CURVE
+   ========================================= */
 
 .hero {
   isolation: isolate;
   overflow: hidden;
 }
+
+/* Static base curve */
 
 .hero::before {
   content: "";
@@ -1638,39 +1643,40 @@ button {
   left: -10%;
   top: 0;
 
-  opacity: 0.7;
+  transform: translateY(22px);
+  opacity: 0.55;
 
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 720' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23a477ff' stop-opacity='0.04'/%3E%3Cstop offset='0.28' stop-color='%23a477ff' stop-opacity='0.65'/%3E%3Cstop offset='0.55' stop-color='%23d0b5ff' stop-opacity='0.9'/%3E%3Cstop offset='0.78' stop-color='%238b5be8' stop-opacity='0.55'/%3E%3Cstop offset='1' stop-color='%23a477ff' stop-opacity='0.04'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M-60 485 C180 285 330 620 590 455 S1010 230 1500 390' fill='none' stroke='url(%23g)' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 720' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23a477ff' stop-opacity='.04'/%3E%3Cstop offset='.28' stop-color='%23a477ff' stop-opacity='.65'/%3E%3Cstop offset='.55' stop-color='%23d0b5ff' stop-opacity='.9'/%3E%3Cstop offset='.78' stop-color='%238b5be8' stop-opacity='.55'/%3E%3Cstop offset='1' stop-color='%23a477ff' stop-opacity='.04'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M-60 485 C180 285 330 620 590 455 S1010 230 1500 390' fill='none' stroke='url(%23g)' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
 
   background-repeat: no-repeat;
   background-position: center;
   background-size: 100% 100%;
-
-  filter:
-    drop-shadow(0 0 5px rgba(164, 119, 255, 0.45))
-    drop-shadow(0 0 18px rgba(164, 119, 255, 0.25));
-
-  transform-origin: center;
-  animation: heroCurveFlow 18s ease-in-out infinite alternate;
 }
 
-@keyframes heroCurveFlow {
-  0% {
-    transform: translate3d(-0.5%, 0, 0) scaleY(0.98);
-    opacity: 0.48;
-  }
+/* Moving glow — follows the exact same curve */
 
-  50% {
-    opacity: 0.78;
-  }
+.hero::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
 
-  100% {
-    transform: translate3d(0.5%, -5px, 0) scaleY(1.02);
-    opacity: 0.62;
-  }
+  width: 120%;
+  height: 100%;
+  left: -10%;
+  top: 0;
+
+  transform: translateY(22px);
+
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 720' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cfilter id='glow' x='-100%25' y='-100%25' width='300%25' height='300%25'%3E%3CfeGaussianBlur stdDeviation='3.5'/%3E%3C/filter%3E%3C/defs%3E%3Cpath d='M-60 485 C180 285 330 620 590 455 S1010 230 1500 390' fill='none' stroke='%23b995ff' stroke-width='7' stroke-linecap='round' stroke-dasharray='115 4000' filter='url(%23glow)' opacity='.75'%3E%3Canimate attributeName='stroke-dashoffset' from='0' to='-1900' dur='10s' repeatCount='indefinite'/%3E%3C/path%3E%3Cpath d='M-60 485 C180 285 330 620 590 455 S1010 230 1500 390' fill='none' stroke='%23e0caff' stroke-width='2' stroke-linecap='round' stroke-dasharray='115 4000'%3E%3Canimate attributeName='stroke-dashoffset' from='0' to='-1900' dur='10s' repeatCount='indefinite'/%3E%3C/path%3E%3C/svg%3E");
+
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% 100%;
 }
 
-/* Existing ambient glow */
+
+/* AMBIENT HERO GLOW */
 
 .hero-orb {
   animation: ambientGlow 9s ease-in-out infinite alternate;
@@ -1688,7 +1694,10 @@ button {
   }
 }
 
-/* PORTRAIT — SUBTLE FLOAT */
+
+/* =========================================
+   PORTRAIT — SUBTLE FLOAT
+   ========================================= */
 
 .portrait-shell {
   animation: portraitFloat 7s ease-in-out infinite;
@@ -1714,7 +1723,10 @@ button {
   transform: scale(1.08);
 }
 
-/* NAVIGATION — REFINED UNDERLINE */
+
+/* =========================================
+   NAVIGATION — REFINED UNDERLINE
+   ========================================= */
 
 .nav-links > a:not(.nav-contact) {
   position: relative;
@@ -1738,11 +1750,15 @@ button {
   transform-origin: left;
 }
 
-/* BUTTONS — SMOOTHER INTERACTION */
+
+/* =========================================
+   BUTTONS — SMOOTHER INTERACTION
+   ========================================= */
 
 .button {
   position: relative;
   overflow: hidden;
+
   transition:
     transform 0.3s cubic-bezier(0.2, 0.7, 0.3, 1),
     background 0.3s ease,
@@ -1758,7 +1774,10 @@ button {
   box-shadow: 0 5px 22px rgba(164, 119, 255, 0.08);
 }
 
-/* PROJECT CARDS — SOFT PURPLE LIGHTING */
+
+/* =========================================
+   PROJECT CARDS — SOFT PURPLE LIGHTING
+   ========================================= */
 
 .project-card {
   transition:
@@ -1782,7 +1801,10 @@ button {
   transform: translate(4px, -4px);
 }
 
-/* PROCESS — SUBTLE DESKTOP CONNECTING LINE */
+
+/* =========================================
+   PROCESS — DESKTOP CONNECTING LINE
+   ========================================= */
 
 @media (min-width: 951px) {
   .process-grid {
@@ -1823,7 +1845,10 @@ button {
   }
 }
 
-/* CAPABILITIES — NATURAL STAGGER */
+
+/* =========================================
+   CAPABILITIES — NATURAL STAGGER
+   ========================================= */
 
 .capability:nth-child(2) {
   transition-delay: 0.08s;
@@ -1845,7 +1870,10 @@ button {
   transition-delay: 0.24s;
 }
 
-/* EXPERIENCE & EDUCATION — REFINED HOVER */
+
+/* =========================================
+   EXPERIENCE & EDUCATION — HOVER
+   ========================================= */
 
 .experience-card,
 .education-card,
@@ -1862,7 +1890,10 @@ button {
   box-shadow: 0 14px 45px rgba(0, 0, 0, 0.16);
 }
 
-/* TEXT LINKS */
+
+/* =========================================
+   TEXT LINKS
+   ========================================= */
 
 .text-link {
   transition: color 0.3s ease;
@@ -1872,23 +1903,43 @@ button {
   color: var(--white);
 }
 
-/* MOBILE REFINEMENTS */
+
+/* =========================================
+   TABLET REFINEMENTS
+   ========================================= */
 
 @media (max-width: 950px) {
-  .hero::before {
+  .hero::before,
+  .hero::after {
     width: 145%;
     left: -22.5%;
+  }
+
+  .hero::before {
     opacity: 0.48;
   }
 }
 
+
+/* =========================================
+   MOBILE REFINEMENTS
+   ========================================= */
+
 @media (max-width: 600px) {
-  .hero::before {
+  .hero::before,
+  .hero::after {
     width: 175%;
     height: 75%;
     left: -37.5%;
     top: 12%;
+  }
+
+  .hero::before {
     opacity: 0.3;
+  }
+
+  .hero::after {
+    transform: translateY(14px);
   }
 
   .hero-orb {
@@ -1913,10 +1964,16 @@ button {
   }
 }
 
-/* ACCESSIBILITY — REDUCED MOTION */
+
+/* =========================================
+   ACCESSIBILITY — REDUCED MOTION
+   ========================================= */
 
 @media (prefers-reduced-motion: reduce) {
-  .hero::before,
+  .hero::after {
+    display: none;
+  }
+
   .hero-orb,
   .portrait-shell {
     animation: none !important;
@@ -1925,48 +1982,5 @@ button {
   .process-grid::before {
     transition: none !important;
     transform: none !important;
-  }
-}
-
-/* HERO CURVE — refined position */
-.hero {
-  isolation: isolate;
-  overflow: hidden;
-}
-
-/* Static, subtle purple curve */
-.hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  transform: translateY(22px);
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: 100% 100%;
-  animation: none;
-  opacity: 1;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1500 700' preserveAspectRatio='none'%3E%3Cpath d='M-60 485 C180 285 330 620 590 455 S1010 230 1500 390' fill='none' stroke='%238c65d0' stroke-width='1.5' opacity='.32'/%3E%3C/svg%3E");
-}
-
-/* Moving glow segment */
-.hero::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  transform: translateY(22px);
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: 100% 100%;
-  opacity: .95;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1500 700' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cfilter id='glow' x='-100%25' y='-100%25' width='300%25' height='300%25'%3E%3CfeGaussianBlur stdDeviation='4'/%3E%3C/filter%3E%3C/defs%3E%3Cpath d='M-60 485 C180 285 330 620 590 455 S1010 230 1500 390' fill='none' stroke='%23b995ff' stroke-width='5' stroke-linecap='round' stroke-dasharray='150 1650' filter='url(%23glow)' opacity='.9'%3E%3Canimate attributeName='stroke-dashoffset' from='0' to='-1800' dur='5s' repeatCount='indefinite'/%3E%3C/path%3E%3Cpath d='M-60 485 C180 285 330 620 590 455 S1010 230 1500 390' fill='none' stroke='%23e0caff' stroke-width='1.8' stroke-linecap='round' stroke-dasharray='150 1650'%3E%3Canimate attributeName='stroke-dashoffset' from='0' to='-1800' dur='5s' repeatCount='indefinite'/%3E%3C/path%3E%3C/svg%3E");
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero::after {
-    display: none;
   }
 }
