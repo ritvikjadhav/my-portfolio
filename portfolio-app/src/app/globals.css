@@ -2058,3 +2058,422 @@ button {
     transform: none !important;
   }
 }
+
+/* =========================================
+   PORTRAIT — PREMIUM ORBITAL COMPOSITION
+   ========================================= */
+
+.portrait-shell {
+  position: relative;
+  isolation: isolate;
+  z-index: 1;
+}
+
+/* Ambient purple lighting */
+
+.portrait-glow {
+  position: absolute;
+  z-index: 0;
+  inset: 2% -28%;
+
+  background: radial-gradient(
+    ellipse at center,
+    rgba(164, 119, 255, 0.34) 0%,
+    rgba(119, 65, 205, 0.16) 38%,
+    transparent 72%
+  );
+
+  filter: blur(38px);
+  pointer-events: none;
+}
+
+/* Decorative layer */
+
+.portrait-decoration {
+  position: absolute;
+  z-index: 1;
+  inset: -14% -27% 8%;
+  pointer-events: none;
+}
+
+/* Orbital circles */
+
+.portrait-orbit {
+  position: absolute;
+  top: 43%;
+  left: 50%;
+
+  aspect-ratio: 1;
+  border-radius: 50%;
+
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.portrait-orbit-outer {
+  width: 145%;
+
+  border: 1px solid rgba(164, 119, 255, 0.17);
+  border-top-color: rgba(196, 168, 255, 0.48);
+  border-right-color: rgba(164, 119, 255, 0.27);
+
+  box-shadow: 0 0 22px rgba(164, 119, 255, 0.035);
+
+  animation: portraitOrbit 42s linear infinite;
+}
+
+.portrait-orbit-inner {
+  width: 116%;
+
+  border: 1px solid rgba(164, 119, 255, 0.12);
+  border-left-color: rgba(196, 168, 255, 0.32);
+  border-bottom-color: rgba(164, 119, 255, 0.23);
+
+  animation: portraitOrbitReverse 55s linear infinite;
+}
+
+@keyframes portraitOrbit {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+@keyframes portraitOrbitReverse {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+
+  to {
+    transform: translate(-50%, -50%) rotate(-360deg);
+  }
+}
+
+/* Floating purple spheres */
+
+.portrait-sphere {
+  position: absolute;
+  display: block;
+
+  border-radius: 50%;
+
+  background: radial-gradient(
+    circle at 30% 25%,
+    #e2d0ff 0%,
+    #a477ff 25%,
+    #6335a7 65%,
+    #1b102b 100%
+  );
+
+  box-shadow:
+    0 0 18px rgba(164, 119, 255, 0.28),
+    0 0 38px rgba(119, 65, 205, 0.12);
+
+  animation: portraitSphereFloat 7s ease-in-out infinite;
+}
+
+.portrait-sphere-left {
+  width: 23px;
+  height: 23px;
+  left: 4%;
+  top: 47%;
+}
+
+.portrait-sphere-right {
+  width: 17px;
+  height: 17px;
+  right: 3%;
+  top: 68%;
+  animation-delay: -3s;
+}
+
+@keyframes portraitSphereFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+/* Small glowing stars */
+
+.portrait-star {
+  position: absolute;
+  color: #cdb2ff;
+
+  text-shadow:
+    0 0 8px rgba(196, 168, 255, 0.85),
+    0 0 20px rgba(164, 119, 255, 0.55);
+
+  animation: portraitStarGlow 3.5s ease-in-out infinite;
+}
+
+.portrait-star-one {
+  top: 13%;
+  right: 14%;
+  font-size: 23px;
+}
+
+.portrait-star-two {
+  top: 72%;
+  left: 11%;
+  font-size: 17px;
+  animation-delay: -1.5s;
+}
+
+.portrait-star-three {
+  bottom: 12%;
+  right: 18%;
+  font-size: 13px;
+  animation-delay: -2.4s;
+}
+
+@keyframes portraitStarGlow {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.85);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+/* Desktop floating labels */
+
+.portrait-label {
+  position: absolute;
+  z-index: 2;
+
+  color: rgba(220, 204, 255, 0.9);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  white-space: nowrap;
+}
+
+.portrait-label-left {
+  left: -19%;
+  top: 27%;
+}
+
+.portrait-label-left b {
+  color: var(--purple-light);
+  margin: 0 3px;
+}
+
+.portrait-label-right {
+  right: -21%;
+  top: 54%;
+
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  padding: 11px 13px;
+
+  border: 1px solid rgba(164, 119, 255, 0.24);
+  border-radius: 999px;
+
+  background: rgba(13, 10, 20, 0.72);
+  backdrop-filter: blur(10px);
+
+  font-size: 8px;
+  line-height: 1.6;
+  letter-spacing: 1px;
+}
+
+.portrait-label-dot {
+  width: 9px;
+  height: 9px;
+  flex: 0 0 9px;
+
+  border-radius: 50%;
+  background: var(--purple);
+
+  box-shadow: 0 0 13px rgba(164, 119, 255, 0.85);
+}
+
+/* Keep the actual photo above the decoration */
+
+.portrait-frame {
+  position: relative;
+  z-index: 2;
+}
+
+.portrait-caption {
+  position: relative;
+  z-index: 3;
+}
+
+/* =========================================
+   TABLET — REDUCE DECORATIVE ELEMENTS
+   ========================================= */
+
+@media (max-width: 950px) {
+  .portrait-decoration {
+    inset: -10% -15% 5%;
+  }
+
+  .portrait-label {
+    display: none;
+  }
+
+  .portrait-orbit-outer {
+    width: 150%;
+  }
+
+  .portrait-orbit-inner {
+    width: 120%;
+  }
+
+  .portrait-sphere-left {
+    width: 18px;
+    height: 18px;
+  }
+
+  .portrait-sphere-right {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+/* =========================================
+   MOBILE — PRECISE PORTRAIT COMPOSITION
+   ========================================= */
+
+@media (max-width: 600px) {
+  .portrait-shell {
+    width: min(62vw, 240px);
+    margin: 0 auto;
+  }
+
+  .portrait-decoration {
+    inset: -12% -8% 5%;
+  }
+
+  .portrait-glow {
+    inset: 0 -22%;
+
+    background: radial-gradient(
+      ellipse at center,
+      rgba(164, 119, 255, 0.32) 0%,
+      rgba(119, 65, 205, 0.14) 42%,
+      transparent 74%
+    );
+
+    filter: blur(30px);
+  }
+
+  .portrait-orbit {
+    top: 42%;
+  }
+
+  .portrait-orbit-outer {
+    width: 145%;
+    border-color: rgba(164, 119, 255, 0.15);
+    border-top-color: rgba(196, 168, 255, 0.42);
+  }
+
+  .portrait-orbit-inner {
+    width: 116%;
+  }
+
+  .portrait-sphere-left {
+    width: 17px;
+    height: 17px;
+    left: -3%;
+    top: 47%;
+  }
+
+  .portrait-sphere-right {
+    width: 13px;
+    height: 13px;
+    right: -3%;
+    top: 67%;
+  }
+
+  .portrait-star-one {
+    top: 11%;
+    right: 9%;
+    font-size: 19px;
+  }
+
+  .portrait-star-two {
+    top: 72%;
+    left: 5%;
+    font-size: 14px;
+  }
+
+  .portrait-star-three {
+    bottom: 11%;
+    right: 12%;
+    font-size: 11px;
+  }
+
+  .portrait-label-left {
+    display: block;
+    top: -25px;
+    left: 2px;
+    font-size: 8px;
+    letter-spacing: 1.6px;
+  }
+
+  .portrait-label-right {
+    display: none;
+  }
+
+  .portrait-frame {
+    z-index: 2;
+  }
+
+  .portrait-caption {
+    margin-top: 18px;
+    font-size: 9px;
+    white-space: nowrap;
+  }
+}
+
+/* Extra-small phones */
+
+@media (max-width: 380px) {
+  .portrait-shell {
+    width: min(62vw, 220px);
+  }
+
+  .portrait-orbit-outer {
+    width: 140%;
+  }
+
+  .portrait-orbit-inner {
+    width: 112%;
+  }
+
+  .portrait-sphere-left {
+    width: 14px;
+    height: 14px;
+  }
+
+  .portrait-sphere-right {
+    width: 11px;
+    height: 11px;
+  }
+}
+
+/* =========================================
+   ACCESSIBILITY
+   ========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .portrait-orbit,
+  .portrait-sphere,
+  .portrait-star {
+    animation: none !important;
+  }
+}
