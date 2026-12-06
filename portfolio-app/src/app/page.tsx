@@ -125,8 +125,8 @@ function Portrait() {
       <div className="portrait-frame">
         {imageLoaded ? (
           <img
-            src="/images/profile.jpg"
-            alt="Portrait of Santosh"
+            src="public/profile.png"
+            alt="Portrait of Ritvik"
             className="portrait-image"
             onError={() => setImageLoaded(false)}
           />
@@ -239,13 +239,13 @@ export default function Home() {
             </Reveal>
 
             <Reveal className="hero-socials">
-              <a href="https://github.com/" target="_blank" rel="noreferrer">
+              <a href="https://github.com/ritvikjadhav" target="_blank" rel="noreferrer">
                 GITHUB ↗
               </a>
-              <a href="https://linkedin.com/" target="_blank" rel="noreferrer">
+              <a href="https://linkedin.com/ritvikjadhav" target="_blank" rel="noreferrer">
                 LINKEDIN ↗
               </a>
-              <a href="mailto:your-email@example.com">EMAIL ↗</a>
+              <a href="mailto:webriitviik@gmail.com">EMAIL ↗</a>
             </Reveal>
           </div>
 
@@ -500,7 +500,7 @@ export default function Home() {
             help me learn, grow and create.
           </p>
 
-          <a href="mailto:your-email@example.com" className="button button-primary">
+          <a href="mailto: webriitviik@gmail.com" className="button button-primary">
             GET IN TOUCH <span>↗</span>
           </a>
         </Reveal>
@@ -513,11 +513,11 @@ export default function Home() {
         </a>
 
         <div className="footer-links">
-          <a href="mailto:your-email@example.com">EMAIL ↗</a>
-          <a href="https://github.com/" target="_blank" rel="noreferrer">
+          <a href="mailto: webriitviik@gmail.com">EMAIL ↗</a>
+          <a href="https://github.com/ritvikjadhav" target="_blank" rel="noreferrer">
             GITHUB ↗
           </a>
-          <a href="https://linkedin.com/" target="_blank" rel="noreferrer">
+          <a href="https://linkedin.com/ritvikjadhav" target="_blank" rel="noreferrer">
             LINKEDIN ↗
           </a>
         </div>
