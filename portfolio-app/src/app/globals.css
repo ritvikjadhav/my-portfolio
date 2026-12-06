@@ -2526,3 +2526,48 @@ button {
     transform: none !important;
   }
 }
+
+/* =========================================
+   CAPABILITIES CURVE — FULL WIDTH + CLEARER MOTION
+   ========================================= */
+
+.skills-section {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.skills-section::after {
+  width: 100vw !important;
+  height: 100%;
+
+  left: 50% !important;
+  top: 0;
+
+  transform: translateX(-50%);
+
+  opacity: 0.82 !important;
+
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% 100%;
+
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 720' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='base' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23a477ff' stop-opacity='.2'/%3E%3Cstop offset='.5' stop-color='%23b995ff' stop-opacity='.38'/%3E%3Cstop offset='1' stop-color='%23a477ff' stop-opacity='.2'/%3E%3C/linearGradient%3E%3Cfilter id='blur'%3E%3CfeGaussianBlur stdDeviation='4'/%3E%3C/filter%3E%3C/defs%3E%3Cpath d='M-60 470 C220 190 400 590 720 380 S1120 170 1500 450' fill='none' stroke='url(%23base)' stroke-width='1.8'/%3E%3Cpath d='M-60 470 C220 190 400 590 720 380 S1120 170 1500 450' fill='none' stroke='%23b995ff' stroke-width='8' stroke-linecap='round' stroke-dasharray='150 4000' filter='url(%23blur)' opacity='.9'%3E%3Canimate attributeName='stroke-dashoffset' from='0' to='-1900' dur='13s' repeatCount='indefinite'/%3E%3C/path%3E%3Cpath d='M-60 470 C220 190 400 590 720 380 S1120 170 1500 450' fill='none' stroke='%23dfcaff' stroke-width='1.9' stroke-linecap='round' stroke-dasharray='150 4000' opacity='.95'%3E%3Canimate attributeName='stroke-dashoffset' from='0' to='-1900' dur='13s' repeatCount='indefinite'/%3E%3C/path%3E%3C/svg%3E");
+}
+
+/* Keep the same full-width alignment on mobile */
+@media (max-width: 950px) {
+  .skills-section::after {
+    width: 100vw !important;
+    left: 50% !important;
+    opacity: 0.82 !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .skills-section::after {
+    width: 100vw !important;
+    left: 50% !important;
+    opacity: 0.82 !important;
+  }
+}
