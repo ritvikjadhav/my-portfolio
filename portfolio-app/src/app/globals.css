@@ -766,7 +766,7 @@ button {
 .project-arrow span {
   color: var(--purple-light);
   font-size: 18px;
-
+}
 
 .education-card {
   padding: clamp(28px, 4vw, 48px);
