@@ -125,7 +125,7 @@ function Portrait() {
       <div className="portrait-frame">
         {imageLoaded ? (
           <img
-            src="public/profile.png"
+            src="portfolio-app/public/profile.png"
             alt="Portrait of Ritvik"
             className="portrait-image"
             onError={() => setImageLoaded(false)}
