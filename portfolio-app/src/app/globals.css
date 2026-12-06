@@ -1984,3 +1984,96 @@ button {
     transform: none !important;
   }
 }
+
+/* =========================================
+   PORTFOLIO — SECONDARY FLOWING LIGHT CURVES
+   ========================================= */
+
+/* EXPERIENCE → PROJECTS */
+
+.experience-section {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.experience-section::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+
+  width: 115%;
+  height: 100%;
+  left: -7.5%;
+  top: 0;
+
+  opacity: 0.65;
+
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% 100%;
+
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 720' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='base' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23a477ff' stop-opacity='0'/%3E%3Cstop offset='.5' stop-color='%23a477ff' stop-opacity='.22'/%3E%3Cstop offset='1' stop-color='%23a477ff' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cfilter id='blur'%3E%3CfeGaussianBlur stdDeviation='3'/%3E%3C/filter%3E%3C/defs%3E%3Cpath d='M-60 220 C220 480 390 80 700 310 S1120 530 1500 230' fill='none' stroke='url(%23base)' stroke-width='1.5'/%3E%3Cpath d='M-60 220 C220 480 390 80 700 310 S1120 530 1500 230' fill='none' stroke='%23b995ff' stroke-width='6' stroke-linecap='round' stroke-dasharray='100 4000' filter='url(%23blur)' opacity='.7'%3E%3Canimate attributeName='stroke-dashoffset' from='0' to='1900' dur='13s' repeatCount='indefinite'/%3E%3C/path%3E%3Cpath d='M-60 220 C220 480 390 80 700 310 S1120 530 1500 230' fill='none' stroke='%23dfcaff' stroke-width='1.7' stroke-linecap='round' stroke-dasharray='100 4000'%3E%3Canimate attributeName='stroke-dashoffset' from='0' to='1900' dur='13s' repeatCount='indefinite'/%3E%3C/path%3E%3C/svg%3E");
+}
+
+
+/* SKILLS → PROCESS */
+
+.skills-section {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.skills-section::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+
+  width: 115%;
+  height: 100%;
+  left: -7.5%;
+  top: 0;
+
+  opacity: 0.55;
+
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% 100%;
+
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 720' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='base' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23a477ff' stop-opacity='0'/%3E%3Cstop offset='.5' stop-color='%23a477ff' stop-opacity='.2'/%3E%3Cstop offset='1' stop-color='%23a477ff' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cfilter id='blur'%3E%3CfeGaussianBlur stdDeviation='3'/%3E%3C/filter%3E%3C/defs%3E%3Cpath d='M-60 470 C220 190 400 590 720 380 S1120 170 1500 450' fill='none' stroke='url(%23base)' stroke-width='1.5'/%3E%3Cpath d='M-60 470 C220 190 400 590 720 380 S1120 170 1500 450' fill='none' stroke='%23b995ff' stroke-width='6' stroke-linecap='round' stroke-dasharray='100 4000' filter='url(%23blur)' opacity='.7'%3E%3Canimate attributeName='stroke-dashoffset' from='0' to='-1900' dur='15s' repeatCount='indefinite'/%3E%3C/path%3E%3Cpath d='M-60 470 C220 190 400 590 720 380 S1120 170 1500 450' fill='none' stroke='%23dfcaff' stroke-width='1.7' stroke-linecap='round' stroke-dasharray='100 4000'%3E%3Canimate attributeName='stroke-dashoffset' from='0' to='-1900' dur='15s' repeatCount='indefinite'/%3E%3C/path%3E%3C/svg%3E");
+}
+
+
+/* MOBILE — KEEP THE CURVES SUBTLE */
+
+@media (max-width: 950px) {
+  .experience-section::after,
+  .skills-section::after {
+    width: 145%;
+    left: -22.5%;
+    opacity: 0.38;
+  }
+}
+
+@media (max-width: 600px) {
+  .experience-section::after,
+  .skills-section::after {
+    width: 175%;
+    left: -37.5%;
+    opacity: 0.28;
+  }
+}
+
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+  .experience-section::after,
+  .skills-section::after {
+    display: none;
+  }
+}
+
