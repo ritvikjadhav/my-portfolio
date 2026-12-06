@@ -1618,19 +1618,18 @@ button {
 
 /* =========================================
    PREMIUM MOTION & VISUAL POLISH
+   CONSOLIDATED VERSION
    ========================================= */
 
 
 /* =========================================
-   HERO — SINGLE FLOWING PURPLE LIGHT CURVE
+   HERO — ORIGINAL FLOWING PURPLE CURVE
    ========================================= */
 
 .hero {
   isolation: isolate;
   overflow: hidden;
 }
-
-/* Static base curve */
 
 .hero::before {
   content: "";
@@ -1646,14 +1645,12 @@ button {
   transform: translateY(22px);
   opacity: 0.55;
 
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 720' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23a477ff' stop-opacity='.04'/%3E%3Cstop offset='.28' stop-color='%23a477ff' stop-opacity='.65'/%3E%3Cstop offset='.55' stop-color='%23d0b5ff' stop-opacity='.9'/%3E%3Cstop offset='.78' stop-color='%238b5be8' stop-opacity='.55'/%3E%3Cstop offset='1' stop-color='%23a477ff' stop-opacity='.04'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M-60 485 C180 285 330 620 590 455 S1010 230 1500 390' fill='none' stroke='url(%23g)' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 720' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='base' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23a477ff' stop-opacity='.12'/%3E%3Cstop offset='.28' stop-color='%23a477ff' stop-opacity='.55'/%3E%3Cstop offset='.55' stop-color='%23d0b5ff' stop-opacity='.7'/%3E%3Cstop offset='.78' stop-color='%238b5be8' stop-opacity='.5'/%3E%3Cstop offset='1' stop-color='%23a477ff' stop-opacity='.12'/%3E%3C/linearGradient%3E%3Cfilter id='soft' x='-20%25' y='-100%25' width='140%25' height='300%25'%3E%3CfeGaussianBlur stdDeviation='1.5'/%3E%3C/filter%3E%3C/defs%3E%3Cpath d='M-60 485 C180 285 330 620 590 455 S1010 230 1500 390' fill='none' stroke='%23a477ff' stroke-width='4' opacity='.12' filter='url(%23soft)'/%3E%3Cpath d='M-60 485 C180 285 330 620 590 455 S1010 230 1500 390' fill='none' stroke='url(%23base)' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
 
   background-repeat: no-repeat;
   background-position: center;
   background-size: 100% 100%;
 }
-
-/* Moving glow — follows the exact same curve */
 
 .hero::after {
   content: "";
@@ -1668,7 +1665,7 @@ button {
 
   transform: translateY(22px);
 
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 720' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cfilter id='glow' x='-100%25' y='-100%25' width='300%25' height='300%25'%3E%3CfeGaussianBlur stdDeviation='3.5'/%3E%3C/filter%3E%3C/defs%3E%3Cpath d='M-60 485 C180 285 330 620 590 455 S1010 230 1500 390' fill='none' stroke='%23b995ff' stroke-width='7' stroke-linecap='round' stroke-dasharray='115 4000' filter='url(%23glow)' opacity='.75'%3E%3Canimate attributeName='stroke-dashoffset' from='0' to='-1900' dur='10s' repeatCount='indefinite'/%3E%3C/path%3E%3Cpath d='M-60 485 C180 285 330 620 590 455 S1010 230 1500 390' fill='none' stroke='%23e0caff' stroke-width='2' stroke-linecap='round' stroke-dasharray='115 4000'%3E%3Canimate attributeName='stroke-dashoffset' from='0' to='-1900' dur='10s' repeatCount='indefinite'/%3E%3C/path%3E%3C/svg%3E");
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 720' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='light' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23b995ff' stop-opacity='0'/%3E%3Cstop offset='.42' stop-color='%23b995ff' stop-opacity='.08'/%3E%3Cstop offset='.5' stop-color='%23dfcaff' stop-opacity='.24'/%3E%3Cstop offset='.58' stop-color='%23b995ff' stop-opacity='.08'/%3E%3Cstop offset='1' stop-color='%23b995ff' stop-opacity='0'/%3E%3Canimate attributeName='x1' values='-1;1;-1' dur='22s' repeatCount='indefinite'/%3E%3Canimate attributeName='x2' values='0;2;0' dur='22s' repeatCount='indefinite'/%3E%3C/linearGradient%3E%3Cfilter id='glow' x='-20%25' y='-100%25' width='140%25' height='300%25'%3E%3CfeGaussianBlur stdDeviation='2'/%3E%3C/filter%3E%3C/defs%3E%3Cpath d='M-60 485 C180 285 330 620 590 455 S1010 230 1500 390' fill='none' stroke='url(%23light)' stroke-width='2.5' stroke-linecap='round' filter='url(%23glow)'/%3E%3C/svg%3E");
 
   background-repeat: no-repeat;
   background-position: center;
@@ -1676,7 +1673,9 @@ button {
 }
 
 
-/* AMBIENT HERO GLOW */
+/* =========================================
+   AMBIENT HERO GLOW
+   ========================================= */
 
 .hero-orb {
   animation: ambientGlow 9s ease-in-out infinite alternate;
@@ -1901,6 +1900,70 @@ button {
 
 .text-link:hover {
   color: var(--white);
+}
+
+
+/* =========================================
+   EXPERIENCE — FULL-WIDTH REVERSE CURVE
+   ========================================= */
+
+.experience-section {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.experience-section::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+
+  width: 100vw;
+  height: 100%;
+  left: calc(50% - 50vw);
+  top: 0;
+
+  opacity: 0.52;
+
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 720' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='exp' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23a477ff' stop-opacity='.2'/%3E%3Cstop offset='.5' stop-color='%23c4a8ff' stop-opacity='.3'/%3E%3Cstop offset='1' stop-color='%23a477ff' stop-opacity='.2'/%3E%3C/linearGradient%3E%3Cfilter id='expGlow'%3E%3CfeGaussianBlur stdDeviation='2'/%3E%3C/filter%3E%3C/defs%3E%3Cpath d='M-100 220 C220 480 390 80 700 310 S1120 530 1540 230' fill='none' stroke='url(%23exp)' stroke-width='1.7'/%3E%3Cpath d='M-100 220 C220 480 390 80 700 310 S1120 530 1540 230' fill='none' stroke='%23a477ff' stroke-width='4' opacity='.12' filter='url(%23expGlow)'/%3E%3C/svg%3E");
+
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% 100%;
+}
+
+
+/* =========================================
+   CAPABILITIES — FULL-WIDTH FLOWING CURVE
+   DISTINCT SHAPE, SAME SOFT HERO-STYLE GLOW
+   ========================================= */
+
+.skills-section {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.skills-section::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+
+  /* Align to the actual viewport edges */
+  width: 100vw;
+  height: 100%;
+  left: calc(50% - 50vw);
+  top: 0;
+
+  opacity: 1;
+
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 720' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='base' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23a477ff' stop-opacity='.3'/%3E%3Cstop offset='.5' stop-color='%23c4a8ff' stop-opacity='.48'/%3E%3Cstop offset='1' stop-color='%23a477ff' stop-opacity='.3'/%3E%3C/linearGradient%3E%3ClinearGradient id='moving' gradientUnits='userSpaceOnUse' x1='-500' y1='0' x2='0' y2='0'%3E%3Cstop offset='0' stop-color='%23b995ff' stop-opacity='0'/%3E%3Cstop offset='.35' stop-color='%23b995ff' stop-opacity='.16'/%3E%3Cstop offset='.5' stop-color='%23dfcaff' stop-opacity='.52'/%3E%3Cstop offset='.65' stop-color='%23b995ff' stop-opacity='.16'/%3E%3Cstop offset='1' stop-color='%23b995ff' stop-opacity='0'/%3E%3Canimate attributeName='x1' values='-500;1440;-500' dur='22s' repeatCount='indefinite'/%3E%3Canimate attributeName='x2' values='0;1940;0' dur='22s' repeatCount='indefinite'/%3E%3C/linearGradient%3E%3Cfilter id='softGlow' x='-20%25' y='-100%25' width='140%25' height='300%25'%3E%3CfeGaussianBlur stdDeviation='3'/%3E%3C/filter%3E%3C/filter%3E%3C/defs%3E%3Cpath d='M-100 470 C180 570 350 120 650 285 C900 425 1110 555 1540 205' fill='none' stroke='url(%23base)' stroke-width='1.8' stroke-linecap='round'/%3E%3Cpath d='M-100 470 C180 570 350 120 650 285 C900 425 1110 555 1540 205' fill='none' stroke='url(%23moving)' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M-100 470 C180 570 350 120 650 285 C900 425 1110 555 1540 205' fill='none' stroke='url(%23moving)' stroke-width='7' stroke-linecap='round' filter='url(%23softGlow)' opacity='.48'/%3E%3C/svg%3E");
+
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% 100%;
 }
 
 
@@ -1918,538 +1981,11 @@ button {
   .hero::before {
     opacity: 0.48;
   }
-}
-
-
-/* =========================================
-   MOBILE REFINEMENTS
-   ========================================= */
-
-@media (max-width: 600px) {
-  .hero::before,
-  .hero::after {
-    width: 175%;
-    height: 75%;
-    left: -37.5%;
-    top: 12%;
-  }
-
-  .hero::before {
-    opacity: 0.3;
-  }
-
-  .hero::after {
-    transform: translateY(14px);
-  }
-
-  .hero-orb {
-    width: 340px;
-    height: 340px;
-    right: -170px;
-    top: 0;
-  }
-
-  .portrait-shell {
-    animation-duration: 8s;
-  }
-
-  .project-card:hover {
-    transform: translateY(-3px);
-  }
-
-  .experience-card:hover,
-  .education-card:hover,
-  .technology-panel:hover {
-    box-shadow: none;
-  }
-}
-
-
-/* =========================================
-   ACCESSIBILITY — REDUCED MOTION
-   ========================================= */
-
-@media (prefers-reduced-motion: reduce) {
-  .hero::after {
-    display: none;
-  }
-
-  .hero-orb,
-  .portrait-shell {
-    animation: none !important;
-  }
-
-  .process-grid::before {
-    transition: none !important;
-    transform: none !important;
-  }
-}
-
-/* =========================================
-   PORTFOLIO — SECONDARY FLOWING LIGHT CURVES
-   ========================================= */
-
-/* EXPERIENCE → PROJECTS */
-
-.experience-section {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-}
-
-.experience-section::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  pointer-events: none;
-
-  width: 115%;
-  height: 100%;
-  left: -7.5%;
-  top: 0;
-
-  opacity: 0.65;
-
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: 100% 100%;
-
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 720' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='base' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23a477ff' stop-opacity='0'/%3E%3Cstop offset='.5' stop-color='%23a477ff' stop-opacity='.22'/%3E%3Cstop offset='1' stop-color='%23a477ff' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cfilter id='blur'%3E%3CfeGaussianBlur stdDeviation='3'/%3E%3C/filter%3E%3C/defs%3E%3Cpath d='M-60 220 C220 480 390 80 700 310 S1120 530 1500 230' fill='none' stroke='url(%23base)' stroke-width='1.5'/%3E%3Cpath d='M-60 220 C220 480 390 80 700 310 S1120 530 1500 230' fill='none' stroke='%23b995ff' stroke-width='6' stroke-linecap='round' stroke-dasharray='100 4000' filter='url(%23blur)' opacity='.7'%3E%3Canimate attributeName='stroke-dashoffset' from='0' to='1900' dur='13s' repeatCount='indefinite'/%3E%3C/path%3E%3Cpath d='M-60 220 C220 480 390 80 700 310 S1120 530 1500 230' fill='none' stroke='%23dfcaff' stroke-width='1.7' stroke-linecap='round' stroke-dasharray='100 4000'%3E%3Canimate attributeName='stroke-dashoffset' from='0' to='1900' dur='13s' repeatCount='indefinite'/%3E%3C/path%3E%3C/svg%3E");
-}
-
-
-/* SKILLS → PROCESS */
-
-.skills-section {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-}
-
-.skills-section::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  pointer-events: none;
-
-  width: 115%;
-  height: 100%;
-  left: -7.5%;
-  top: 0;
-
-  opacity: 0.55;
-
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: 100% 100%;
-
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 720' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='base' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23a477ff' stop-opacity='0'/%3E%3Cstop offset='.5' stop-color='%23a477ff' stop-opacity='.2'/%3E%3Cstop offset='1' stop-color='%23a477ff' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cfilter id='blur'%3E%3CfeGaussianBlur stdDeviation='3'/%3E%3C/filter%3E%3C/defs%3E%3Cpath d='M-60 470 C220 190 400 590 720 380 S1120 170 1500 450' fill='none' stroke='url(%23base)' stroke-width='1.5'/%3E%3Cpath d='M-60 470 C220 190 400 590 720 380 S1120 170 1500 450' fill='none' stroke='%23b995ff' stroke-width='6' stroke-linecap='round' stroke-dasharray='100 4000' filter='url(%23blur)' opacity='.7'%3E%3Canimate attributeName='stroke-dashoffset' from='0' to='-1900' dur='15s' repeatCount='indefinite'/%3E%3C/path%3E%3Cpath d='M-60 470 C220 190 400 590 720 380 S1120 170 1500 450' fill='none' stroke='%23dfcaff' stroke-width='1.7' stroke-linecap='round' stroke-dasharray='100 4000'%3E%3Canimate attributeName='stroke-dashoffset' from='0' to='-1900' dur='15s' repeatCount='indefinite'/%3E%3C/path%3E%3C/svg%3E");
-}
-
-
-/* MOBILE — KEEP THE CURVES SUBTLE */
-
-@media (max-width: 950px) {
-  .experience-section::after,
-  .skills-section::after {
-    width: 145%;
-    left: -22.5%;
-    opacity: 0.38;
-  }
-}
-
-@media (max-width: 600px) {
-  .experience-section::after,
-  .skills-section::after {
-    width: 175%;
-    left: -37.5%;
-    opacity: 0.28;
-  }
-}
-
-
-/* REDUCED MOTION */
-
-@media (prefers-reduced-motion: reduce) {
-  .experience-section::after,
-  .skills-section::after {
-    display: none;
-  }
-}
-
-
-/* =========================================
-   PREMIUM MOTION & VISUAL POLISH
-   ========================================= */
-
-
-/* =========================================
-   HERO — ORIGINAL FLOWING PURPLE CURVE
-   ========================================= */
-
-.hero {
-  isolation: isolate;
-  overflow: hidden;
-}
-
-/* Static base curve */
-
-.hero::before {
-  content: "";
-  position: absolute;
-  z-index: 0;
-  pointer-events: none;
-
-  width: 120%;
-  height: 100%;
-  left: -10%;
-  top: 0;
-
-  transform: translateY(22px);
-  opacity: 0.48;
-
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 720' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='base' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23a477ff' stop-opacity='.12'/%3E%3Cstop offset='.28' stop-color='%23a477ff' stop-opacity='.55'/%3E%3Cstop offset='.55' stop-color='%23d0b5ff' stop-opacity='.7'/%3E%3Cstop offset='.78' stop-color='%238b5be8' stop-opacity='.5'/%3E%3Cstop offset='1' stop-color='%23a477ff' stop-opacity='.12'/%3E%3C/linearGradient%3E%3Cfilter id='soft' x='-20%25' y='-100%25' width='140%25' height='300%25'%3E%3CfeGaussianBlur stdDeviation='1.5'/%3E%3C/filter%3E%3C/defs%3E%3Cpath d='M-60 485 C180 285 330 620 590 455 S1010 230 1500 390' fill='none' stroke='%23a477ff' stroke-width='4' opacity='.12' filter='url(%23soft)'/%3E%3Cpath d='M-60 485 C180 285 330 620 590 455 S1010 230 1500 390' fill='none' stroke='url(%23base)' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
-
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: 100% 100%;
-}
-
-/* Soft moving illumination on the SAME path */
-
-.hero::after {
-  content: "";
-  position: absolute;
-  z-index: 0;
-  pointer-events: none;
-
-  width: 120%;
-  height: 100%;
-  left: -10%;
-  top: 0;
-
-  transform: translateY(22px);
-
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 720' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='light' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23b995ff' stop-opacity='0'/%3E%3Cstop offset='.42' stop-color='%23b995ff' stop-opacity='.08'/%3E%3Cstop offset='.5' stop-color='%23dfcaff' stop-opacity='.24'/%3E%3Cstop offset='.58' stop-color='%23b995ff' stop-opacity='.08'/%3E%3Cstop offset='1' stop-color='%23b995ff' stop-opacity='0'/%3E%3Canimate attributeName='x1' values='-1;1;-1' dur='22s' repeatCount='indefinite'/%3E%3Canimate attributeName='x2' values='0;2;0' dur='22s' repeatCount='indefinite'/%3E%3C/linearGradient%3E%3Cfilter id='glow' x='-20%25' y='-100%25' width='140%25' height='300%25'%3E%3CfeGaussianBlur stdDeviation='2'/%3E%3C/filter%3E%3C/defs%3E%3Cpath d='M-60 485 C180 285 330 620 590 455 S1010 230 1500 390' fill='none' stroke='url(%23light)' stroke-width='2.5' stroke-linecap='round' filter='url(%23glow)'/%3E%3C/svg%3E");
-
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: 100% 100%;
-}
-
-
-/* AMBIENT HERO GLOW */
-
-.hero-orb {
-  animation: ambientGlow 9s ease-in-out infinite alternate;
-}
-
-@keyframes ambientGlow {
-  from {
-    opacity: 0.65;
-    transform: scale(0.96);
-  }
-
-  to {
-    opacity: 1;
-    transform: scale(1.08);
-  }
-}
-
-
-/* =========================================
-   PORTRAIT — SUBTLE FLOAT
-   ========================================= */
-
-.portrait-shell {
-  animation: portraitFloat 7s ease-in-out infinite;
-}
-
-@keyframes portraitFloat {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-
-  50% {
-    transform: translateY(-7px);
-  }
-}
-
-.portrait-glow {
-  transition: opacity 0.5s ease, transform 0.5s ease;
-}
-
-.portrait-shell:hover .portrait-glow {
-  opacity: 1;
-  transform: scale(1.08);
-}
-
-
-/* =========================================
-   NAVIGATION — REFINED UNDERLINE
-   ========================================= */
-
-.nav-links > a:not(.nav-contact) {
-  position: relative;
-}
-
-.nav-links > a:not(.nav-contact)::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: -7px;
-  width: 100%;
-  height: 1px;
-  background: var(--purple-light);
-  transform: scaleX(0);
-  transform-origin: right;
-  transition: transform 0.3s ease;
-}
-
-.nav-links > a:not(.nav-contact):hover::after {
-  transform: scaleX(1);
-  transform-origin: left;
-}
-
-
-/* =========================================
-   BUTTONS — SMOOTHER INTERACTION
-   ========================================= */
-
-.button {
-  position: relative;
-  overflow: hidden;
-
-  transition:
-    transform 0.3s cubic-bezier(0.2, 0.7, 0.3, 1),
-    background 0.3s ease,
-    border-color 0.3s ease,
-    box-shadow 0.3s ease;
-}
-
-.button-primary:hover {
-  box-shadow: 0 8px 28px rgba(164, 119, 255, 0.22);
-}
-
-.button-ghost:hover {
-  box-shadow: 0 5px 22px rgba(164, 119, 255, 0.08);
-}
-
-
-/* =========================================
-   PROJECT CARDS — SOFT PURPLE LIGHTING
-   ========================================= */
-
-.project-card {
-  transition:
-    transform 0.4s cubic-bezier(0.2, 0.7, 0.3, 1),
-    border-color 0.4s ease,
-    box-shadow 0.4s ease;
-}
-
-.project-card:hover {
-  box-shadow:
-    0 18px 55px rgba(0, 0, 0, 0.28),
-    0 0 28px rgba(164, 119, 255, 0.07);
-}
-
-.project-arrow span {
-  display: inline-block;
-  transition: transform 0.3s ease;
-}
-
-.project-card:hover .project-arrow span {
-  transform: translate(4px, -4px);
-}
-
-
-/* =========================================
-   PROCESS — DESKTOP CONNECTING LINE
-   ========================================= */
-
-@media (min-width: 951px) {
-  .process-grid {
-    position: relative;
-  }
-
-  .process-grid::before {
-    content: "";
-    position: absolute;
-    top: 51px;
-    left: 5%;
-    right: 5%;
-    height: 1px;
-    z-index: 0;
-    pointer-events: none;
-
-    background: linear-gradient(
-      90deg,
-      transparent,
-      rgba(164, 119, 255, 0.38) 15%,
-      rgba(196, 168, 255, 0.55) 50%,
-      rgba(164, 119, 255, 0.38) 85%,
-      transparent
-    );
-
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 1.3s ease 0.25s;
-  }
-
-  .process-grid:has(.process-step.revealed)::before {
-    transform: scaleX(1);
-  }
-
-  .process-step {
-    position: relative;
-    z-index: 1;
-  }
-}
-
-
-/* =========================================
-   CAPABILITIES — NATURAL STAGGER
-   ========================================= */
-
-.capability:nth-child(2) {
-  transition-delay: 0.08s;
-}
-
-.capability:nth-child(3) {
-  transition-delay: 0.12s;
-}
-
-.capability:nth-child(4) {
-  transition-delay: 0.16s;
-}
-
-.capability:nth-child(5) {
-  transition-delay: 0.2s;
-}
-
-.capability:nth-child(6) {
-  transition-delay: 0.24s;
-}
-
-
-/* =========================================
-   EXPERIENCE & EDUCATION — HOVER
-   ========================================= */
-
-.experience-card,
-.education-card,
-.technology-panel {
-  transition:
-    border-color 0.35s ease,
-    box-shadow 0.35s ease;
-}
-
-.experience-card:hover,
-.education-card:hover,
-.technology-panel:hover {
-  border-color: rgba(164, 119, 255, 0.3);
-  box-shadow: 0 14px 45px rgba(0, 0, 0, 0.16);
-}
-
-
-/* =========================================
-   TEXT LINKS
-   ========================================= */
-
-.text-link {
-  transition: color 0.3s ease;
-}
-
-.text-link:hover {
-  color: var(--white);
-}
-
-
-/* =========================================
-   SECONDARY CURVE — EXPERIENCE
-   DIFFERENT REVERSE FLOWING SHAPE
-   ========================================= */
-
-.experience-section {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-}
-
-.experience-section::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  pointer-events: none;
-
-  width: 125%;
-  height: 100%;
-  left: -12.5%;
-  top: 0;
-
-  opacity: 0.55;
-
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: 100% 100%;
-
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 720' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='base' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23a477ff' stop-opacity='.12'/%3E%3Cstop offset='.5' stop-color='%23c4a8ff' stop-opacity='.2'/%3E%3Cstop offset='1' stop-color='%23a477ff' stop-opacity='.12'/%3E%3C/linearGradient%3E%3Cfilter id='soft' x='-20%25' y='-100%25' width='140%25' height='300%25'%3E%3CfeGaussianBlur stdDeviation='2'/%3E%3C/filter%3E%3C/defs%3E%3Cpath d='M-80 220 C220 480 390 80 700 310 S1120 530 1520 230' fill='none' stroke='url(%23base)' stroke-width='1.5'/%3E%3Cpath d='M-80 220 C220 480 390 80 700 310 S1120 530 1520 230' fill='none' stroke='%23a477ff' stroke-width='4' opacity='.1' filter='url(%23soft)'/%3E%3C/svg%3E");
-}
-
-
-/* =========================================
-   CAPABILITIES — FULL-WIDTH SWEEPING CURVE
-   DISTINCT FROM THE HERO S-CURVE
-   ========================================= */
-
-.skills-section {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-}
-
-.skills-section::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  pointer-events: none;
-
-  width: 125%;
-  height: 100%;
-  left: -12.5%;
-  top: 0;
-
-  opacity: 0.8;
-
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: 100% 100%;
-
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 720' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='base' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23a477ff' stop-opacity='.16'/%3E%3Cstop offset='.5' stop-color='%23c4a8ff' stop-opacity='.2'/%3E%3Cstop offset='1' stop-color='%23a477ff' stop-opacity='.16'/%3E%3C/linearGradient%3E%3Cfilter id='soft' x='-20%25' y='-100%25' width='140%25' height='300%25'%3E%3CfeGaussianBlur stdDeviation='2'/%3E%3C/filter%3E%3C/defs%3E%3Cpath d='M-80 390 C180 570 350 120 650 285 C900 425 1110 555 1520 205' fill='none' stroke='url(%23base)' stroke-width='1.6'/%3E%3Cpath d='M-80 390 C180 570 350 120 650 285 C900 425 1110 555 1520 205' fill='none' stroke='%23a477ff' stroke-width='4' opacity='.1' filter='url(%23soft)'/%3E%3C/svg%3E");
-}
-
-
-/* =========================================
-   TABLET REFINEMENTS
-   ========================================= */
-
-@media (max-width: 950px) {
-  .hero::before,
-  .hero::after {
-    width: 145%;
-    left: -22.5%;
-  }
-
-  .hero::before {
-    opacity: 0.4;
-  }
 
   .experience-section::after,
   .skills-section::after {
-    width: 145%;
-    left: -22.5%;
-    opacity: 0.38;
+    width: 100vw;
+    left: calc(50% - 50vw);
   }
 }
 
@@ -2469,7 +2005,7 @@ button {
   }
 
   .hero::before {
-    opacity: 0.3;
+    opacity: 0.38;
   }
 
   .hero-orb {
@@ -2485,9 +2021,8 @@ button {
 
   .experience-section::after,
   .skills-section::after {
-    width: 175%;
-    left: -37.5%;
-    opacity: 0.28;
+    width: 100vw;
+    left: calc(50% - 50vw);
   }
 
   .project-card:hover {
@@ -2507,7 +2042,9 @@ button {
    ========================================= */
 
 @media (prefers-reduced-motion: reduce) {
-  .hero::after {
+  .hero::after,
+  .experience-section::after,
+  .skills-section::after {
     display: none;
   }
 
@@ -2516,58 +2053,8 @@ button {
     animation: none !important;
   }
 
-  .experience-section::after,
-  .skills-section::after {
-    display: none;
-  }
-
   .process-grid::before {
     transition: none !important;
     transform: none !important;
-  }
-}
-
-/* =========================================
-   CAPABILITIES CURVE — FULL WIDTH + CLEARER MOTION
-   ========================================= */
-
-.skills-section {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-}
-
-.skills-section::after {
-  width: 100vw !important;
-  height: 100%;
-
-  left: 50% !important;
-  top: 0;
-
-  transform: translateX(-50%);
-
-  opacity: 0.82 !important;
-
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: 100% 100%;
-
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 720' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='base' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23a477ff' stop-opacity='.2'/%3E%3Cstop offset='.5' stop-color='%23b995ff' stop-opacity='.38'/%3E%3Cstop offset='1' stop-color='%23a477ff' stop-opacity='.2'/%3E%3C/linearGradient%3E%3Cfilter id='blur'%3E%3CfeGaussianBlur stdDeviation='4'/%3E%3C/filter%3E%3C/defs%3E%3Cpath d='M-60 470 C220 190 400 590 720 380 S1120 170 1500 450' fill='none' stroke='url(%23base)' stroke-width='1.8'/%3E%3Cpath d='M-60 470 C220 190 400 590 720 380 S1120 170 1500 450' fill='none' stroke='%23b995ff' stroke-width='8' stroke-linecap='round' stroke-dasharray='150 4000' filter='url(%23blur)' opacity='.9'%3E%3Canimate attributeName='stroke-dashoffset' from='0' to='-1900' dur='13s' repeatCount='indefinite'/%3E%3C/path%3E%3Cpath d='M-60 470 C220 190 400 590 720 380 S1120 170 1500 450' fill='none' stroke='%23dfcaff' stroke-width='1.9' stroke-linecap='round' stroke-dasharray='150 4000' opacity='.95'%3E%3Canimate attributeName='stroke-dashoffset' from='0' to='-1900' dur='13s' repeatCount='indefinite'/%3E%3C/path%3E%3C/svg%3E");
-}
-
-/* Keep the same full-width alignment on mobile */
-@media (max-width: 950px) {
-  .skills-section::after {
-    width: 100vw !important;
-    left: 50% !important;
-    opacity: 0.82 !important;
-  }
-}
-
-@media (max-width: 600px) {
-  .skills-section::after {
-    width: 100vw !important;
-    left: 50% !important;
-    opacity: 0.82 !important;
   }
 }
