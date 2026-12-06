@@ -116,12 +116,41 @@ function Reveal({
   return <div className={`reveal ${className}`}>{children}</div>;
 }
 
+
 function Portrait() {
   const [imageLoaded, setImageLoaded] = useState(true);
 
   return (
     <div className="portrait-shell">
+
+      {/* Decorative orbital composition */}
+      <div className="portrait-decoration" aria-hidden="true">
+        <span className="portrait-orbit portrait-orbit-outer" />
+        <span className="portrait-orbit portrait-orbit-inner" />
+
+        <span className="portrait-sphere portrait-sphere-left" />
+        <span className="portrait-sphere portrait-sphere-right" />
+
+        <span className="portrait-star portrait-star-one">✦</span>
+        <span className="portrait-star portrait-star-two">✧</span>
+        <span className="portrait-star portrait-star-three">✦</span>
+
+        <span className="portrait-label portrait-label-left">
+          DESIGN <b>×</b> CODE
+        </span>
+
+        <span className="portrait-label portrait-label-right">
+          <span className="portrait-label-dot" />
+          <span>
+            AVAILABLE
+            <br />
+            FOR PROJECTS
+          </span>
+        </span>
+      </div>
+
       <div className="portrait-glow" />
+
       <div className="portrait-frame">
         {imageLoaded ? (
           <img
@@ -137,13 +166,18 @@ function Portrait() {
           </div>
         )}
       </div>
+
       <div className="portrait-caption">
         <span className="status-dot" />
         <span>Focused on building for the web</span>
       </div>
+
     </div>
   );
 }
+
+
+
 
 export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
