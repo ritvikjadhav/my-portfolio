@@ -127,6 +127,204 @@ function Reveal({
   return <div className={`reveal ${className}`}>{children}</div>;
 }
 
+function ScrollString() {
+  const svgRef = useRef<SVGSVGElement>(null);
+  const lineRef = useRef<SVGPathElement>(null);
+  const glowRef = useRef<SVGPathElement>(null);
+  const dotRef = useRef<SVGCircleElement>(null);
+
+  useEffect(() => {
+    const svg = svgRef.current;
+    const line = lineRef.current;
+    const glow = glowRef.current;
+    const dot = dotRef.current;
+    const root = svg?.parentElement;
+    if (!svg || !line || !glow || !dot || !root) return;
+
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const step = 8;
+    let total = 0;
+    let ys: number[] = [];
+    let rootTop = 0;
+    let raf = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    const smooth = (p: [number, number][]) => {
+      let d = `M${p[0][0].toFixed(1)} ${p[0][1].toFixed(1)}`;
+      for (let i = 0; i < p.length - 1; i++) {
+        const p0 = p[i - 1] || p[i];
+        const p1 = p[i];
+        const p2 = p[i + 1];
+        const p3 = p[i + 2] || p2;
+        const c1x = p1[0] + (p2[0] - p0[0]) / 6;
+        const c1y = p1[1] + (p2[1] - p0[1]) / 6;
+        const c2x = p2[0] - (p3[0] - p1[0]) / 6;
+        const c2y = p2[1] - (p3[1] - p1[1]) / 6;
+        d += ` C${c1x.toFixed(1)} ${c1y.toFixed(1)} ${c2x.toFixed(1)} ${c2y.toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+      }
+      return d;
+    };
+
+    const update = () => {
+      raf = 0;
+      if (!total) return;
+      let drawn = total;
+
+      if (!reduce) {
+        const target = window.scrollY + window.innerHeight * 0.72 - rootTop;
+        let lo = 0;
+        let hi = ys.length - 1;
+        while (lo < hi) {
+          const mid = (lo + hi) >> 1;
+          if (ys[mid] >= target) hi = mid;
+          else lo = mid + 1;
+        }
+        drawn = Math.min(total, lo * step);
+      }
+
+      const offset = String(total - drawn);
+      line.style.strokeDashoffset = offset;
+      glow.style.strokeDashoffset = offset;
+
+      const pt = line.getPointAtLength(drawn);
+      dot.setAttribute("cx", String(pt.x));
+      dot.setAttribute("cy", String(pt.y));
+      dot.style.opacity = reduce ? "0" : "1";
+    };
+
+    const build = () => {
+      const rr = root.getBoundingClientRect();
+      const W = root.clientWidth;
+      const H = rr.height;
+      rootTop = rr.top + window.scrollY;
+
+      const rel = (el: Element) => {
+        const r = el.getBoundingClientRect();
+        return { t: r.top - rr.top, h: r.height };
+      };
+
+      const pad = Math.min(72, Math.max(20, W * 0.05));
+      const container = Math.min(1240, W - 2 * pad);
+      const margin = (W - container) / 2;
+      const xL = Math.max(8, margin * 0.5);
+      const xR = W - xL;
+      const mobile = W < 700;
+
+      const pts: [number, number][] = [];
+      let side: "L" | "R" = "L";
+
+      // HERO: original wave on desktop, edge-hugging on mobile
+      const hero = root.querySelector(".hero");
+      if (hero) {
+        const { t, h } = rel(hero);
+        if (mobile) {
+          pts.push([xL, t + h * 0.22], [xL + 8, t + h * 0.5], [xL, t + h * 0.8]);
+          side = "R";
+        } else {
+          pts.push(
+            [-0.04 * W, t + h * 0.67],
+            [0.12 * W, t + h * 0.45],
+            [0.25 * W, t + h * 0.78],
+            [0.41 * W, t + h * 0.63],
+            [0.7 * W, t + h * 0.38],
+            [0.97 * W, t + h * 0.55]
+          );
+          side = "L";
+        }
+      }
+
+      // MIDDLE SECTIONS: gentle sway along alternating edges
+      ["#about", "#experience", "#work", "#education", "#skills", ".process-section"].forEach(
+        (sel) => {
+          const el = root.querySelector(sel);
+          if (!el) return;
+          const { t, h } = rel(el);
+          const x = side === "L" ? xL : xR;
+          const dir = side === "L" ? 1 : -1;
+          pts.push(
+            [x + dir * 14, t + h * 0.18],
+            [x - dir * 6, t + h * 0.52],
+            [x + dir * 14, t + h * 0.86]
+          );
+          side = side === "L" ? "R" : "L";
+        }
+      );
+
+      // LAST SECTION: its own flourish along the bottom
+      const contact = root.querySelector("#contact");
+      if (contact) {
+        const { t, h } = rel(contact);
+        const x = side === "L" ? xL : xR;
+        pts.push(
+          [x, t + h * 0.12],
+          [x, t + h * 0.5],
+          [W * 0.32, t + h * 0.9],
+          [W * 0.58, t + h * 0.84],
+          [W * 0.82, t + h * 0.94],
+          [W * 0.97, t + h * 0.8]
+        );
+      }
+
+      if (pts.length < 2) return;
+
+      svg.setAttribute("width", String(W));
+      svg.setAttribute("height", String(H));
+      svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+
+      const d = smooth(pts);
+      line.setAttribute("d", d);
+      glow.setAttribute("d", d);
+
+      total = line.getTotalLength();
+      const n = Math.ceil(total / step);
+      ys = [];
+      let max = -Infinity;
+      for (let i = 0; i <= n; i++) {
+        const p = line.getPointAtLength(Math.min(i * step, total));
+        max = Math.max(max, p.y);
+        ys.push(max);
+      }
+
+      line.style.strokeDasharray = String(total);
+      glow.style.strokeDasharray = String(total);
+      update();
+    };
+
+    const queueBuild = () => {
+      clearTimeout(timer);
+      timer = setTimeout(build, 120);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+
+    build();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", queueBuild);
+    window.addEventListener("load", queueBuild);
+    const ro = new ResizeObserver(queueBuild);
+    ro.observe(root);
+
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", queueBuild);
+      window.removeEventListener("load", queueBuild);
+      ro.disconnect();
+      clearTimeout(timer);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  return (
+    <svg ref={svgRef} className="string-svg" aria-hidden="true">
+      <path ref={glowRef} className="string-glow" />
+      <path ref={lineRef} className="string-line" />
+      <circle ref={dotRef} className="string-dot" r="5" />
+    </svg>
+  );
+}
+
+
 function ZoomTransition() {
   const ref = useRef<HTMLDivElement>(null);
 
