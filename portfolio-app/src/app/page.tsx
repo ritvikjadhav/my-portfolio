@@ -127,245 +127,51 @@ function Reveal({
   return <div className={`reveal ${className}`}>{children}</div>;
 }
 
-function ScrollString() {
-  const svgRef = useRef<SVGSVGElement>(null);
-  const lineRef = useRef<SVGPathElement>(null);
-  const glowRef = useRef<SVGPathElement>(null);
-  const dotRef = useRef<SVGCircleElement>(null);
-
-  useEffect(() => {
-    const svg = svgRef.current;
-    const line = lineRef.current;
-    const glow = glowRef.current;
-    const dot = dotRef.current;
-    const root = svg?.parentElement;
-    if (!svg || !line || !glow || !dot || !root) return;
-
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const step = 8;
-    let total = 0;
-    let ys: number[] = [];
-    let rootTop = 0;
-    let raf = 0;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-
-    const smooth = (p: [number, number][]) => {
-      let d = `M${p[0][0].toFixed(1)} ${p[0][1].toFixed(1)}`;
-      for (let i = 0; i < p.length - 1; i++) {
-        const p0 = p[i - 1] || p[i];
-        const p1 = p[i];
-        const p2 = p[i + 1];
-        const p3 = p[i + 2] || p2;
-        const c1x = p1[0] + (p2[0] - p0[0]) / 6;
-        const c1y = p1[1] + (p2[1] - p0[1]) / 6;
-        const c2x = p2[0] - (p3[0] - p1[0]) / 6;
-        const c2y = p2[1] - (p3[1] - p1[1]) / 6;
-        d += ` C${c1x.toFixed(1)} ${c1y.toFixed(1)} ${c2x.toFixed(1)} ${c2y.toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
-      }
-      return d;
-    };
-
-    const update = () => {
-      raf = 0;
-      if (!total) return;
-      let drawn = total;
-
-      if (!reduce) {
-        // the draw point eases from 72% down the screen to the very bottom,
-        // so the line always finishes exactly when you reach the footer
-        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-        const frac = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-        const target = window.scrollY + window.innerHeight * (0.72 + 0.28 * frac) - rootTop;
-        let lo = 0;
-        let hi = ys.length - 1;
-        while (lo < hi) {
-          const mid = (lo + hi) >> 1;
-          if (ys[mid] >= target) hi = mid;
-          else lo = mid + 1;
-        }
-        drawn = Math.min(total, lo * step);
-      }
-
-      const offset = String(total - drawn);
-      line.style.strokeDashoffset = offset;
-      glow.style.strokeDashoffset = offset;
-
-      const pt = line.getPointAtLength(drawn);
-      dot.setAttribute("cx", String(pt.x));
-      dot.setAttribute("cy", String(pt.y));
-      dot.style.opacity = reduce ? "0" : "1";
-    };
-
-    const build = () => {
-      const rr = root.getBoundingClientRect();
-      const W = root.clientWidth;
-      const H = rr.height;
-      rootTop = rr.top + window.scrollY;
-
-      const rel = (el: Element) => {
-        const r = el.getBoundingClientRect();
-        return { t: r.top - rr.top, h: r.height };
-      };
-      const padTop = (el: Element) => parseFloat(getComputedStyle(el).paddingTop) || 0;
-      const padBottom = (el: Element) => parseFloat(getComputedStyle(el).paddingBottom) || 0;
-
-      const pad = Math.min(72, Math.max(20, W * 0.05));
-      const container = Math.min(1240, W - 2 * pad);
-      const margin = (W - container) / 2;
-      const xL = Math.max(10, margin * 0.5);
-      const xR = W - xL;
-
-      const pts: [number, number][] = [];
-
-      // 1. HERO: your original CSS curve stays. The string leaves the hero
-      //    from its right edge, exactly where that curve fades out.
-      const hero = root.querySelector(".hero");
-      if (hero) {
-        const { t, h } = rel(hero);
-        pts.push(
-          [W + 12, t + h * 0.51],
-          [xR + 18, t + h * 0.78],
-          [xR - 8, t + h * 0.98]
-        );
-      }
-
-      // quiet glide down the right edge past About + Experience
-      const about = root.querySelector("#about");
-      if (about) {
-        const { t, h } = rel(about);
-        pts.push([xR + 12, t + h * 0.55]);
-      }
-      const exp = root.querySelector("#experience");
-      if (exp) {
-        const { t, h } = rel(exp);
-        pts.push([xR - 8, t + h * 0.5]);
-      }
-
-      // 2. WORK: big swoop across the empty gap above the heading,
-      //    then a deeper wave down the left edge
-      const work = root.querySelector("#work");
-      if (work) {
-        const { t, h } = rel(work);
-        const g = padTop(work);
-        const body = h - g;
-        pts.push(
-          [W * 0.78, t + g * 0.2],
-          [W * 0.45, t + g * 0.52],
-          [W * 0.16, t + g * 0.82],
-          [xL - 6, t + g + body * 0.12],
-          [xL + 20, t + g + body * 0.34],
-          [xL - 8, t + g + body * 0.58],
-          [xL + 16, t + g + body * 0.8],
-          [xL, t + h - 10]
-        );
-      }
-
-      // quiet glide down the left edge past Education
-      const edu = root.querySelector("#education");
-      if (edu) {
-        const { t, h } = rel(edu);
-        pts.push([xL + 10, t + h * 0.6]);
-      }
-
-      // 3. SKILLS: a different arc, dipping then rising, then a calm right edge
-      const skills = root.querySelector("#skills");
-      if (skills) {
-        const { t, h } = rel(skills);
-        const g = padTop(skills);
-        const body = h - g;
-        pts.push(
-          [xL + 14, t + g * 0.12],
-          [W * 0.3, t + g * 0.78],
-          [W * 0.6, t + g * 0.3],
-          [xR + 4, t + g * 0.7],
-          [xR - 10, t + g + body * 0.4],
-          [xR + 6, t + g + body * 0.85]
-        );
-      }
-
-      // quiet glide down the right edge past Process
-      const proc = root.querySelector(".process-section");
-      if (proc) {
-        const { t, h } = rel(proc);
-        pts.push([xR - 4, t + h * 0.6]);
-      }
-
-      // 4. CONTACT -> FOOTER: wide flowing finish that lands in the footer
-      const contact = root.querySelector("#contact");
-      const footer = root.querySelector(".footer");
-      if (contact && footer) {
-        const c = rel(contact);
-        const f = rel(footer);
-        const pb = padBottom(contact);
-        pts.push(
-          [xR, c.t + c.h * 0.16],
-          [W * 0.9, c.t + c.h * 0.46],
-          [W * 0.7, c.t + c.h - pb * 0.85],
-          [W * 0.5, c.t + c.h - pb * 0.3],
-          [W * 0.34, f.t + 8],
-          [W * 0.2, f.t + 24]
-        );
-      }
-
-      if (pts.length < 2) return;
-
-      svg.setAttribute("width", String(W));
-      svg.setAttribute("height", String(H));
-      svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-
-      const d = smooth(pts);
-      line.setAttribute("d", d);
-      glow.setAttribute("d", d);
-
-      total = line.getTotalLength();
-      const n = Math.ceil(total / step);
-      ys = [];
-      let max = -Infinity;
-      for (let i = 0; i <= n; i++) {
-        const p = line.getPointAtLength(Math.min(i * step, total));
-        max = Math.max(max, p.y);
-        ys.push(max);
-      }
-
-      line.style.strokeDasharray = String(total);
-      glow.style.strokeDasharray = String(total);
-      update();
-    };
-
-    const queueBuild = () => {
-      clearTimeout(timer);
-      timer = setTimeout(build, 120);
-    };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
-    };
-
-    build();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", queueBuild);
-    window.addEventListener("load", queueBuild);
-    const ro = new ResizeObserver(queueBuild);
-    ro.observe(root);
-
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", queueBuild);
-      window.removeEventListener("load", queueBuild);
-      ro.disconnect();
-      clearTimeout(timer);
-      if (raf) cancelAnimationFrame(raf);
-    };
-  }, []);
-
+function SectionFlowLine() {
   return (
-    <svg ref={svgRef} className="string-svg" aria-hidden="true">
-      <path ref={glowRef} className="string-glow" />
-      <path ref={lineRef} className="string-line" />
-      <circle ref={dotRef} className="string-dot" r="5" />
+    <svg
+      className="section-flow-line"
+      viewBox="0 0 1440 2600"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id="flowGradient" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#a477ff" stopOpacity="0.05" />
+          <stop offset="48%" stopColor="#c4a8ff" stopOpacity="0.55" />
+          <stop offset="100%" stopColor="#a477ff" stopOpacity="0.12" />
+        </linearGradient>
+      </defs>
+
+      {/* Desktop curve */}
+      <path
+        className="flow-path flow-desktop"
+        d="
+          M 1390 390
+          C 1320 590, 1280 720, 1110 830
+          C 930 950, 740 900, 650 1060
+          C 560 1220, 700 1330, 930 1390
+          C 1130 1445, 1330 1510, 1290 1720
+          C 1250 1920, 1030 2020, 830 2140
+          C 650 2250, 440 2370, 250 2530
+        "
+      />
+
+      {/* Mobile curve */}
+      <path
+        className="flow-path flow-mobile"
+        d="
+          M 380 390
+          C 350 620, 25 720, 18 1000
+          C 12 1250, 340 1330, 370 1570
+          C 400 1810, 25 1950, 18 2240
+          C 12 2510, 350 2630, 370 2900
+          C 380 3120, 260 3280, 195 3400
+        "
+      />
     </svg>
   );
 }
-
 
 function ZoomTransition() {
   const ref = useRef<HTMLDivElement>(null);
