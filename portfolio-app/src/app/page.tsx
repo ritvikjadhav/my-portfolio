@@ -171,7 +171,11 @@ function ScrollString() {
       let drawn = total;
 
       if (!reduce) {
-        const target = window.scrollY + window.innerHeight * 0.72 - rootTop;
+        // the draw point eases from 72% down the screen to the very bottom,
+        // so the line always finishes exactly when you reach the footer
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const frac = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+        const target = window.scrollY + window.innerHeight * (0.72 + 0.28 * frac) - rootTop;
         let lo = 0;
         let hi = ys.length - 1;
         while (lo < hi) {
@@ -202,66 +206,104 @@ function ScrollString() {
         const r = el.getBoundingClientRect();
         return { t: r.top - rr.top, h: r.height };
       };
+      const padTop = (el: Element) => parseFloat(getComputedStyle(el).paddingTop) || 0;
+      const padBottom = (el: Element) => parseFloat(getComputedStyle(el).paddingBottom) || 0;
 
       const pad = Math.min(72, Math.max(20, W * 0.05));
       const container = Math.min(1240, W - 2 * pad);
       const margin = (W - container) / 2;
-      const xL = Math.max(8, margin * 0.5);
+      const xL = Math.max(10, margin * 0.5);
       const xR = W - xL;
-      const mobile = W < 700;
 
       const pts: [number, number][] = [];
-      let side: "L" | "R" = "L";
 
-      // HERO: original wave on desktop, edge-hugging on mobile
+      // 1. HERO: your original CSS curve stays. The string leaves the hero
+      //    from its right edge, exactly where that curve fades out.
       const hero = root.querySelector(".hero");
       if (hero) {
         const { t, h } = rel(hero);
-        if (mobile) {
-          pts.push([xL, t + h * 0.22], [xL + 8, t + h * 0.5], [xL, t + h * 0.8]);
-          side = "R";
-        } else {
-          pts.push(
-            [-0.04 * W, t + h * 0.67],
-            [0.12 * W, t + h * 0.45],
-            [0.25 * W, t + h * 0.78],
-            [0.41 * W, t + h * 0.63],
-            [0.7 * W, t + h * 0.38],
-            [0.97 * W, t + h * 0.55]
-          );
-          side = "L";
-        }
+        pts.push(
+          [W + 12, t + h * 0.51],
+          [xR + 18, t + h * 0.78],
+          [xR - 8, t + h * 0.98]
+        );
       }
 
-      // MIDDLE SECTIONS: gentle sway along alternating edges
-      ["#about", "#experience", "#work", "#education", "#skills", ".process-section"].forEach(
-        (sel) => {
-          const el = root.querySelector(sel);
-          if (!el) return;
-          const { t, h } = rel(el);
-          const x = side === "L" ? xL : xR;
-          const dir = side === "L" ? 1 : -1;
-          pts.push(
-            [x + dir * 14, t + h * 0.18],
-            [x - dir * 6, t + h * 0.52],
-            [x + dir * 14, t + h * 0.86]
-          );
-          side = side === "L" ? "R" : "L";
-        }
-      );
+      // quiet glide down the right edge past About + Experience
+      const about = root.querySelector("#about");
+      if (about) {
+        const { t, h } = rel(about);
+        pts.push([xR + 12, t + h * 0.55]);
+      }
+      const exp = root.querySelector("#experience");
+      if (exp) {
+        const { t, h } = rel(exp);
+        pts.push([xR - 8, t + h * 0.5]);
+      }
 
-      // LAST SECTION: its own flourish along the bottom
-      const contact = root.querySelector("#contact");
-      if (contact) {
-        const { t, h } = rel(contact);
-        const x = side === "L" ? xL : xR;
+      // 2. WORK: big swoop across the empty gap above the heading,
+      //    then a deeper wave down the left edge
+      const work = root.querySelector("#work");
+      if (work) {
+        const { t, h } = rel(work);
+        const g = padTop(work);
+        const body = h - g;
         pts.push(
-          [x, t + h * 0.12],
-          [x, t + h * 0.5],
-          [W * 0.32, t + h * 0.9],
-          [W * 0.58, t + h * 0.84],
-          [W * 0.82, t + h * 0.94],
-          [W * 0.97, t + h * 0.8]
+          [W * 0.78, t + g * 0.2],
+          [W * 0.45, t + g * 0.52],
+          [W * 0.16, t + g * 0.82],
+          [xL - 6, t + g + body * 0.12],
+          [xL + 20, t + g + body * 0.34],
+          [xL - 8, t + g + body * 0.58],
+          [xL + 16, t + g + body * 0.8],
+          [xL, t + h - 10]
+        );
+      }
+
+      // quiet glide down the left edge past Education
+      const edu = root.querySelector("#education");
+      if (edu) {
+        const { t, h } = rel(edu);
+        pts.push([xL + 10, t + h * 0.6]);
+      }
+
+      // 3. SKILLS: a different arc, dipping then rising, then a calm right edge
+      const skills = root.querySelector("#skills");
+      if (skills) {
+        const { t, h } = rel(skills);
+        const g = padTop(skills);
+        const body = h - g;
+        pts.push(
+          [xL + 14, t + g * 0.12],
+          [W * 0.3, t + g * 0.78],
+          [W * 0.6, t + g * 0.3],
+          [xR + 4, t + g * 0.7],
+          [xR - 10, t + g + body * 0.4],
+          [xR + 6, t + g + body * 0.85]
+        );
+      }
+
+      // quiet glide down the right edge past Process
+      const proc = root.querySelector(".process-section");
+      if (proc) {
+        const { t, h } = rel(proc);
+        pts.push([xR - 4, t + h * 0.6]);
+      }
+
+      // 4. CONTACT -> FOOTER: wide flowing finish that lands in the footer
+      const contact = root.querySelector("#contact");
+      const footer = root.querySelector(".footer");
+      if (contact && footer) {
+        const c = rel(contact);
+        const f = rel(footer);
+        const pb = padBottom(contact);
+        pts.push(
+          [xR, c.t + c.h * 0.16],
+          [W * 0.9, c.t + c.h * 0.46],
+          [W * 0.7, c.t + c.h - pb * 0.85],
+          [W * 0.5, c.t + c.h - pb * 0.3],
+          [W * 0.34, f.t + 8],
+          [W * 0.2, f.t + 24]
         );
       }
 
@@ -397,7 +439,6 @@ function Portrait() {
     <div className="portrait-shell">
       {/* Decorative orbital composition */}
       <div className="portrait-decoration" aria-hidden="true">
-        <span className="portrait-orbit portrait-orbit-outer" />
         <span className="portrait-orbit portrait-orbit-inner" />
 
         <span className="portrait-sphere portrait-sphere-left" />
@@ -477,6 +518,8 @@ export default function Home() {
 
   return (
     <main className="portfolio">
+      <ScrollString />
+
       {/* NAVIGATION */}
       <header className="navbar">
         <a href="#home" className="logo" onClick={closeMenu}>
@@ -579,7 +622,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ABOUT */}
+     {/* ABOUT */}
       <section className="section about-section" id="about">
         <Reveal className="section-heading">
           <span className="section-number">01 / ABOUT</span>
