@@ -1,12 +1,12 @@
+
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 const EMAIL = "webriitviik@gmail.com";
 const GITHUB_URL = "https://github.com/ritvikjadhav";
-// NOTE: LinkedIn profile URLs look like https://www.linkedin.com/in/your-handle
 const LINKEDIN_URL = "https://linkedin.com/ritvikjadhav";
-const RESUME_URL = "/resume.pdf"; // put your resume in /public/resume.pdf
+const RESUME_URL = "/resume.pdf";
 
 const projects = [
   {
@@ -17,8 +17,8 @@ const projects = [
       "An interactive typing platform with structured lessons and WPM tests to improve typing speed and accuracy.",
     stack: ["HTML", "CSS", "JavaScript"],
     link: "https://veltype.vercel.app",
-    repo: "", // e.g. "https://github.com/ritvikjadhav/veltype"
-    image: "/veltype.png", // screenshot in /public/projects/
+    repo: "",
+    image: "/veltype.png",
     style: "veltype",
     previewText: "TYPE BETTER.",
     previewSub: "Practice · Improve · Repeat",
@@ -85,8 +85,11 @@ const technologies = [
 const stats = [
   { number: "02", label: "Live projects" },
   { number: "01", label: "Internship" },
-  { number: String(technologies.length).padStart(2, "0"), label: "Technologies" },
-  { number: "2027", label: "B.Sc.IT graduate" },
+  {
+    number: String(technologies.length).padStart(2, "0"),
+    label: "Technologies",
+  },
+  { number: "2027", label: "Expected graduation" },
 ];
 
 const process = [
@@ -121,91 +124,116 @@ function Reveal({
   children,
   className = "",
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
   className?: string;
 }) {
   return <div className={`reveal ${className}`}>{children}</div>;
 }
 
+/* =====================================================
+   STATIC DECORATIVE LINE
+   HERO → EXPERIENCE → PROJECTS
+   ===================================================== */
+
 function SectionFlowLine() {
   return (
-    <svg
-      className="section-flow-line"
-      viewBox="0 0 1440 2600"
-      preserveAspectRatio="none"
-      aria-hidden="true"
-    >
-      <defs>
-        <linearGradient id="flowGradient" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#a477ff" stopOpacity="0.05" />
-          <stop offset="48%" stopColor="#c4a8ff" stopOpacity="0.55" />
-          <stop offset="100%" stopColor="#a477ff" stopOpacity="0.12" />
-        </linearGradient>
-      </defs>
+    <>
+      {/* Desktop decorative curve */}
+      <svg
+        className="section-flow-line flow-desktop-svg"
+        viewBox="0 0 1440 2600"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <path
+          className="flow-path"
+          d="
+            M 1390 390
+            C 1320 590, 1280 720, 1110 830
+            C 930 950, 740 900, 650 1060
+            C 560 1220, 700 1330, 930 1390
+            C 1130 1445, 1330 1510, 1290 1720
+            C 1250 1920, 1030 2020, 830 2140
+            C 650 2250, 440 2370, 250 2530
+          "
+        />
+      </svg>
 
-      {/* Desktop curve */}
-      <path
-        className="flow-path flow-desktop"
-        d="
-          M 1390 390
-          C 1320 590, 1280 720, 1110 830
-          C 930 950, 740 900, 650 1060
-          C 560 1220, 700 1330, 930 1390
-          C 1130 1445, 1330 1510, 1290 1720
-          C 1250 1920, 1030 2020, 830 2140
-          C 650 2250, 440 2370, 250 2530
-        "
-      />
-
-      {/* Mobile curve */}
-      <path
-        className="flow-path flow-mobile"
-        d="
-          M 380 390
-          C 350 620, 25 720, 18 1000
-          C 12 1250, 340 1330, 370 1570
-          C 400 1810, 25 1950, 18 2240
-          C 12 2510, 350 2630, 370 2900
-          C 380 3120, 260 3280, 195 3400
-        "
-      />
-    </svg>
+      {/* Mobile decorative curve */}
+      <svg
+        className="section-flow-line flow-mobile-svg"
+        viewBox="0 0 390 3400"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <path
+          className="flow-path"
+          d="
+            M 380 390
+            C 350 620, 25 720, 18 1000
+            C 12 1250, 340 1330, 370 1570
+            C 400 1810, 25 1950, 18 2240
+            C 12 2510, 350 2630, 370 2900
+            C 380 3120, 260 3280, 195 3400
+          "
+        />
+      </svg>
+    </>
   );
 }
+
+/* =====================================================
+   27 PORTAL TRANSITION
+   ===================================================== */
 
 function ZoomTransition() {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const el = ref.current;
+
     if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
 
     const clamp = (v: number) => Math.min(1, Math.max(0, v));
     let raf = 0;
 
     const update = () => {
       raf = 0;
+
       const rect = el.getBoundingClientRect();
-      const p = clamp(-rect.top / (rect.height - window.innerHeight));
+      const p = clamp(
+        -rect.top / (rect.height - window.innerHeight)
+      );
+
       const t = clamp(p / 0.8);
 
       el.style.setProperty("--scale", (70 ** t).toFixed(3));
-      el.style.setProperty("--maskop", (1 - clamp((p - 0.8) / 0.2)).toFixed(3));
+      el.style.setProperty(
+        "--maskop",
+        (1 - clamp((p - 0.8) / 0.2)).toFixed(3)
+      );
       el.style.setProperty("--rscale", (1.25 - 0.25 * t).toFixed(3));
       el.style.setProperty("--title", clamp((p - 0.5) / 0.3).toFixed(3));
       el.style.setProperty("--hint", (1 - clamp(p / 0.1)).toFixed(3));
     };
+
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
     };
 
     update();
+
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
+
     return () => {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
+
       if (raf) cancelAnimationFrame(raf);
     };
   }, []);
@@ -213,18 +241,20 @@ function ZoomTransition() {
   return (
     <div className="zoom-section" ref={ref} aria-hidden="true">
       <div className="zoom-stage">
-        {/* The scene that shows through the "27" */}
         <div className="zoom-reveal">
           <div className="zoom-reveal-inner">
-            <span className="zoom-reveal-label">05 / CAPABILITIES</span>
+            <span className="zoom-reveal-label">
+              05 / CAPABILITIES
+            </span>
+
             <h2>
               What I&apos;m <span>building with.</span>
             </h2>
+
             <p>{technologies.join("  ·  ")}</p>
           </div>
         </div>
 
-        {/* Dark layer with "27" cut out as a window */}
         <div className="zoom-mask">
           <span className="zoom-text">
             <span className="zoom-dim">20</span>
@@ -232,18 +262,23 @@ function ZoomTransition() {
           </span>
         </div>
 
-        <span className="zoom-hint">GRADUATING · B.SC.IT · SCROLL ↓</span>
+        <span className="zoom-hint">
+          GRADUATING · B.SC.IT · SCROLL ↓
+        </span>
       </div>
     </div>
   );
 }
+
+/* =====================================================
+   PORTRAIT
+   ===================================================== */
 
 function Portrait() {
   const [imageLoaded, setImageLoaded] = useState(true);
 
   return (
     <div className="portrait-shell">
-      {/* Decorative orbital composition */}
       <div className="portrait-decoration" aria-hidden="true">
         <span className="portrait-orbit portrait-orbit-inner" />
 
@@ -294,6 +329,10 @@ function Portrait() {
   );
 }
 
+/* =====================================================
+   MAIN PAGE
+   ===================================================== */
+
 export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -324,7 +363,6 @@ export default function Home() {
 
   return (
     <main className="portfolio">
-      <ScrollString />
 
       {/* NAVIGATION */}
       <header className="navbar">
@@ -337,7 +375,12 @@ export default function Home() {
           <a href="#experience" onClick={closeMenu}>EXPERIENCE</a>
           <a href="#work" onClick={closeMenu}>WORK</a>
           <a href="#skills" onClick={closeMenu}>SKILLS</a>
-          <a href="#contact" className="nav-contact" onClick={closeMenu}>
+
+          <a
+            href="#contact"
+            className="nav-contact"
+            onClick={closeMenu}
+          >
             LET&apos;S TALK <span>↗</span>
           </a>
         </nav>
@@ -353,235 +396,262 @@ export default function Home() {
         </button>
       </header>
 
-      {/* HERO */}
-      <section className="hero" id="home">
-        <div className="hero-orb" />
+      {/* DECORATIVE LINE WRAPPER */}
+      <div className="section-flow">
+        <SectionFlowLine />
 
-        <div className="hero-inner">
-          <div className="hero-copy">
-            <Reveal>
-              <p className="eyebrow">
-                HELLO, I&apos;M RITVIK <span>—</span>
-              </p>
-            </Reveal>
+        {/* HERO */}
+        <section className="hero" id="home">
+          <div className="hero-orb" />
 
-            <h1 className="hero-title">
-              <span className="title-line reveal">FULL STACK</span>
-              <span className="title-line reveal">WEB</span>
-              <span className="title-line title-accent reveal">
-                DEVELOPER<span className="title-dot">.</span>
-              </span>
-            </h1>
+          <div className="hero-inner">
+            <div className="hero-copy">
+              <Reveal>
+                <p className="eyebrow">
+                  HELLO, I&apos;M RITVIK <span>—</span>
+                </p>
+              </Reveal>
 
-            <Reveal>
-              <p className="hero-description">
-                I build modern, responsive and user-friendly web experiences
-                with a focus on thoughtful design, clean code and functionality.
-              </p>
-            </Reveal>
+              <h1 className="hero-title">
+                <span className="title-line reveal">FULL STACK</span>
+                <span className="title-line reveal">WEB</span>
+                <span className="title-line title-accent reveal">
+                  DEVELOPER<span className="title-dot">.</span>
+                </span>
+              </h1>
 
-            <Reveal className="hero-actions">
-              <a href="#work" className="button button-primary">
-                VIEW MY PROJECTS <span>↗</span>
-              </a>
-              <a href="#contact" className="button button-ghost">
-                LET&apos;S CONNECT
-              </a>
-            </Reveal>
+              <Reveal>
+                <p className="hero-description">
+                  I build modern, responsive and user-friendly web experiences
+                  with a focus on thoughtful design, clean code and functionality.
+                </p>
+              </Reveal>
 
-            <Reveal className="hero-socials">
-              <a href={RESUME_URL} download className="resume-link">
-                RESUME ↓
-              </a>
-              <a href={GITHUB_URL} target="_blank" rel="noreferrer">
-                GITHUB ↗
-              </a>
-              <a href={LINKEDIN_URL} target="_blank" rel="noreferrer">
-                LINKEDIN ↗
-              </a>
-              <a href={`mailto:${EMAIL}`}>EMAIL ↗</a>
-            </Reveal>
-          </div>
+              <Reveal className="hero-actions">
+                <a href="#work" className="button button-primary">
+                  VIEW MY PROJECTS <span>↗</span>
+                </a>
 
-          <Reveal className="hero-portrait">
-            <Portrait />
-          </Reveal>
-        </div>
+                <a href="#contact" className="button button-ghost">
+                  LET&apos;S CONNECT
+                </a>
+              </Reveal>
 
-        <div className="hero-bottom">
-          <span>SCROLL TO EXPLORE</span>
-          <span className="scroll-line" />
-          <span>01 / 06</span>
-        </div>
-      </section>
+              <Reveal className="hero-socials">
+                <a href={RESUME_URL} download className="resume-link">
+                  RESUME ↓
+                </a>
 
-      {/* STATS */}
-      <section className="stats-section">
-        <div className="stats-grid">
-          {stats.map((stat, index) => (
-            <Reveal className="stat" key={stat.label}>
-              <span className="stat-label">{stat.label}</span>
-              <span className="stat-number">{stat.number}</span>
-              <span className="stat-index">0{index + 1}</span>
-            </Reveal>
-          ))}
-        </div>
-      </section>
+                <a href={GITHUB_URL} target="_blank" rel="noreferrer">
+                  GITHUB ↗
+                </a>
 
-     {/* ABOUT */}
-      <section className="section about-section" id="about">
-        <Reveal className="section-heading">
-          <span className="section-number">01 / ABOUT</span>
-          <h2>
-            Turning ideas into
-            <br />
-            <span className="accent-text">digital experiences.</span>
-          </h2>
-        </Reveal>
+                <a href={LINKEDIN_URL} target="_blank" rel="noreferrer">
+                  LINKEDIN ↗
+                </a>
 
-        <Reveal className="about-content">
-          <p className="about-lead">
-            I&apos;m a web developer interested in building modern websites
-            that are useful, intuitive and enjoyable to use.
-          </p>
-
-          <p className="about-text">
-            I enjoy exploring new technologies, improving my development skills
-            and turning ideas into working projects. My focus is on learning
-            through practical development and continuously improving the way I
-            build for the web.
-          </p>
-
-          <a href="#skills" className="text-link">
-            EXPLORE MY SKILLS <span>↗</span>
-          </a>
-        </Reveal>
-      </section>
-
-      {/* EXPERIENCE */}
-      <section className="section experience-section" id="experience">
-        <Reveal className="section-heading section-heading-row">
-          <span className="section-number">02 / EXPERIENCE</span>
-          <span className="section-side-label">LEARNING THROUGH PRACTICE</span>
-        </Reveal>
-
-        <Reveal className="experience-card">
-          <div className="experience-meta">
-            <span className="experience-tag">INTERNSHIP</span>
-            <span className="experience-number">01</span>
-          </div>
-
-          <div className="experience-main">
-            <h3>Rainbow Media Tech</h3>
-            <p className="experience-role">
-              SEO · Frontend Development · Backend System Design
-            </p>
-            <p className="experience-description">
-              Gained practical exposure to website optimisation, frontend
-              development and backend system design while working with digital
-              tools and real-world development practices.
-            </p>
-
-            <div className="experience-tags">
-              <span>SEO</span>
-              <span>Frontend</span>
-              <span>System Design</span>
+                <a href={`mailto:${EMAIL}`}>EMAIL ↗</a>
+              </Reveal>
             </div>
+
+            <Reveal className="hero-portrait">
+              <Portrait />
+            </Reveal>
           </div>
-        </Reveal>
-      </section>
 
-      {/* PROJECTS */}
-      <section className="section work-section" id="work">
-        <Reveal className="section-heading section-heading-row">
-          <span className="section-number">03 / SELECTED WORK</span>
-          <span className="section-side-label">PROJECTS BUILT WITH PURPOSE</span>
-        </Reveal>
+          <div className="hero-bottom">
+            <span>SCROLL TO EXPLORE</span>
+            <span className="scroll-line" />
+            <span>01 / 06</span>
+          </div>
+        </section>
 
-        <div className="projects-grid">
-          {projects.map((project) => (
-            <Reveal className="project-card" key={project.name}>
-              <a
-                href={project.link}
-                target="_blank"
-                rel="noreferrer"
-                className={`project-visual ${project.style}`}
-                aria-label={`Open ${project.name} live demo`}
-              >
-                {/* Screenshot sits on top; if the file is missing it hides
-                    itself and the text preview underneath shows instead. */}
-                <img
-                  src={project.image}
-                  alt={`${project.name} screenshot`}
-                  className="project-shot"
-                  loading="lazy"
-                  onError={(e) => (e.currentTarget.style.display = "none")}
-                />
+        {/* STATS */}
+        <section className="stats-section">
+          <div className="stats-grid">
+            {stats.map((stat, index) => (
+              <Reveal className="stat" key={stat.label}>
+                <span className="stat-label">{stat.label}</span>
+                <span className="stat-number">{stat.number}</span>
+                <span className="stat-index">0{index + 1}</span>
+              </Reveal>
+            ))}
+          </div>
+        </section>
 
-                <div className="project-visual-top">
-                  <span>{project.name}</span>
-                  <span>↗</span>
-                </div>
+        {/* ABOUT */}
+        <section className="section about-section" id="about">
+          <Reveal className="section-heading">
+            <span className="section-number">01 / ABOUT</span>
 
-                <div className="project-visual-content">
-                  <span className="project-visual-kicker">
-                    DIGITAL EXPERIENCE
-                  </span>
-                  <h3>{project.previewText}</h3>
-                  <p>{project.previewSub}</p>
-                  <span className="project-visual-index">
-                    PROJECT {project.number}
-                  </span>
-                </div>
-              </a>
+            <h2>
+              Turning ideas into
+              <br />
+              <span className="accent-text">digital experiences.</span>
+            </h2>
+          </Reveal>
 
-              <div className="project-details">
-                <div className="project-info">
-                  <span className="project-number">{project.number}</span>
-                  <h3>{project.name}</h3>
-                  <p className="project-category">{project.category}</p>
-                </div>
+          <Reveal className="about-content">
+            <p className="about-lead">
+              I&apos;m a web developer interested in building modern websites
+              that are useful, intuitive and enjoyable to use.
+            </p>
 
-                <div className="project-description">
-                  <p>{project.description}</p>
-                  <div className="project-stack">
-                    {project.stack.map((item) => (
-                      <span key={item}>{item}</span>
-                    ))}
+            <p className="about-text">
+              I enjoy exploring new technologies, improving my development skills
+              and turning ideas into working projects. My focus is on learning
+              through practical development and continuously improving the way I
+              build for the web.
+            </p>
+
+            <a href="#skills" className="text-link">
+              EXPLORE MY SKILLS <span>↗</span>
+            </a>
+          </Reveal>
+        </section>
+
+        {/* EXPERIENCE */}
+        <section className="section experience-section" id="experience">
+          <Reveal className="section-heading section-heading-row">
+            <span className="section-number">02 / EXPERIENCE</span>
+            <span className="section-side-label">
+              LEARNING THROUGH PRACTICE
+            </span>
+          </Reveal>
+
+          <Reveal className="experience-card">
+            <div className="experience-meta">
+              <span className="experience-tag">INTERNSHIP</span>
+              <span className="experience-number">01</span>
+            </div>
+
+            <div className="experience-main">
+              <h3>Rainbow Media Tech</h3>
+
+              <p className="experience-role">
+                SEO · Frontend Development · Backend System Design
+              </p>
+
+              <p className="experience-description">
+                Gained practical exposure to website optimisation, frontend
+                development and backend system design while working with digital
+                tools and real-world development practices.
+              </p>
+
+              <div className="experience-tags">
+                <span>SEO</span>
+                <span>Frontend</span>
+                <span>System Design</span>
+              </div>
+            </div>
+          </Reveal>
+        </section>
+
+        {/* PROJECTS */}
+        <section className="section work-section" id="work">
+          <Reveal className="section-heading section-heading-row">
+            <span className="section-number">03 / SELECTED WORK</span>
+            <span className="section-side-label">
+              PROJECTS BUILT WITH PURPOSE
+            </span>
+          </Reveal>
+
+          <div className="projects-grid">
+            {projects.map((project) => (
+              <Reveal className="project-card" key={project.name}>
+                <a
+                  href={project.link}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={`project-visual ${project.style}`}
+                  aria-label={`Open ${project.name} live demo`}
+                >
+                  <img
+                    src={project.image}
+                    alt={`${project.name} screenshot`}
+                    className="project-shot"
+                    loading="lazy"
+                    onError={(e) => {
+                      e.currentTarget.style.display = "none";
+                    }}
+                  />
+
+                  <div className="project-visual-top">
+                    <span>{project.name}</span>
+                    <span>↗</span>
                   </div>
-                </div>
 
-                <div className="project-actions">
-                  <a
-                    href={project.link}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="project-action project-action-live"
-                  >
-                    LIVE DEMO <span>↗</span>
-                  </a>
-                  {project.repo && (
+                  <div className="project-visual-content">
+                    <span className="project-visual-kicker">
+                      DIGITAL EXPERIENCE
+                    </span>
+
+                    <h3>{project.previewText}</h3>
+                    <p>{project.previewSub}</p>
+
+                    <span className="project-visual-index">
+                      PROJECT {project.number}
+                    </span>
+                  </div>
+                </a>
+
+                <div className="project-details">
+                  <div className="project-info">
+                    <span className="project-number">
+                      {project.number}
+                    </span>
+
+                    <h3>{project.name}</h3>
+                    <p className="project-category">
+                      {project.category}
+                    </p>
+                  </div>
+
+                  <div className="project-description">
+                    <p>{project.description}</p>
+
+                    <div className="project-stack">
+                      {project.stack.map((item) => (
+                        <span key={item}>{item}</span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="project-actions">
                     <a
-                      href={project.repo}
+                      href={project.link}
                       target="_blank"
                       rel="noreferrer"
-                      className="project-action"
+                      className="project-action project-action-live"
                     >
-                      CODE <span>↗</span>
+                      LIVE DEMO <span>↗</span>
                     </a>
-                  )}
-                </div>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </section>
 
-      {/* EDUCATION */}
+                    {project.repo && (
+                      <a
+                        href={project.repo}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="project-action"
+                      >
+                        CODE <span>↗</span>
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+      </div>
+
+      {/* EDUCATION — OUTSIDE THE LINE WRAPPER */}
       <section className="section education-section" id="education">
         <Reveal className="section-heading section-heading-row">
           <span className="section-number">04 / EDUCATION</span>
-          <span className="section-side-label">ACADEMIC BACKGROUND</span>
+          <span className="section-side-label">
+            ACADEMIC BACKGROUND
+          </span>
         </Reveal>
 
         <Reveal className="education-card">
@@ -613,14 +683,19 @@ export default function Home() {
       <section className="section skills-section" id="skills">
         <Reveal className="section-heading section-heading-row">
           <span className="section-number">05 / CAPABILITIES</span>
-          <span className="section-side-label">WHAT I&apos;M DEVELOPING</span>
+          <span className="section-side-label">
+            WHAT I&apos;M DEVELOPING
+          </span>
         </Reveal>
 
         <div className="skills-layout">
           <div className="capability-grid">
             {capabilities.map((capability) => (
               <Reveal className="capability" key={capability.number}>
-                <span className="capability-number">{capability.number}</span>
+                <span className="capability-number">
+                  {capability.number}
+                </span>
+
                 <div>
                   <h3>{capability.title}</h3>
                   <p>{capability.text}</p>
@@ -653,7 +728,9 @@ export default function Home() {
       <section className="section process-section">
         <Reveal className="section-heading section-heading-row">
           <span className="section-number">06 / MY PROCESS</span>
-          <span className="section-side-label">FROM IDEA TO DEPLOYMENT</span>
+          <span className="section-side-label">
+            FROM IDEA TO DEPLOYMENT
+          </span>
         </Reveal>
 
         <div className="process-grid">
@@ -697,9 +774,11 @@ export default function Home() {
 
         <div className="footer-links">
           <a href={`mailto:${EMAIL}`}>EMAIL ↗</a>
+
           <a href={GITHUB_URL} target="_blank" rel="noreferrer">
             GITHUB ↗
           </a>
+
           <a href={LINKEDIN_URL} target="_blank" rel="noreferrer">
             LINKEDIN ↗
           </a>
@@ -710,6 +789,7 @@ export default function Home() {
           <a href="#home">BACK TO TOP ↑</a>
         </div>
       </footer>
+
     </main>
   );
 }
