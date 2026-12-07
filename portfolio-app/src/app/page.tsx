@@ -18,7 +18,7 @@ const projects = [
     stack: ["HTML", "CSS", "JavaScript"],
     link: "https://veltype.vercel.app",
     repo: "", // e.g. "https://github.com/ritvikjadhav/veltype"
-    image: "/projects/veltype.webp", // screenshot in /public/projects/
+    image: "/veltype.png", // screenshot in /public/projects/
     style: "veltype",
     previewText: "TYPE BETTER.",
     previewSub: "Practice · Improve · Repeat",
