@@ -2477,3 +2477,133 @@ button {
     animation: none !important;
   }
 }
+/* ===== 27 portal transition ===== */
+html { scroll-behavior: smooth; }
+
+.zoom-section {
+  --scale: 1;
+  --maskop: 1;
+  --rscale: 1.25;
+  --title: 0;
+  --hint: 1;
+  position: relative;
+  height: 260vh;
+}
+
+.zoom-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--background);
+}
+
+/* Scene visible through the number */
+.zoom-reveal {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 0 6vw;
+  background: radial-gradient(
+    ellipse at 50% 40%,
+    #7c4dff 0%,
+    #4a2399 38%,
+    #150a2b 100%
+  );
+  transform: scale(var(--rscale));
+}
+
+.zoom-reveal-inner { opacity: calc(0.35 + var(--title) * 0.65); }
+
+.zoom-reveal-label {
+  display: block;
+  font-size: 12px;
+  letter-spacing: 2.4px;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.zoom-reveal h2 {
+  margin: 18px 0;
+  font-size: clamp(40px, 8vw, 112px);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: #fff;
+}
+
+.zoom-reveal h2 span { color: #e3d6ff; }
+
+.zoom-reveal p {
+  font-size: clamp(12px, 1.4vw, 16px);
+  letter-spacing: 1.5px;
+  color: rgba(255, 255, 255, 0.8);
+  white-space: pre-wrap;
+}
+
+/* Dark layer: multiply makes everything black except the white "27" */
+.zoom-mask {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #08080b;
+  mix-blend-mode: multiply;
+  opacity: var(--maskop);
+}
+
+.zoom-text {
+  display: block;
+  white-space: nowrap;
+  font-size: clamp(130px, 32vw, 440px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  /* zoom into the top bar of the 7 so the window always fills the screen */
+  transform-origin: 77% 15%;
+  transform: scale(var(--scale));
+}
+
+.zoom-dim {
+  color: transparent;
+  -webkit-text-stroke: 1.5px #fff;
+}
+
+.zoom-main { color: #fff; }
+
+.zoom-hint {
+  position: absolute;
+  bottom: 36px;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 2.4px;
+  color: var(--muted);
+  opacity: var(--hint);
+}
+
+/* Smooth fade-up for later sections (Chrome, Edge, Safari 26+) */
+@supports (animation-timeline: view()) {
+  .section,
+  .contact-section {
+    animation: section-in linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 35%;
+  }
+}
+
+@keyframes section-in {
+  from { opacity: 0; transform: translateY(48px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zoom-section { height: auto; }
+  .zoom-stage { position: relative; height: 60vh; }
+  .zoom-mask { opacity: 0; }
+  .section,
+  .contact-section { animation: none; }
+}
