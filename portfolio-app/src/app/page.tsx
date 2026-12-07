@@ -127,6 +127,71 @@ function Reveal({
   return <div className={`reveal ${className}`}>{children}</div>;
 }
 
+function ZoomTransition() {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const clamp = (v: number) => Math.min(1, Math.max(0, v));
+    let raf = 0;
+
+    const update = () => {
+      raf = 0;
+      const rect = el.getBoundingClientRect();
+      const p = clamp(-rect.top / (rect.height - window.innerHeight));
+      const t = clamp(p / 0.8);
+
+      el.style.setProperty("--scale", (70 ** t).toFixed(3));
+      el.style.setProperty("--maskop", (1 - clamp((p - 0.8) / 0.2)).toFixed(3));
+      el.style.setProperty("--rscale", (1.25 - 0.25 * t).toFixed(3));
+      el.style.setProperty("--title", clamp((p - 0.5) / 0.3).toFixed(3));
+      el.style.setProperty("--hint", (1 - clamp(p / 0.1)).toFixed(3));
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  return (
+    <div className="zoom-section" ref={ref} aria-hidden="true">
+      <div className="zoom-stage">
+        {/* The scene that shows through the "27" */}
+        <div className="zoom-reveal">
+          <div className="zoom-reveal-inner">
+            <span className="zoom-reveal-label">05 / CAPABILITIES</span>
+            <h2>
+              What I&apos;m <span>building with.</span>
+            </h2>
+            <p>{technologies.join("  ·  ")}</p>
+          </div>
+        </div>
+
+        {/* Dark layer with "27" cut out as a window */}
+        <div className="zoom-mask">
+          <span className="zoom-text">
+            <span className="zoom-dim">20</span>
+            <span className="zoom-main">27</span>
+          </span>
+        </div>
+
+        <span className="zoom-hint">GRADUATING · B.SC.IT · SCROLL ↓</span>
+      </div>
+    </div>
+  );
+}
+
 function Portrait() {
   const [imageLoaded, setImageLoaded] = useState(true);
 
