@@ -2,6 +2,12 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 
+const EMAIL = "webriitviik@gmail.com";
+const GITHUB_URL = "https://github.com/ritvikjadhav";
+// NOTE: LinkedIn profile URLs look like https://www.linkedin.com/in/your-handle
+const LINKEDIN_URL = "https://linkedin.com/ritvikjadhav";
+const RESUME_URL = "/resume.pdf"; // put your resume in /public/resume.pdf
+
 const projects = [
   {
     number: "01",
@@ -11,6 +17,8 @@ const projects = [
       "An interactive typing platform with structured lessons and WPM tests to improve typing speed and accuracy.",
     stack: ["HTML", "CSS", "JavaScript"],
     link: "https://veltype.vercel.app",
+    repo: "", // e.g. "https://github.com/ritvikjadhav/veltype"
+    image: "/projects/veltype.webp", // screenshot in /public/projects/
     style: "veltype",
     previewText: "TYPE BETTER.",
     previewSub: "Practice · Improve · Repeat",
@@ -23,17 +31,12 @@ const projects = [
       "Helping small businesses build digital catalogues, storefronts and explore online selling.",
     stack: ["HTML", "CSS", "JavaScript", "Supabase"],
     link: "https://bizvero.vercel.app",
+    repo: "",
+    image: "/projects/bizvero.png",
     style: "bizvero",
     previewText: "YOUR BUSINESS.",
     previewSub: "One digital storefront.",
   },
-];
-
-const stats = [
-  { number: "02", label: "Personal projects" },
-  { number: "01", label: "Internship" },
-  { number: "06", label: "Technologies" },
-  { number: "∞", label: "Always learning" },
 ];
 
 const capabilities = [
@@ -73,9 +76,17 @@ const technologies = [
   "HTML5",
   "CSS3",
   "JavaScript",
+  "TypeScript",
+  "Next.js",
   "Supabase",
   "Git & GitHub",
-  "Next.js",
+];
+
+const stats = [
+  { number: "02", label: "Live projects" },
+  { number: "01", label: "Internship" },
+  { number: String(technologies.length).padStart(2, "0"), label: "Technologies" },
+  { number: "2027", label: "B.Sc.IT graduate" },
 ];
 
 const process = [
@@ -116,13 +127,11 @@ function Reveal({
   return <div className={`reveal ${className}`}>{children}</div>;
 }
 
-
 function Portrait() {
   const [imageLoaded, setImageLoaded] = useState(true);
 
   return (
     <div className="portrait-shell">
-
       {/* Decorative orbital composition */}
       <div className="portrait-decoration" aria-hidden="true">
         <span className="portrait-orbit portrait-orbit-outer" />
@@ -171,13 +180,9 @@ function Portrait() {
         <span className="status-dot" />
         <span>Focused on building for the web</span>
       </div>
-
     </div>
   );
 }
-
-
-
 
 export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -273,13 +278,16 @@ export default function Home() {
             </Reveal>
 
             <Reveal className="hero-socials">
-              <a href="https://github.com/ritvikjadhav" target="_blank" rel="noreferrer">
+              <a href={RESUME_URL} download className="resume-link">
+                RESUME ↓
+              </a>
+              <a href={GITHUB_URL} target="_blank" rel="noreferrer">
                 GITHUB ↗
               </a>
-              <a href="https://linkedin.com/ritvikjadhav" target="_blank" rel="noreferrer">
+              <a href={LINKEDIN_URL} target="_blank" rel="noreferrer">
                 LINKEDIN ↗
               </a>
-              <a href="mailto:webriitviik@gmail.com">EMAIL ↗</a>
+              <a href={`mailto:${EMAIL}`}>EMAIL ↗</a>
             </Reveal>
           </div>
 
@@ -385,47 +393,73 @@ export default function Home() {
                 href={project.link}
                 target="_blank"
                 rel="noreferrer"
-                className="project-link"
+                className={`project-visual ${project.style}`}
+                aria-label={`Open ${project.name} live demo`}
               >
-                <div className={`project-visual ${project.style}`}>
-                  <div className="project-visual-top">
-                    <span>{project.name}</span>
-                    <span>↗</span>
-                  </div>
+                {/* Screenshot sits on top; if the file is missing it hides
+                    itself and the text preview underneath shows instead. */}
+                <img
+                  src={project.image}
+                  alt={`${project.name} screenshot`}
+                  className="project-shot"
+                  loading="lazy"
+                  onError={(e) => (e.currentTarget.style.display = "none")}
+                />
 
-                  <div className="project-visual-content">
-                    <span className="project-visual-kicker">
-                      DIGITAL EXPERIENCE
-                    </span>
-                    <h3>{project.previewText}</h3>
-                    <p>{project.previewSub}</p>
-                    <span className="project-visual-index">
-                      PROJECT {project.number}
-                    </span>
-                  </div>
+                <div className="project-visual-top">
+                  <span>{project.name}</span>
+                  <span>↗</span>
                 </div>
 
-                <div className="project-details">
-                  <div className="project-info">
-                    <span className="project-number">{project.number}</span>
-                    <h3>{project.name}</h3>
-                    <p className="project-category">{project.category}</p>
-                  </div>
-
-                  <div className="project-description">
-                    <p>{project.description}</p>
-                    <div className="project-stack">
-                      {project.stack.map((item) => (
-                        <span key={item}>{item}</span>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="project-arrow">
-                    VIEW PROJECT <span>↗</span>
-                  </div>
+                <div className="project-visual-content">
+                  <span className="project-visual-kicker">
+                    DIGITAL EXPERIENCE
+                  </span>
+                  <h3>{project.previewText}</h3>
+                  <p>{project.previewSub}</p>
+                  <span className="project-visual-index">
+                    PROJECT {project.number}
+                  </span>
                 </div>
               </a>
+
+              <div className="project-details">
+                <div className="project-info">
+                  <span className="project-number">{project.number}</span>
+                  <h3>{project.name}</h3>
+                  <p className="project-category">{project.category}</p>
+                </div>
+
+                <div className="project-description">
+                  <p>{project.description}</p>
+                  <div className="project-stack">
+                    {project.stack.map((item) => (
+                      <span key={item}>{item}</span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="project-actions">
+                  <a
+                    href={project.link}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="project-action project-action-live"
+                  >
+                    LIVE DEMO <span>↗</span>
+                  </a>
+                  {project.repo && (
+                    <a
+                      href={project.repo}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="project-action"
+                    >
+                      CODE <span>↗</span>
+                    </a>
+                  )}
+                </div>
+              </div>
             </Reveal>
           ))}
         </div>
@@ -493,8 +527,8 @@ export default function Home() {
             </div>
 
             <p className="technology-note">
-              Continuously learning, experimenting and improving through practical
-              projects.
+              Continuously learning, experimenting and improving through
+              practical projects.
             </p>
           </Reveal>
         </div>
@@ -534,7 +568,7 @@ export default function Home() {
             help me learn, grow and create.
           </p>
 
-          <a href="mailto: webriitviik@gmail.com" className="button button-primary">
+          <a href={`mailto:${EMAIL}`} className="button button-primary">
             GET IN TOUCH <span>↗</span>
           </a>
         </Reveal>
@@ -547,11 +581,11 @@ export default function Home() {
         </a>
 
         <div className="footer-links">
-          <a href="mailto: webriitviik@gmail.com">EMAIL ↗</a>
-          <a href="https://github.com/ritvikjadhav" target="_blank" rel="noreferrer">
+          <a href={`mailto:${EMAIL}`}>EMAIL ↗</a>
+          <a href={GITHUB_URL} target="_blank" rel="noreferrer">
             GITHUB ↗
           </a>
-          <a href="https://linkedin.com/ritvikjadhav" target="_blank" rel="noreferrer">
+          <a href={LINKEDIN_URL} target="_blank" rel="noreferrer">
             LINKEDIN ↗
           </a>
         </div>
