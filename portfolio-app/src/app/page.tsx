@@ -32,7 +32,7 @@ const projects = [
     stack: ["HTML", "CSS", "JavaScript", "Supabase"],
     link: "https://bizvero.vercel.app",
     repo: "",
-    image: "/projects/bizvero.png",
+    image: "/bizvero.png",
     style: "bizvero",
     previewText: "YOUR BUSINESS.",
     previewSub: "One digital storefront.",
