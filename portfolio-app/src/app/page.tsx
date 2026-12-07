@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const EMAIL = "webriitviik@gmail.com";
 const GITHUB_URL = "https://github.com/ritvikjadhav";
@@ -558,6 +558,9 @@ export default function Home() {
           </div>
         </Reveal>
       </section>
+
+      {/* 27 PORTAL TRANSITION */}
+      <ZoomTransition />
 
       {/* SKILLS */}
       <section className="section skills-section" id="skills">
