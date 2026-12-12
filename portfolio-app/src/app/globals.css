@@ -1630,3 +1630,35 @@ body::after {
     transition: none !important;
   }
 }
+
+/* =====================================================
+   REMOVE EXTRA PORTRAIT LIGHTING
+   Keep original portrait and 3D movement
+   ===================================================== */
+
+/* Remove artificial reflection from the face */
+.portrait-frame::after {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+  opacity: 0 !important;
+  filter: none !important;
+  mix-blend-mode: normal !important;
+}
+
+/* Remove additional purple glow behind the portrait */
+.portrait-glow {
+  background: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+  opacity: 0 !important;
+}
+
+/* Preserve smooth 3D movement */
+.portrait-frame {
+  transition: transform 110ms cubic-bezier(.18, .72, .28, 1);
+}
+
+.portrait-decoration {
+  transition: translate 130ms cubic-bezier(.18, .72, .28, 1);
+}
