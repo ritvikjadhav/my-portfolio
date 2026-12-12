@@ -130,7 +130,6 @@ function Reveal({
   return <div className={`reveal ${className}`}>{children}</div>;
 }
 
-      
 /* =====================================================
    27 PORTAL TRANSITION
    ===================================================== */
@@ -345,256 +344,251 @@ export default function Home() {
         </button>
       </header>
 
-      {/* DECORATIVE LINE WRAPPER */}
-      <div className="section-flow">
-        <SectionFlowLine />
+      {/* HERO — ORIGINAL DECORATIONS PRESERVED */}
+      <section className="hero" id="home">
+        <div className="hero-orb" />
 
-        {/* HERO */}
-        <section className="hero" id="home">
-          <div className="hero-orb" />
+        <div className="hero-inner">
+          <div className="hero-copy">
+            <Reveal>
+              <p className="eyebrow">
+                HELLO, I&apos;M RITVIK <span>—</span>
+              </p>
+            </Reveal>
 
-          <div className="hero-inner">
-            <div className="hero-copy">
-              <Reveal>
-                <p className="eyebrow">
-                  HELLO, I&apos;M RITVIK <span>—</span>
-                </p>
-              </Reveal>
+            <h1 className="hero-title">
+              <span className="title-line reveal">FULL STACK</span>
+              <span className="title-line reveal">WEB</span>
+              <span className="title-line title-accent reveal">
+                DEVELOPER<span className="title-dot">.</span>
+              </span>
+            </h1>
 
-              <h1 className="hero-title">
-                <span className="title-line reveal">FULL STACK</span>
-                <span className="title-line reveal">WEB</span>
-                <span className="title-line title-accent reveal">
-                  DEVELOPER<span className="title-dot">.</span>
-                </span>
-              </h1>
+            <Reveal>
+              <p className="hero-description">
+                I build modern, responsive and user-friendly web experiences
+                with a focus on thoughtful design, clean code and functionality.
+              </p>
+            </Reveal>
 
-              <Reveal>
-                <p className="hero-description">
-                  I build modern, responsive and user-friendly web experiences
-                  with a focus on thoughtful design, clean code and functionality.
-                </p>
-              </Reveal>
+            <Reveal className="hero-actions">
+              <a href="#work" className="button button-primary">
+                VIEW MY PROJECTS <span>↗</span>
+              </a>
 
-              <Reveal className="hero-actions">
-                <a href="#work" className="button button-primary">
-                  VIEW MY PROJECTS <span>↗</span>
-                </a>
+              <a href="#contact" className="button button-ghost">
+                LET&apos;S CONNECT
+              </a>
+            </Reveal>
 
-                <a href="#contact" className="button button-ghost">
-                  LET&apos;S CONNECT
-                </a>
-              </Reveal>
+            <Reveal className="hero-socials">
+              <a href={RESUME_URL} download className="resume-link">
+                RESUME ↓
+              </a>
 
-              <Reveal className="hero-socials">
-                <a href={RESUME_URL} download className="resume-link">
-                  RESUME ↓
-                </a>
+              <a href={GITHUB_URL} target="_blank" rel="noreferrer">
+                GITHUB ↗
+              </a>
 
-                <a href={GITHUB_URL} target="_blank" rel="noreferrer">
-                  GITHUB ↗
-                </a>
+              <a href={LINKEDIN_URL} target="_blank" rel="noreferrer">
+                LINKEDIN ↗
+              </a>
 
-                <a href={LINKEDIN_URL} target="_blank" rel="noreferrer">
-                  LINKEDIN ↗
-                </a>
-
-                <a href={`mailto:${EMAIL}`}>EMAIL ↗</a>
-              </Reveal>
-            </div>
-
-            <Reveal className="hero-portrait">
-              <Portrait />
+              <a href={`mailto:${EMAIL}`}>EMAIL ↗</a>
             </Reveal>
           </div>
 
-          <div className="hero-bottom">
-            <span>SCROLL TO EXPLORE</span>
-            <span className="scroll-line" />
-            <span>01 / 06</span>
-          </div>
-        </section>
-
-        {/* STATS */}
-        <section className="stats-section">
-          <div className="stats-grid">
-            {stats.map((stat, index) => (
-              <Reveal className="stat" key={stat.label}>
-                <span className="stat-label">{stat.label}</span>
-                <span className="stat-number">{stat.number}</span>
-                <span className="stat-index">0{index + 1}</span>
-              </Reveal>
-            ))}
-          </div>
-        </section>
-
-        {/* ABOUT */}
-        <section className="section about-section" id="about">
-          <Reveal className="section-heading">
-            <span className="section-number">01 / ABOUT</span>
-
-            <h2>
-              Turning ideas into
-              <br />
-              <span className="accent-text">digital experiences.</span>
-            </h2>
+          <Reveal className="hero-portrait">
+            <Portrait />
           </Reveal>
+        </div>
 
-          <Reveal className="about-content">
-            <p className="about-lead">
-              I&apos;m a web developer interested in building modern websites
-              that are useful, intuitive and enjoyable to use.
+        <div className="hero-bottom">
+          <span>SCROLL TO EXPLORE</span>
+          <span className="scroll-line" />
+          <span>01 / 06</span>
+        </div>
+      </section>
+
+      {/* STATS */}
+      <section className="stats-section">
+        <div className="stats-grid">
+          {stats.map((stat, index) => (
+            <Reveal className="stat" key={stat.label}>
+              <span className="stat-label">{stat.label}</span>
+              <span className="stat-number">{stat.number}</span>
+              <span className="stat-index">0{index + 1}</span>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      {/* ABOUT */}
+      <section className="section about-section" id="about">
+        <Reveal className="section-heading">
+          <span className="section-number">01 / ABOUT</span>
+
+          <h2>
+            Turning ideas into
+            <br />
+            <span className="accent-text">digital experiences.</span>
+          </h2>
+        </Reveal>
+
+        <Reveal className="about-content">
+          <p className="about-lead">
+            I&apos;m a web developer interested in building modern websites
+            that are useful, intuitive and enjoyable to use.
+          </p>
+
+          <p className="about-text">
+            I enjoy exploring new technologies, improving my development skills
+            and turning ideas into working projects. My focus is on learning
+            through practical development and continuously improving the way I
+            build for the web.
+          </p>
+
+          <a href="#skills" className="text-link">
+            EXPLORE MY SKILLS <span>↗</span>
+          </a>
+        </Reveal>
+      </section>
+
+      {/* EXPERIENCE */}
+      <section className="section experience-section" id="experience">
+        <Reveal className="section-heading section-heading-row">
+          <span className="section-number">02 / EXPERIENCE</span>
+          <span className="section-side-label">
+            LEARNING THROUGH PRACTICE
+          </span>
+        </Reveal>
+
+        <Reveal className="experience-card">
+          <div className="experience-meta">
+            <span className="experience-tag">INTERNSHIP</span>
+            <span className="experience-number">01</span>
+          </div>
+
+          <div className="experience-main">
+            <h3>Rainbow Media Tech</h3>
+
+            <p className="experience-role">
+              SEO · Frontend Development · Backend System Design
             </p>
 
-            <p className="about-text">
-              I enjoy exploring new technologies, improving my development skills
-              and turning ideas into working projects. My focus is on learning
-              through practical development and continuously improving the way I
-              build for the web.
+            <p className="experience-description">
+              Gained practical exposure to website optimisation, frontend
+              development and backend system design while working with digital
+              tools and real-world development practices.
             </p>
 
-            <a href="#skills" className="text-link">
-              EXPLORE MY SKILLS <span>↗</span>
-            </a>
-          </Reveal>
-        </section>
-
-        {/* EXPERIENCE */}
-        <section className="section experience-section" id="experience">
-          <Reveal className="section-heading section-heading-row">
-            <span className="section-number">02 / EXPERIENCE</span>
-            <span className="section-side-label">
-              LEARNING THROUGH PRACTICE
-            </span>
-          </Reveal>
-
-          <Reveal className="experience-card">
-            <div className="experience-meta">
-              <span className="experience-tag">INTERNSHIP</span>
-              <span className="experience-number">01</span>
+            <div className="experience-tags">
+              <span>SEO</span>
+              <span>Frontend</span>
+              <span>System Design</span>
             </div>
+          </div>
+        </Reveal>
+      </section>
 
-            <div className="experience-main">
-              <h3>Rainbow Media Tech</h3>
+      {/* PROJECTS */}
+      <section className="section work-section" id="work">
+        <Reveal className="section-heading section-heading-row">
+          <span className="section-number">03 / SELECTED WORK</span>
+          <span className="section-side-label">
+            PROJECTS BUILT WITH PURPOSE
+          </span>
+        </Reveal>
 
-              <p className="experience-role">
-                SEO · Frontend Development · Backend System Design
-              </p>
+        <div className="projects-grid">
+          {projects.map((project) => (
+            <Reveal className="project-card" key={project.name}>
+              <a
+                href={project.link}
+                target="_blank"
+                rel="noreferrer"
+                className={`project-visual ${project.style}`}
+                aria-label={`Open ${project.name} live demo`}
+              >
+                <img
+                  src={project.image}
+                  alt={`${project.name} screenshot`}
+                  className="project-shot"
+                  loading="lazy"
+                  onError={(e) => {
+                    e.currentTarget.style.display = "none";
+                  }}
+                />
 
-              <p className="experience-description">
-                Gained practical exposure to website optimisation, frontend
-                development and backend system design while working with digital
-                tools and real-world development practices.
-              </p>
+                <div className="project-visual-top">
+                  <span>{project.name}</span>
+                  <span>↗</span>
+                </div>
 
-              <div className="experience-tags">
-                <span>SEO</span>
-                <span>Frontend</span>
-                <span>System Design</span>
-              </div>
-            </div>
-          </Reveal>
-        </section>
+                <div className="project-visual-content">
+                  <span className="project-visual-kicker">
+                    DIGITAL EXPERIENCE
+                  </span>
 
-        {/* PROJECTS */}
-        <section className="section work-section" id="work">
-          <Reveal className="section-heading section-heading-row">
-            <span className="section-number">03 / SELECTED WORK</span>
-            <span className="section-side-label">
-              PROJECTS BUILT WITH PURPOSE
-            </span>
-          </Reveal>
+                  <h3>{project.previewText}</h3>
+                  <p>{project.previewSub}</p>
 
-          <div className="projects-grid">
-            {projects.map((project) => (
-              <Reveal className="project-card" key={project.name}>
-                <a
-                  href={project.link}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={`project-visual ${project.style}`}
-                  aria-label={`Open ${project.name} live demo`}
-                >
-                  <img
-                    src={project.image}
-                    alt={`${project.name} screenshot`}
-                    className="project-shot"
-                    loading="lazy"
-                    onError={(e) => {
-                      e.currentTarget.style.display = "none";
-                    }}
-                  />
+                  <span className="project-visual-index">
+                    PROJECT {project.number}
+                  </span>
+                </div>
+              </a>
 
-                  <div className="project-visual-top">
-                    <span>{project.name}</span>
-                    <span>↗</span>
-                  </div>
+              <div className="project-details">
+                <div className="project-info">
+                  <span className="project-number">
+                    {project.number}
+                  </span>
 
-                  <div className="project-visual-content">
-                    <span className="project-visual-kicker">
-                      DIGITAL EXPERIENCE
-                    </span>
+                  <h3>{project.name}</h3>
+                  <p className="project-category">
+                    {project.category}
+                  </p>
+                </div>
 
-                    <h3>{project.previewText}</h3>
-                    <p>{project.previewSub}</p>
+                <div className="project-description">
+                  <p>{project.description}</p>
 
-                    <span className="project-visual-index">
-                      PROJECT {project.number}
-                    </span>
-                  </div>
-                </a>
-
-                <div className="project-details">
-                  <div className="project-info">
-                    <span className="project-number">
-                      {project.number}
-                    </span>
-
-                    <h3>{project.name}</h3>
-                    <p className="project-category">
-                      {project.category}
-                    </p>
-                  </div>
-
-                  <div className="project-description">
-                    <p>{project.description}</p>
-
-                    <div className="project-stack">
-                      {project.stack.map((item) => (
-                        <span key={item}>{item}</span>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="project-actions">
-                    <a
-                      href={project.link}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="project-action project-action-live"
-                    >
-                      LIVE DEMO <span>↗</span>
-                    </a>
-
-                    {project.repo && (
-                      <a
-                        href={project.repo}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="project-action"
-                      >
-                        CODE <span>↗</span>
-                      </a>
-                    )}
+                  <div className="project-stack">
+                    {project.stack.map((item) => (
+                      <span key={item}>{item}</span>
+                    ))}
                   </div>
                 </div>
-              </Reveal>
-            ))}
-          </div>
-        </section>
-      </div>
 
-      {/* EDUCATION — OUTSIDE THE LINE WRAPPER */}
+                <div className="project-actions">
+                  <a
+                    href={project.link}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="project-action project-action-live"
+                  >
+                    LIVE DEMO <span>↗</span>
+                  </a>
+
+                  {project.repo && (
+                    <a
+                      href={project.repo}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="project-action"
+                    >
+                      CODE <span>↗</span>
+                    </a>
+                  )}
+                </div>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      {/* EDUCATION */}
       <section className="section education-section" id="education">
         <Reveal className="section-heading section-heading-row">
           <span className="section-number">04 / EDUCATION</span>
@@ -673,7 +667,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* PROCESS */}
+     {/* PROCESS */}
       <section className="section process-section">
         <Reveal className="section-heading section-heading-row">
           <span className="section-number">06 / MY PROCESS</span>
