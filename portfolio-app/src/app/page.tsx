@@ -221,7 +221,7 @@ function ZoomTransition() {
 
 /* =====================================================
    INTERACTIVE 3D PORTRAIT
-   Gyroscope + Desktop Mouse Parallax
+   Responsive Gyroscope + Mouse Parallax
    ===================================================== */
 
 function Portrait() {
@@ -230,9 +230,27 @@ function Portrait() {
   const [motionMessage, setMotionMessage] = useState("");
 
   const shellRef = useRef<HTMLDivElement>(null);
+  const rafRef = useRef<number | null>(null);
 
   const clamp = (value: number, min: number, max: number) =>
     Math.min(max, Math.max(min, value));
+
+  const updateMotion = (x: number, y: number) => {
+    const shell = shellRef.current;
+    if (!shell) return;
+
+    const horizontal = clamp(x, -1, 1);
+    const vertical = clamp(y, -1, 1);
+
+    shell.style.setProperty("--tilt-x", `${horizontal * 13}deg`);
+    shell.style.setProperty("--tilt-y", `${vertical * -11}deg`);
+
+    shell.style.setProperty("--depth-x", `${horizontal * 15}px`);
+    shell.style.setProperty("--depth-y", `${vertical * 13}px`);
+
+    shell.style.setProperty("--light-x", `${50 + horizontal * 35}%`);
+    shell.style.setProperty("--light-y", `${35 + vertical * 30}%`);
+  };
 
   const resetMotion = () => {
     const shell = shellRef.current;
@@ -246,45 +264,7 @@ function Portrait() {
     shell.style.setProperty("--light-y", "35%");
   };
 
-  const updateMotion = (x: number, y: number) => {
-    const shell = shellRef.current;
-    if (!shell) return;
-
-    const horizontal = clamp(x, -1, 1);
-    const vertical = clamp(y, -1, 1);
-
-    shell.style.setProperty(
-      "--tilt-x",
-      `${horizontal * 8}deg`
-    );
-
-    shell.style.setProperty(
-      "--tilt-y",
-      `${vertical * -7}deg`
-    );
-
-    shell.style.setProperty(
-      "--depth-x",
-      `${horizontal * 9}px`
-    );
-
-    shell.style.setProperty(
-      "--depth-y",
-      `${vertical * 8}px`
-    );
-
-    shell.style.setProperty(
-      "--light-x",
-      `${50 + horizontal * 28}%`
-    );
-
-    shell.style.setProperty(
-      "--light-y",
-      `${35 + vertical * 25}%`
-    );
-  };
-
-  /* Desktop mouse interaction */
+  /* Desktop mouse movement */
   const handlePointerMove = (
     event: React.PointerEvent<HTMLDivElement>
   ) => {
@@ -302,9 +282,20 @@ function Portrait() {
     if (!motionEnabled) resetMotion();
   };
 
-  /* Mobile gyroscope permission */
-  const enableMotion = async () => {
-    if (typeof window === "undefined") return;
+  /* Gyroscope ON/OFF toggle */
+  const toggleMotion = async () => {
+    if (motionEnabled) {
+      setMotionEnabled(false);
+      setMotionMessage("Motion interaction disabled");
+
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+
+      resetMotion();
+      return;
+    }
 
     try {
       const Orientation = (
@@ -336,17 +327,44 @@ function Portrait() {
     }
   };
 
-  /* Device orientation listener */
+  /* Gyroscope listener */
   useEffect(() => {
     if (!motionEnabled) return;
+
+    let latestX = 0;
+    let latestY = 0;
+    let currentX = 0;
+    let currentY = 0;
+    let animationFrame = 0;
 
     const handleOrientation = (event: DeviceOrientationEvent) => {
       if (event.gamma === null || event.beta === null) return;
 
-      const horizontal = clamp(event.gamma / 35, -1, 1);
-      const vertical = clamp((event.beta - 90) / 40, -1, 1);
+      latestX = clamp(event.gamma / 28, -1, 1);
+      latestY = clamp((event.beta - 90) / 32, -1, 1);
 
-      updateMotion(horizontal, vertical);
+      if (!animationFrame) {
+        animationFrame = requestAnimationFrame(animate);
+      }
+    };
+
+    const animate = () => {
+      const smoothing = 0.18;
+
+      currentX += (latestX - currentX) * smoothing;
+      currentY += (latestY - currentY) * smoothing;
+
+      updateMotion(currentX, currentY);
+
+      const difference =
+        Math.abs(latestX - currentX) +
+        Math.abs(latestY - currentY);
+
+      if (difference > 0.002) {
+        animationFrame = requestAnimationFrame(animate);
+      } else {
+        animationFrame = 0;
+      }
     };
 
     window.addEventListener(
@@ -361,6 +379,10 @@ function Portrait() {
         handleOrientation,
         true
       );
+
+      if (animationFrame) {
+        cancelAnimationFrame(animationFrame);
+      }
     };
   }, [motionEnabled]);
 
@@ -371,7 +393,6 @@ function Portrait() {
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
     >
-      {/* Original decorative elements */}
       <div className="portrait-decoration" aria-hidden="true">
         <span className="portrait-orbit portrait-orbit-inner" />
 
@@ -396,10 +417,8 @@ function Portrait() {
         </span>
       </div>
 
-      {/* Dynamic purple lighting */}
       <div className="portrait-glow" />
 
-      {/* 3D portrait */}
       <div className="portrait-frame">
         {imageLoaded ? (
           <img
@@ -416,13 +435,11 @@ function Portrait() {
         )}
       </div>
 
-      {/* Caption */}
       <div className="portrait-caption">
         <span className="status-dot" />
         <span>Focused on building for the web</span>
       </div>
 
-      {/* Motion interaction */}
       <div className="portrait-motion-control">
         <span className="portrait-desktop-hint">
           MOVE YOUR CURSOR TO EXPLORE
@@ -430,21 +447,13 @@ function Portrait() {
 
         <button
           type="button"
-          className="portrait-motion-button"
-          onClick={enableMotion}
-          disabled={motionEnabled}
+          className={`portrait-motion-button ${
+            motionEnabled ? "is-active" : ""
+          }`}
+          onClick={toggleMotion}
         >
-          {motionEnabled ? (
-            <>
-              <span className="motion-indicator" />
-              MOTION ACTIVE
-            </>
-          ) : (
-            <>
-              <span className="motion-icon">✧</span>
-              ENABLE MOTION
-            </>
-          )}
+          <span className="motion-indicator" />
+          {motionEnabled ? "DISABLE MOTION" : "ENABLE MOTION"}
         </button>
 
         <span
