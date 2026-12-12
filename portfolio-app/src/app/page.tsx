@@ -131,57 +131,56 @@ function Reveal({
 }
 
 /* =====================================================
-   STATIC DECORATIVE LINE
-   HERO → EXPERIENCE → PROJECTS
+   LOWER SECTION DECORATIVE CURVE
+   ABOUT → EXPERIENCE → SELECTED WORK
    ===================================================== */
 
 function SectionFlowLine() {
   return (
     <>
-      {/* Desktop decorative curve */}
+      {/* DESKTOP CURVE */}
       <svg
         className="section-flow-line flow-desktop-svg"
-        viewBox="0 0 1440 2600"
+        viewBox="0 0 1440 1900"
         preserveAspectRatio="none"
         aria-hidden="true"
       >
         <path
           className="flow-path"
           d="
-            M 1390 390
-            C 1320 590, 1280 720, 1110 830
-            C 930 950, 740 900, 650 1060
-            C 560 1220, 700 1330, 930 1390
-            C 1130 1445, 1330 1510, 1290 1720
-            C 1250 1920, 1030 2020, 830 2140
-            C 650 2250, 440 2370, 250 2530
+            M 1400 20
+            C 1320 170, 1135 230, 1110 390
+            C 1085 545, 1335 610, 1370 760
+            C 1405 910, 1220 990, 1070 1070
+            C 900 1170, 650 1160, 475 1300
+            C 315 1430, 465 1580, 700 1660
+            C 930 1740, 1160 1740, 1330 1885
           "
         />
       </svg>
 
-      {/* Mobile decorative curve */}
+      {/* MOBILE CURVE */}
       <svg
         className="section-flow-line flow-mobile-svg"
-        viewBox="0 0 390 3400"
+        viewBox="0 0 390 2500"
         preserveAspectRatio="none"
         aria-hidden="true"
       >
         <path
           className="flow-path"
           d="
-            M 380 390
-            C 350 620, 25 720, 18 1000
-            C 12 1250, 340 1330, 370 1570
-            C 400 1810, 25 1950, 18 2240
-            C 12 2510, 350 2630, 370 2900
-            C 380 3120, 260 3280, 195 3400
+            M 382 8
+            C 345 150, 38 190, 18 390
+            C 0 590, 315 655, 370 850
+            C 425 1050, 55 1150, 18 1370
+            C -12 1585, 330 1700, 372 1900
+            C 410 2100, 90 2250, 35 2490
           "
         />
       </svg>
     </>
   );
 }
-
 /* =====================================================
    27 PORTAL TRANSITION
    ===================================================== */
