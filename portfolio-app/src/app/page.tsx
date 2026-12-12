@@ -218,15 +218,160 @@ function ZoomTransition() {
   );
 }
 
+
 /* =====================================================
-   PORTRAIT
+   INTERACTIVE 3D PORTRAIT
+   Gyroscope + Desktop Mouse Parallax
    ===================================================== */
 
 function Portrait() {
   const [imageLoaded, setImageLoaded] = useState(true);
+  const [motionEnabled, setMotionEnabled] = useState(false);
+  const [motionMessage, setMotionMessage] = useState("");
+
+  const shellRef = useRef<HTMLDivElement>(null);
+
+  const clamp = (value: number, min: number, max: number) =>
+    Math.min(max, Math.max(min, value));
+
+  const resetMotion = () => {
+    const shell = shellRef.current;
+    if (!shell) return;
+
+    shell.style.setProperty("--tilt-x", "0deg");
+    shell.style.setProperty("--tilt-y", "0deg");
+    shell.style.setProperty("--depth-x", "0px");
+    shell.style.setProperty("--depth-y", "0px");
+    shell.style.setProperty("--light-x", "50%");
+    shell.style.setProperty("--light-y", "35%");
+  };
+
+  const updateMotion = (x: number, y: number) => {
+    const shell = shellRef.current;
+    if (!shell) return;
+
+    const horizontal = clamp(x, -1, 1);
+    const vertical = clamp(y, -1, 1);
+
+    shell.style.setProperty(
+      "--tilt-x",
+      `${horizontal * 8}deg`
+    );
+
+    shell.style.setProperty(
+      "--tilt-y",
+      `${vertical * -7}deg`
+    );
+
+    shell.style.setProperty(
+      "--depth-x",
+      `${horizontal * 9}px`
+    );
+
+    shell.style.setProperty(
+      "--depth-y",
+      `${vertical * 8}px`
+    );
+
+    shell.style.setProperty(
+      "--light-x",
+      `${50 + horizontal * 28}%`
+    );
+
+    shell.style.setProperty(
+      "--light-y",
+      `${35 + vertical * 25}%`
+    );
+  };
+
+  /* Desktop mouse interaction */
+  const handlePointerMove = (
+    event: React.PointerEvent<HTMLDivElement>
+  ) => {
+    if (event.pointerType !== "mouse" || motionEnabled) return;
+
+    const rect = event.currentTarget.getBoundingClientRect();
+
+    const x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+    const y = ((event.clientY - rect.top) / rect.height) * 2 - 1;
+
+    updateMotion(x, y);
+  };
+
+  const handlePointerLeave = () => {
+    if (!motionEnabled) resetMotion();
+  };
+
+  /* Mobile gyroscope permission */
+  const enableMotion = async () => {
+    if (typeof window === "undefined") return;
+
+    try {
+      const Orientation = (
+        window as Window & {
+          DeviceOrientationEvent?: {
+            requestPermission?: () => Promise<string>;
+          };
+        }
+      ).DeviceOrientationEvent;
+
+      if (!Orientation) {
+        setMotionMessage("Motion sensor not supported");
+        return;
+      }
+
+      if (typeof Orientation.requestPermission === "function") {
+        const permission = await Orientation.requestPermission();
+
+        if (permission !== "granted") {
+          setMotionMessage("Motion permission was not granted");
+          return;
+        }
+      }
+
+      setMotionEnabled(true);
+      setMotionMessage("Motion interaction enabled");
+    } catch {
+      setMotionMessage("Unable to access motion sensor");
+    }
+  };
+
+  /* Device orientation listener */
+  useEffect(() => {
+    if (!motionEnabled) return;
+
+    const handleOrientation = (event: DeviceOrientationEvent) => {
+      if (event.gamma === null || event.beta === null) return;
+
+      const horizontal = clamp(event.gamma / 35, -1, 1);
+      const vertical = clamp((event.beta - 90) / 40, -1, 1);
+
+      updateMotion(horizontal, vertical);
+    };
+
+    window.addEventListener(
+      "deviceorientation",
+      handleOrientation,
+      true
+    );
+
+    return () => {
+      window.removeEventListener(
+        "deviceorientation",
+        handleOrientation,
+        true
+      );
+    };
+  }, [motionEnabled]);
 
   return (
-    <div className="portrait-shell">
+    <div
+      className={`portrait-shell ${motionEnabled ? "motion-enabled" : ""}`}
+      ref={shellRef}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+    >
+      {/* Original decorative elements */}
       <div className="portrait-decoration" aria-hidden="true">
         <span className="portrait-orbit portrait-orbit-inner" />
 
@@ -251,8 +396,10 @@ function Portrait() {
         </span>
       </div>
 
+      {/* Dynamic purple lighting */}
       <div className="portrait-glow" />
 
+      {/* 3D portrait */}
       <div className="portrait-frame">
         {imageLoaded ? (
           <img
@@ -269,13 +416,48 @@ function Portrait() {
         )}
       </div>
 
+      {/* Caption */}
       <div className="portrait-caption">
         <span className="status-dot" />
         <span>Focused on building for the web</span>
       </div>
+
+      {/* Motion interaction */}
+      <div className="portrait-motion-control">
+        <span className="portrait-desktop-hint">
+          MOVE YOUR CURSOR TO EXPLORE
+        </span>
+
+        <button
+          type="button"
+          className="portrait-motion-button"
+          onClick={enableMotion}
+          disabled={motionEnabled}
+        >
+          {motionEnabled ? (
+            <>
+              <span className="motion-indicator" />
+              MOTION ACTIVE
+            </>
+          ) : (
+            <>
+              <span className="motion-icon">✧</span>
+              ENABLE MOTION
+            </>
+          )}
+        </button>
+
+        <span
+          className="portrait-motion-message"
+          aria-live="polite"
+        >
+          {motionMessage}
+        </span>
+      </div>
     </div>
   );
 }
+
 
 /* =====================================================
    MAIN PAGE
