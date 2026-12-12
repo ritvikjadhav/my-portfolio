@@ -130,57 +130,7 @@ function Reveal({
   return <div className={`reveal ${className}`}>{children}</div>;
 }
 
-/* =====================================================
-   LOWER SECTION DECORATIVE CURVE
-   ABOUT → EXPERIENCE → SELECTED WORK
-   ===================================================== */
-
-function SectionFlowLine() {
-  return (
-    <>
-      {/* DESKTOP CURVE */}
-      <svg
-        className="section-flow-line flow-desktop-svg"
-        viewBox="0 0 1440 1900"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
-        <path
-          className="flow-path"
-          d="
-            M 1400 20
-            C 1320 170, 1135 230, 1110 390
-            C 1085 545, 1335 610, 1370 760
-            C 1405 910, 1220 990, 1070 1070
-            C 900 1170, 650 1160, 475 1300
-            C 315 1430, 465 1580, 700 1660
-            C 930 1740, 1160 1740, 1330 1885
-          "
-        />
-      </svg>
-
-      {/* MOBILE CURVE */}
-      <svg
-        className="section-flow-line flow-mobile-svg"
-        viewBox="0 0 390 2500"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
-        <path
-          className="flow-path"
-          d="
-            M 382 8
-            C 345 150, 38 190, 18 390
-            C 0 590, 315 655, 370 850
-            C 425 1050, 55 1150, 18 1370
-            C -12 1585, 330 1700, 372 1900
-            C 410 2100, 90 2250, 35 2490
-          "
-        />
-      </svg>
-    </>
-  );
-}
+      
 /* =====================================================
    27 PORTAL TRANSITION
    ===================================================== */
