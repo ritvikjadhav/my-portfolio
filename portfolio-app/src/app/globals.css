@@ -1560,3 +1560,73 @@ body::after {
     transition: none !important;
   }
 }
+
+/* =====================================================
+   RESPONSIVE 3D MOTION - ACTIVE FEEL
+   ===================================================== */
+
+.portrait-frame {
+  transition:
+    transform 110ms cubic-bezier(.18, .72, .28, 1);
+  will-change: transform;
+}
+
+.portrait-decoration {
+  transition:
+    translate 130ms cubic-bezier(.18, .72, .28, 1);
+  will-change: translate;
+}
+
+.portrait-glow {
+  transition:
+    translate 150ms cubic-bezier(.18, .72, .28, 1);
+  will-change: translate;
+}
+
+.portrait-frame::after {
+  transition: opacity 140ms ease;
+}
+
+/* Active button */
+
+.portrait-motion-button {
+  transition:
+    background 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.portrait-motion-button.is-active {
+  background: rgba(157, 104, 255, .17);
+  border-color: rgba(190, 145, 255, .65);
+  color: #e0caff;
+  box-shadow:
+    0 0 14px rgba(151, 91, 255, .14),
+    inset 0 0 10px rgba(151, 91, 255, .06);
+}
+
+.portrait-motion-button .motion-indicator {
+  transition:
+    background 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.portrait-motion-button.is-active .motion-indicator {
+  background: #cba6ff;
+  box-shadow:
+    0 0 6px #cba6ff,
+    0 0 13px rgba(180, 125, 255, .9);
+}
+
+/* Respect reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .portrait-frame,
+  .portrait-decoration,
+  .portrait-glow,
+  .portrait-frame::after,
+  .portrait-motion-button {
+    transition: none !important;
+  }
+}
