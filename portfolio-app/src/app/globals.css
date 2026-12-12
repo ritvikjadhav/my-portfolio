@@ -1343,3 +1343,220 @@ body::after {
   .zoom-stage { position: relative; height: 60vh; }
   .zoom-mask { opacity: 0; }
 }
+
+
+/* =====================================================
+   INTERACTIVE 3D PORTRAIT
+   Premium Black + Purple Theme
+   ===================================================== */
+
+.portrait-shell {
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  --depth-x: 0px;
+  --depth-y: 0px;
+  --light-x: 50%;
+  --light-y: 35%;
+
+  perspective: 1100px;
+  transform-style: preserve-3d;
+  isolation: isolate;
+}
+
+/* Portrait frame depth */
+
+.portrait-frame {
+  position: relative;
+  transform-style: preserve-3d;
+  transform:
+    perspective(1100px)
+    rotateY(var(--tilt-x))
+    rotateX(var(--tilt-y))
+    translateZ(12px);
+
+  transition: transform 240ms cubic-bezier(.2, .7, .2, 1);
+  will-change: transform;
+}
+
+/* Dynamic reflection over portrait */
+
+.portrait-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: inherit;
+
+  background:
+    radial-gradient(
+      circle at var(--light-x) var(--light-y),
+      rgba(190, 145, 255, .23),
+      rgba(155, 90, 255, .08) 28%,
+      transparent 65%
+    );
+
+  mix-blend-mode: screen;
+  opacity: .75;
+  transition: opacity 250ms ease;
+}
+
+/* Orbital decoration depth */
+
+.portrait-decoration {
+  translate:
+    calc(var(--depth-x) * -.55)
+    calc(var(--depth-y) * -.55);
+
+  transition: translate 260ms cubic-bezier(.2, .7, .2, 1);
+  will-change: translate;
+}
+
+/* Purple background glow */
+
+.portrait-glow {
+  translate:
+    calc(var(--depth-x) * .35)
+    calc(var(--depth-y) * .35);
+
+  transition: translate 300ms cubic-bezier(.2, .7, .2, 1);
+  will-change: translate;
+}
+
+/* Subtle depth on portrait image */
+
+.portrait-image {
+  transform: translateZ(10px);
+}
+
+/* Motion interaction control */
+
+.portrait-motion-control {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  position: relative;
+  z-index: 5;
+}
+
+.portrait-desktop-hint {
+  font-size: 9px;
+  letter-spacing: .16em;
+  color: rgba(205, 190, 230, .48);
+  transition: opacity .25s ease;
+}
+
+.portrait-motion-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  padding: 9px 15px;
+  border: 1px solid rgba(177, 132, 255, .24);
+  border-radius: 999px;
+
+  background: rgba(147, 92, 255, .07);
+  color: #c9a8ff;
+
+  font-family: inherit;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: .13em;
+
+  cursor: pointer;
+  transition:
+    background .25s ease,
+    border-color .25s ease,
+    color .25s ease,
+    opacity .25s ease;
+}
+
+.portrait-motion-button:hover:not(:disabled) {
+  background: rgba(147, 92, 255, .15);
+  border-color: rgba(177, 132, 255, .5);
+}
+
+.portrait-motion-button:disabled {
+  cursor: default;
+  opacity: .85;
+}
+
+.motion-icon {
+  font-size: 14px;
+}
+
+.motion-indicator {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #bd91ff;
+  box-shadow: 0 0 10px rgba(189, 145, 255, .8);
+}
+
+.portrait-motion-message {
+  min-height: 12px;
+  font-size: 9px;
+  color: rgba(205, 190, 230, .55);
+  text-align: center;
+}
+
+/* Desktop: cursor interaction is automatic */
+
+@media (hover: hover) and (pointer: fine) {
+  .portrait-motion-button {
+    display: none;
+  }
+}
+
+/* Mobile: explicit sensor activation */
+
+@media (hover: none) and (pointer: coarse) {
+  .portrait-motion-control {
+    margin-top: 12px;
+  }
+
+  .portrait-desktop-hint {
+    display: none;
+  }
+
+  .portrait-motion-button {
+    display: inline-flex;
+    padding: 10px 16px;
+  }
+
+  .portrait-frame {
+    transition:
+      transform 300ms cubic-bezier(.2, .7, .2, 1);
+  }
+}
+
+/* Tablet and smaller screens */
+
+@media (max-width: 760px) {
+  .portrait-motion-control {
+    gap: 7px;
+  }
+
+  .portrait-motion-button {
+    font-size: 8px;
+    padding: 9px 14px;
+  }
+
+  .portrait-motion-message {
+    font-size: 8px;
+  }
+}
+
+/* Accessibility: reduce movement */
+
+@media (prefers-reduced-motion: reduce) {
+  .portrait-frame,
+  .portrait-decoration,
+  .portrait-glow,
+  .portrait-frame::after {
+    transition: none !important;
+  }
+}
