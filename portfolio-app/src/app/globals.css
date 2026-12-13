@@ -1322,67 +1322,167 @@ body::after {
 }
 
 /* =====================================================
-   CONTACT SECTION: FLOWING CURVE + STAR
-   Same gradient, stroke and opacity as the hero curve
+   CONTACT SECTION: FLOWING CURVE INTO "GET IN TOUCH"
+   Curve fades in, flows into the button, ends in a
+   shining star with an orbit ring (same style as the
+   portrait decorations in the hero)
    ===================================================== */
 
 .contact-section {
-  --contact-pad: clamp(60px, 8vw, 100px);
-  --curve-h: clamp(280px, 40vw, 520px);
-  --curve-lift: calc(var(--contact-pad) + 30px);
+  --pad: clamp(60px, 8vw, 100px);   /* same as .contact-section padding */
+  --btn-w: 210px;
+  --btn-h: 52px;
+  --star: clamp(22px, 2vw, 28px);
+  --ring: calc(var(--star) * 1.9);
+
+  /* star position, measured from the button's bottom-left corner */
+  --end-x: calc(var(--btn-w) + 40px);
+  --end-y: calc(var(--btn-h) / 2);
+
+  /* curve box (the path inside it ends exactly at the star) */
+  --curve-w: clamp(300px, 66vw, 880px);
+  --curve-h: calc(var(--curve-w) * 0.3);
+  --curve-left: var(--end-x);
+  --curve-flip: 1 1;
+
+  /* small floating sphere beside the star */
+  --orb-x: 34px;
+  --orb-y: 26px;
 
   position: relative;
   isolation: isolate;
   overflow: visible;
 }
 
-/* Curve: fixed-height band, so it keeps its shape on every screen */
-.contact-section::after {
+/* Button sits at the bottom so the star lines up with it */
+.contact-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.contact-inner .button {
+  width: var(--btn-w);
+}
+
+/* ---------- Curve: fades in, brightens toward the star ---------- */
+.contact-inner::after {
   content: "";
   position: absolute;
   z-index: -1;
   pointer-events: none;
 
-  left: 50%;
-  bottom: var(--curve-lift);
-  width: 100vw;
+  left: var(--curve-left);
+  bottom: var(--end-y);
+  width: var(--curve-w);
   height: var(--curve-h);
-  transform: translateX(-50%);
+  scale: var(--curve-flip);
+  opacity: 0.6;
 
-  opacity: 0.4;
-
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 500' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23a477ff' stop-opacity='0'/%3E%3Cstop offset='.5' stop-color='%23d0b5ff' stop-opacity='.8'/%3E%3Cstop offset='1' stop-color='%23a477ff' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M-60 440 C100 345 190 365 310 405 C450 450 570 425 710 400 C890 368 1000 320 1120 190 C1230 70 1320 25 1500 35' fill='none' stroke='url(%23g)' stroke-width='1.4' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E")
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 300' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23d0b5ff' stop-opacity='.95'/%3E%3Cstop offset='.5' stop-color='%23a477ff' stop-opacity='.55'/%3E%3Cstop offset='1' stop-color='%23a477ff' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M1000 22 C880 22 820 150 650 168 S400 256 240 272 S60 300 0 298' fill='none' stroke='url(%23g)' stroke-width='6' stroke-opacity='.12' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M1000 22 C880 22 820 150 650 168 S400 256 240 272 S60 300 0 298' fill='none' stroke='url(%23g)' stroke-width='1.4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E")
     center / 100% 100% no-repeat;
 }
 
-/* Star sitting on the curve, right above the "Get in touch" button.
-   Position = the curve point (310, 405) of the 1440x500 path */
-.contact-section::before {
+/* ---------- Shining star at the end of the curve ---------- */
+.contact-inner::before {
   content: "✦";
   position: absolute;
-  z-index: 0;
+  z-index: 2;
   pointer-events: none;
 
-  left: calc(50% - 28.47vw);
-  bottom: calc(var(--curve-lift) + var(--curve-h) * 0.19);
+  left: var(--end-x);
+  bottom: var(--end-y);
   translate: -50% 50%;
 
-  font-size: clamp(16px, 1.6vw, 22px);
+  display: grid;
+  place-items: center;
+  width: var(--star);
+  height: var(--star);
+  font-size: var(--star);
   line-height: 1;
-  color: #cdb2ff;
+
+  color: #e2d0ff;
   text-shadow:
-    0 0 8px rgba(196, 168, 255, 0.85),
-    0 0 20px rgba(164, 119, 255, 0.55);
+    0 0 8px rgba(196, 168, 255, 0.9),
+    0 0 20px rgba(164, 119, 255, 0.65),
+    0 0 38px rgba(119, 65, 205, 0.4);
 
   animation: starGlow 3.5s ease-in-out infinite;
 }
 
-/* Keep contact content above curve and star */
-.contact-inner {
-  position: relative;
-  z-index: 1;
+/* ---------- Orbit ring around the star ---------- */
+.contact-section::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+
+  left: var(--end-x);
+  bottom: calc(var(--end-y) + var(--pad));
+  translate: -50% 50%;
+
+  width: var(--ring);
+  height: var(--ring);
+  border-radius: 50%;
+  border: 1px solid rgba(164, 119, 255, 0.12);
+  border-left-color: rgba(196, 168, 255, 0.34);
+  border-bottom-color: rgba(164, 119, 255, 0.24);
+
+  animation: contactOrbit 40s linear infinite reverse;
 }
 
-@media (max-width: 420px) {
-  .contact-section::after { opacity: 0.35; }
+/* ---------- Small floating sphere ---------- */
+.contact-section::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+
+  left: calc(var(--end-x) + var(--orb-x));
+  bottom: calc(var(--end-y) + var(--pad) + var(--orb-y));
+  translate: -50% 50%;
+
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  opacity: 1;
+  transform: none;
+  background: radial-gradient(circle at 30% 25%, #e2d0ff 0%, #a477ff 25%, #6335a7 65%, #1b102b 100%);
+  box-shadow: 0 0 14px rgba(164, 119, 255, 0.35);
+
+  animation: sphereFloat 7s ease-in-out infinite;
+}
+
+@keyframes contactOrbit {
+  to { rotate: 360deg; }
+}
+
+/* ================= MOBILE =================
+   Button is full width, so the star sits just above its
+   right end and the curve flows in from the left */
+@media (max-width: 600px) {
+  .contact-section {
+    --end-x: calc(100vw - var(--page-padding) * 2 - 26px);
+    --end-y: calc(var(--btn-h) + 24px);
+    --curve-w: calc(100vw - var(--page-padding) - 26px);
+    --curve-left: calc(var(--page-padding) * -1);
+    --curve-flip: -1 1;
+    --orb-x: 22px;
+    --orb-y: 22px;
+  }
+
+  .contact-inner .button {
+    width: 100%;
+  }
+}
+
+/* ================= REDUCED MOTION ================= */
+@media (prefers-reduced-motion: reduce) {
+  .contact-inner::before,
+  .contact-section::before,
+  .contact-section::after {
+    animation: none !important;
+  }
 }
