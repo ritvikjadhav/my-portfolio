@@ -1367,33 +1367,75 @@ body::after {
   width: var(--btn-w);
 }
 
-/* ---------- Curve: fades in, brightens toward the star ---------- */
+/* =====================================================
+   CONTACT SECTION: HERO-STYLE CURVE ENDING IN A STAR
+   Original curve shape. It flows up from a shining star
+   placed right at the "Get in touch" button.
+   ===================================================== */
+
+.contact-section {
+  --pad: clamp(60px, 8vw, 100px);   /* same as the section's bottom padding */
+  --btn-w: 220px;
+  --btn-h: 52px;
+  --star: clamp(22px, 2vw, 28px);
+  --ring: calc(var(--star) * 1.9);
+
+  /* star position, measured from the button's bottom-left corner */
+  --sx: calc(var(--btn-w) + 44px);
+  --sy: calc(var(--btn-h) / 2);
+
+  /* curve size (star is at 31.4% across and 14% up inside this box) */
+  --cw: 100vw;
+  --ch: clamp(300px, 34vw, 560px);
+
+  /* small floating sphere next to the star */
+  --orb-x: 30px;
+  --orb-y: 24px;
+
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+}
+
+/* Flex column so the content ends exactly at the button's bottom edge */
+.contact-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.contact-inner .button {
+  width: var(--btn-w);
+}
+
+/* ---------- Curve ---------- */
 .contact-inner::after {
   content: "";
   position: absolute;
   z-index: -1;
   pointer-events: none;
 
-  left: var(--curve-left);
-  bottom: var(--end-y);
-  width: var(--curve-w);
-  height: var(--curve-h);
-  scale: var(--curve-flip);
-  opacity: 0.6;
+  left: calc(var(--sx) - var(--cw) * 0.314);
+  bottom: calc(var(--sy) - var(--ch) * 0.14);
+  width: var(--cw);
+  height: var(--ch);
+  opacity: 0.55;
 
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 300' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23d0b5ff' stop-opacity='.95'/%3E%3Cstop offset='.5' stop-color='%23a477ff' stop-opacity='.55'/%3E%3Cstop offset='1' stop-color='%23a477ff' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M1000 22 C880 22 820 150 650 168 S400 256 240 272 S60 300 0 298' fill='none' stroke='url(%23g)' stroke-width='6' stroke-opacity='.12' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M1000 22 C880 22 820 150 650 168 S400 256 240 272 S60 300 0 298' fill='none' stroke='url(%23g)' stroke-width='1.4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E")
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1500 500' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' gradientUnits='userSpaceOnUse' x1='471' y1='0' x2='1500' y2='0'%3E%3Cstop offset='0' stop-color='%23e2d0ff' stop-opacity='.95'/%3E%3Cstop offset='.45' stop-color='%23c4a8ff' stop-opacity='.7'/%3E%3Cstop offset='1' stop-color='%23a477ff' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M471 430 C560 430 640 412 710 400 C890 368 1000 320 1120 190 C1230 70 1320 25 1500 35' fill='none' stroke='url(%23g)' stroke-width='6' stroke-opacity='.12' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M471 430 C560 430 640 412 710 400 C890 368 1000 320 1120 190 C1230 70 1320 25 1500 35' fill='none' stroke='url(%23g)' stroke-width='1.4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E")
     center / 100% 100% no-repeat;
 }
 
-/* ---------- Shining star at the end of the curve ---------- */
+/* ---------- Shining star where the curve ends ---------- */
 .contact-inner::before {
   content: "✦";
   position: absolute;
   z-index: 2;
   pointer-events: none;
 
-  left: var(--end-x);
-  bottom: var(--end-y);
+  left: var(--sx);
+  bottom: var(--sy);
   translate: -50% 50%;
 
   display: grid;
@@ -1412,69 +1454,24 @@ body::after {
   animation: starGlow 3.5s ease-in-out infinite;
 }
 
-/* ---------- Orbit ring around the star ---------- */
-.contact-section::before {
-  content: "";
-  position: absolute;
-  z-index: 2;
-  pointer-events: none;
-
-  left: var(--end-x);
-  bottom: calc(var(--end-y) + var(--pad));
-  translate: -50% 50%;
-
-  width: var(--ring);
-  height: var(--ring);
-  border-radius: 50%;
-  border: 1px solid rgba(164, 119, 255, 0.12);
-  border-left-color: rgba(196, 168, 255, 0.34);
-  border-bottom-color: rgba(164, 119, 255, 0.24);
-
-  animation: contactOrbit 40s linear infinite reverse;
-}
-
-/* ---------- Small floating sphere ---------- */
-.contact-section::after {
-  content: "";
-  position: absolute;
-  z-index: 2;
-  pointer-events: none;
-
-  left: calc(var(--end-x) + var(--orb-x));
-  bottom: calc(var(--end-y) + var(--pad) + var(--orb-y));
-  translate: -50% 50%;
-
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  opacity: 1;
-  transform: none;
-  background: radial-gradient(circle at 30% 25%, #e2d0ff 0%, #a477ff 25%, #6335a7 65%, #1b102b 100%);
-  box-shadow: 0 0 14px rgba(164, 119, 255, 0.35);
-
-  animation: sphereFloat 7s ease-in-out infinite;
-}
-
-@keyframes contactOrbit {
-  to { rotate: 360deg; }
-}
-
 /* ================= MOBILE =================
-   Button is full width, so the star sits just above its
-   right end and the curve flows in from the left */
+   Button is full width, so the star sits in the gap just
+   above its left side and the curve rises from there */
 @media (max-width: 600px) {
   .contact-section {
-    --end-x: calc(100vw - var(--page-padding) * 2 - 26px);
-    --end-y: calc(var(--btn-h) + 24px);
-    --curve-w: calc(100vw - var(--page-padding) - 26px);
-    --curve-left: calc(var(--page-padding) * -1);
-    --curve-flip: -1 1;
-    --orb-x: 22px;
-    --orb-y: 22px;
+    --sx: 40px;
+    --sy: calc(var(--btn-h) + 16px);
+    --star: 20px;
+    --cw: 140vw;
+    --ch: 300px;
   }
 
   .contact-inner .button {
     width: 100%;
+  }
+
+  .contact-section::after {
+    display: none;
   }
 }
 
