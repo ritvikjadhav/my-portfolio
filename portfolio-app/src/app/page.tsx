@@ -513,14 +513,18 @@ function Portrait() {
     };
   }, [gyro]);
 
-  /* Android and other no-permission devices start automatically */
-  useEffect(() => {
-    if (prefersReducedMotion()) return;
-    if (!window.matchMedia("(hover: none) and (pointer: coarse)").matches) return;
+  /* Mobile: automatically attempt gyroscope without an enable button */
+useEffect(() => {
+  if (prefersReducedMotion()) return;
 
-    const Ctor = window.DeviceOrientationEvent as OrientationCtor | undefined;
-    if (Ctor && typeof Ctor.requestPermission !== "function") setGyro(true);
-  }, []);
+  const isMobile = window.matchMedia(
+    "(hover: none) and (pointer: coarse)"
+  ).matches;
+
+  if (!isMobile) return;
+
+  setGyro(true);
+}, []);
 
   return (
     <div className="portrait-shell" ref={shellRef}>
