@@ -1345,3 +1345,175 @@ body::after {
   .zoom-stage { position: relative; height: 60vh; }
   .zoom-mask { opacity: 0; }
 }
+/* =========================================================
+   ECLIPSE TRANSITION (scroll-driven, variables set by JS)
+   ========================================================= */
+.eclipse-section {
+  --D: clamp(190px, 42vmin, 400px); /* sun / moon size */
+
+  /* start state; JS updates these while scrolling */
+  --glow: 0;
+  --halo: 0;
+  --moon: -110;
+  --corona: 0;
+  --flash: 0;
+  --title: 0;
+  --tech: 0;
+  --hint: 1;
+
+  position: relative;
+  height: 280vh;
+  height: 280svh;
+  margin-top: var(--section-gap);
+}
+
+.eclipse-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--background);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.eclipse-stars { position: absolute; inset: 0; pointer-events: none; opacity: var(--glow); }
+
+.eclipse-star {
+  position: absolute;
+  color: #cdb2ff;
+  text-shadow: 0 0 8px rgb(196 168 255 / 0.85), 0 0 20px rgb(var(--purple-rgb) / 0.55);
+  animation: starGlow 3.5s ease-in-out infinite;
+}
+
+/* sun + moon live in one square so everything lines up */
+.eclipse-disc {
+  position: relative;
+  width: var(--D);
+  height: var(--D);
+  flex: none;
+}
+
+.eclipse-disc > span { position: absolute; border-radius: 50%; pointer-events: none; }
+
+.eclipse-halo {
+  inset: -120%;
+  background: radial-gradient(circle closest-side, rgb(var(--purple-rgb) / 0.38), rgb(var(--purple-rgb) / 0.1) 45%, transparent 100%);
+  opacity: var(--halo);
+}
+
+.eclipse-sun {
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, #f5ecff 0%, #d6bfff 30%, var(--purple) 62%, #6335a7 100%);
+  box-shadow:
+    0 0 calc(var(--D) * 0.22) rgb(var(--purple-rgb) / 0.75),
+    0 0 calc(var(--D) * 0.6) rgb(119 65 205 / 0.45);
+  opacity: var(--glow);
+  transform: scale(calc(0.7 + var(--glow) * 0.3));
+}
+
+/* the glowing ring you see at totality */
+.eclipse-corona {
+  inset: -25%;
+  background: radial-gradient(
+    circle closest-side,
+    transparent 68%,
+    rgb(240 228 255 / 0.95) 70%,
+    rgb(var(--purple-rgb) / 0.42) 78%,
+    transparent 100%
+  );
+  opacity: var(--corona);
+  transform: scale(calc(0.96 + var(--corona) * 0.06));
+}
+
+.eclipse-moon {
+  inset: -1.5%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 35% 30%, #16111f, #050408 70%);
+  box-shadow: inset -8px -8px 26px rgb(var(--purple-rgb) / 0.16);
+  transform: translateX(calc(var(--moon) * 1%));
+}
+
+.eclipse-initials {
+  font-family: var(--font-display), sans-serif;
+  font-size: calc(var(--D) * 0.26);
+  font-weight: 700;
+  letter-spacing: -0.06em;
+  color: var(--purple-light);
+  opacity: calc(var(--corona) * 0.5);
+}
+
+.eclipse-flash {
+  inset: -300%;
+  background: radial-gradient(circle closest-side, rgb(255 255 255 / 0.95), rgb(var(--purple-rgb) / 0.5) 35%, transparent 100%);
+  opacity: var(--flash);
+}
+
+.eclipse-copy {
+  position: relative;
+  z-index: 1;
+  margin-top: clamp(28px, 5vh, 56px);
+  padding: 0 6vw;
+  text-align: center;
+  opacity: var(--title);
+  transform: translateY(calc((1 - var(--title)) * 18px));
+}
+
+.eclipse-label { display: block; font-size: 12px; letter-spacing: 2.4px; color: var(--muted); }
+
+.eclipse-copy h2 {
+  margin-top: 16px;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(34px, 6vw, 84px);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+}
+
+.eclipse-copy h2 span {
+  background: linear-gradient(90deg, #cdb6ff, var(--purple));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.eclipse-tech {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  max-width: 720px;
+  margin-top: clamp(20px, 4vh, 34px);
+  padding: 0 6vw;
+}
+
+.eclipse-tech span {
+  --k: clamp(0, calc(var(--tech) * 9 - var(--i)), 1);
+  padding: 7px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: rgb(var(--purple-rgb) / 0.06);
+  font-size: 12px;
+  letter-spacing: 0.6px;
+  color: #d8cff0;
+  opacity: var(--k);
+  transform: translateY(calc((1 - var(--k)) * 14px));
+}
+
+.eclipse-hint {
+  position: absolute;
+  inset: auto 0 36px;
+  z-index: 3;
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 2.4px;
+  color: var(--muted);
+  opacity: var(--hint);
+}
