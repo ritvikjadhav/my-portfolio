@@ -242,9 +242,8 @@ function Navbar() {
   return (
     <header className="navbar">
       <a href="#home" className="logo" onClick={close}>
-        {site.initials}
-        <span>.</span>
-      </a>
+  {site.initials}
+</a>
 
       <nav id="primary-nav" className={`nav-links${open ? " nav-open" : ""}`}>
         {nav.map((item) => (
@@ -384,8 +383,7 @@ function Portrait() {
 
   const [hasImage, setHasImage] = useState(true);
   const [gyro, setGyro] = useState(false);
-  const [message, setMessage] = useState("");
-
+  
   /* Smoothing engine: one rAF loop that only writes CSS variables */
   useEffect(() => {
     const shell = shellRef.current;
@@ -503,7 +501,6 @@ function Portrait() {
     const watchdog = window.setTimeout(() => {
       if (!receivedEvent) {
         setGyro(false);
-        setMessage("Motion sensor not available on this device");
       }
     }, 2000);
 
@@ -524,36 +521,6 @@ function Portrait() {
     const Ctor = window.DeviceOrientationEvent as OrientationCtor | undefined;
     if (Ctor && typeof Ctor.requestPermission !== "function") setGyro(true);
   }, []);
-
-  /* Status message fades after a moment */
-  useEffect(() => {
-    if (!message) return;
-    const id = window.setTimeout(() => setMessage(""), 3000);
-    return () => window.clearTimeout(id);
-  }, [message]);
-
-  /* iOS needs the permission request inside the tap handler */
-
-    const Ctor = window.DeviceOrientationEvent as OrientationCtor | undefined;
-    if (!Ctor) {
-      setMessage("Motion sensor not supported");
-      return;
-    }
-
-    try {
-      if (typeof Ctor.requestPermission === "function") {
-        const result = await Ctor.requestPermission();
-        if (result !== "granted") {
-          setMessage("Motion access denied. Allow it in browser settings.");
-          return;
-        }
-      }
-      setGyro(true);
-      setMessage("Tilt your phone");
-    } catch {
-      setMessage("Unable to access motion sensor");
-    }
-  };
 
   return (
     <div className="portrait-shell" ref={shellRef}>
@@ -904,9 +871,8 @@ export default function Home() {
       {/* FOOTER */}
       <footer className="footer">
         <a href="#home" className="footer-logo">
-          {site.initials}
-          <span>.</span>
-        </a>
+  {site.initials}
+</a>
 
         <div className="footer-links">
           <a href={`mailto:${site.email}`}>EMAIL ↗</a>
