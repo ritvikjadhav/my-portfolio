@@ -4,10 +4,12 @@
    TOKENS
    ========================================================= */
 :root {
+  color-scheme: dark;
+
   --background: #08080b;
   --surface: #101014;
-  --border: rgba(184, 150, 255, 0.13);
-  --border-strong: rgba(184, 150, 255, 0.3);
+  --border: rgb(184 150 255 / 0.13);
+  --border-strong: rgb(184 150 255 / 0.3);
 
   --white: #f5f3f8;
   --muted: #a39eac;
@@ -38,6 +40,7 @@ html {
   scroll-padding-top: 110px;
   scrollbar-width: thin;
   scrollbar-color: #2a2535 var(--background);
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
@@ -53,6 +56,8 @@ body, button, a { -webkit-tap-highlight-color: transparent; }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; }
 h1, h2, h3, h4, p { margin: 0; }
+h1, h2, h3, h4 { text-wrap: balance; }
+p { text-wrap: pretty; }
 img { max-width: 100%; }
 
 ::selection { background: var(--purple); color: var(--background); }
@@ -308,7 +313,7 @@ body::after {
   border-bottom: 1px solid var(--border);
 }
 
-/* soft flowing curve */
+/* soft flowing curve (the scroll string continues from its right end) */
 .hero::before {
   content: "";
   position: absolute;
@@ -484,32 +489,6 @@ body::after {
 
 .portrait-placeholder small { margin-top: 10px; font-size: 10px; letter-spacing: 3px; color: var(--muted); }
 
-.portrait-caption {
-  position: relative;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 20px;
-  font-size: 11px;
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.status-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--purple);
-  animation: pulse 2.4s ease-in-out infinite;
-}
-
-@keyframes pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgb(var(--purple-rgb) / 0.55); }
-  50% { box-shadow: 0 0 0 8px rgb(var(--purple-rgb) / 0); }
-}
-
 /* orbit, spheres, stars: shift opposite to the tilt for depth */
 .portrait-decoration {
   position: absolute;
@@ -611,65 +590,6 @@ body::after {
   .portrait-label { display: block; }
   .portrait-label-left { left: 6%; top: 27%; }
   .portrait-label-right { display: flex; right: -2%; top: 54%; }
-}
-
-/* motion control */
-.portrait-motion-control {
-  position: relative;
-  z-index: 5;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  margin-top: 14px;
-}
-
-.portrait-desktop-hint { font-size: 9px; letter-spacing: 0.16em; color: rgb(205 190 230 / 0.48); }
-
-.portrait-motion-button {
-  display: none;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 10px 16px;
-  border: 1px solid rgb(177 132 255 / 0.24);
-  border-radius: 999px;
-  background: rgb(147 92 255 / 0.07);
-  color: #c9a8ff;
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 0.13em;
-  cursor: pointer;
-  transition: background 0.18s, border-color 0.18s, color 0.18s, box-shadow 0.18s;
-}
-
-.portrait-motion-button.is-active {
-  background: rgb(157 104 255 / 0.17);
-  border-color: rgb(190 145 255 / 0.65);
-  color: #e0caff;
-  box-shadow: 0 0 14px rgb(151 91 255 / 0.14), inset 0 0 10px rgb(151 91 255 / 0.06);
-}
-
-.motion-indicator {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #bd91ff;
-  box-shadow: 0 0 10px rgb(189 145 255 / 0.8);
-  transition: background 0.18s, box-shadow 0.18s;
-}
-
-.is-active .motion-indicator {
-  background: #cba6ff;
-  box-shadow: 0 0 6px #cba6ff, 0 0 13px rgb(180 125 255 / 0.9);
-}
-
-.portrait-motion-message { min-height: 12px; font-size: 9px; text-align: center; color: rgb(205 190 230 / 0.55); }
-
-/* touch devices: button instead of cursor hint */
-@media (hover: none) and (pointer: coarse) {
-  .portrait-desktop-hint { display: none; }
-  .portrait-motion-button { display: inline-flex; }
 }
 
 /* =========================================================
@@ -1034,9 +954,33 @@ body::after {
    CONTACT + FOOTER
    ========================================================= */
 .contact-section {
+  /* button + star geometry used by the curve below */
+  --btn-w: 220px;
+  --btn-h: 52px;
+  --star: clamp(22px, 2vw, 28px);
+
+  /* star position, measured from the button's bottom-left corner */
+  --sx: calc(var(--btn-w) + 44px);
+  --sy: calc(var(--btn-h) / 2);
+
+  /* curve size (star sits 31.4% across and 14% up inside this box) */
+  --cw: 100vw;
+  --ch: clamp(300px, 34vw, 560px);
+
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
   margin-top: var(--section-gap);
   padding: clamp(60px, 8vw, 100px) 0;
   border-top: 1px solid var(--border);
+}
+
+.contact-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
 
 .contact-inner h2 {
@@ -1049,6 +993,46 @@ body::after {
 }
 
 .contact-inner p { max-width: 500px; margin-bottom: 36px; font-size: 16px; line-height: 1.8; color: var(--muted); }
+.contact-inner .button { width: var(--btn-w); }
+
+/* --- Curve ending in a shining star at the button ---
+   (delete from here to "end contact curve" if you want
+   only the scroll string in this section) */
+.contact-inner::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  left: calc(var(--sx) - var(--cw) * 0.314);
+  bottom: calc(var(--sy) - var(--ch) * 0.14);
+  width: var(--cw);
+  height: var(--ch);
+  opacity: 0.55;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1500 500' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' gradientUnits='userSpaceOnUse' x1='471' y1='0' x2='1500' y2='0'%3E%3Cstop offset='0' stop-color='%23e2d0ff' stop-opacity='.95'/%3E%3Cstop offset='.45' stop-color='%23c4a8ff' stop-opacity='.7'/%3E%3Cstop offset='1' stop-color='%23a477ff' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M471 430 C560 430 640 412 710 400 C890 368 1000 320 1120 190 C1230 70 1320 25 1500 35' fill='none' stroke='url(%23g)' stroke-width='6' stroke-opacity='.12' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M471 430 C560 430 640 412 710 400 C890 368 1000 320 1120 190 C1230 70 1320 25 1500 35' fill='none' stroke='url(%23g)' stroke-width='1.4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+
+.contact-inner::before {
+  content: "✦";
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  left: var(--sx);
+  bottom: var(--sy);
+  translate: -50% 50%;
+  display: grid;
+  place-items: center;
+  width: var(--star);
+  height: var(--star);
+  font-size: var(--star);
+  line-height: 1;
+  color: #e2d0ff;
+  text-shadow:
+    0 0 8px rgb(196 168 255 / 0.9),
+    0 0 20px rgb(var(--purple-rgb) / 0.65),
+    0 0 38px rgb(119 65 205 / 0.4);
+  animation: starGlow 3.5s ease-in-out infinite;
+}
+/* end contact curve */
 
 .footer { padding: 36px 0 32px; border-top: 1px solid var(--border); }
 .footer-links { display: flex; flex-wrap: wrap; gap: 24px; margin: 28px 0; }
@@ -1065,6 +1049,43 @@ body::after {
 
 .footer-bottom a { transition: color 0.25s; }
 .footer-bottom a:hover { color: var(--purple-light); }
+
+/* =========================================================
+   SCROLL STRING (hero -> footer), drawn by <ScrollString />
+   ========================================================= */
+.string-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.string-line,
+.string-glow {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.string-line {
+  stroke: var(--purple-light);
+  stroke-width: 1.4;
+  stroke-opacity: 0.55;
+}
+
+.string-glow {
+  stroke: var(--purple);
+  stroke-width: 5;
+  stroke-opacity: 0.14;
+  filter: blur(2px);
+}
+
+.string-dot {
+  fill: #e3d6ff;
+  filter: drop-shadow(0 0 8px var(--purple)) drop-shadow(0 0 18px rgb(var(--purple-rgb) / 0.7));
+}
 
 /* =========================================================
    PORTAL TRANSITION (scroll-driven, variables set by JS)
@@ -1127,7 +1148,6 @@ body::after {
   mix-blend-mode: multiply;
   opacity: var(--maskop);
 }
-
 .zoom-text {
   display: block;
   white-space: nowrap;
@@ -1188,13 +1208,10 @@ body::after {
   .hero-portrait { order: 0; }
   .hero-copy { order: 1; }
   .portrait-shell { width: min(60%, 300px); margin: 0 auto; }
-  .portrait-caption { justify-content: center; }
 }
 
 @media (max-width: 760px) {
   .projects-grid { grid-template-columns: 1fr; }
-  .portrait-motion-button { font-size: 8px; }
-  .portrait-motion-message { font-size: 8px; }
 }
 
 @media (max-width: 600px) {
@@ -1258,7 +1275,6 @@ body::after {
   .portrait-star-one { font-size: 19px; right: 9%; }
   .portrait-star-two { font-size: 14px; left: 5%; }
   .portrait-star-three { font-size: 11px; right: 12%; }
-  .portrait-caption { font-size: 10px; white-space: nowrap; }
 
   .eyebrow { margin-bottom: 20px; font-size: 11px; }
   .hero-title { font-size: clamp(54px, 15.5vw, 92px); line-height: 0.88; }
@@ -1290,6 +1306,15 @@ body::after {
   .process-step { padding: 24px 20px 26px; }
   .process-step h3 { margin: 28px 0 10px; }
 
+  /* contact: full-width button, star sits just above its left side */
+  .contact-section {
+    --sx: 40px;
+    --sy: calc(var(--btn-h) + 16px);
+    --star: 20px;
+    --cw: 140vw;
+    --ch: 300px;
+  }
+
   .contact-inner .button { width: 100%; }
   .footer-bottom { flex-direction: column; }
 
@@ -1319,167 +1344,4 @@ body::after {
   .zoom-section { height: auto; }
   .zoom-stage { position: relative; height: 60vh; }
   .zoom-mask { opacity: 0; }
-}
-
-/* =====================================================
-   CONTACT SECTION: FLOWING CURVE INTO "GET IN TOUCH"
-   Curve fades in, flows into the button, ends in a
-   shining star with an orbit ring (same style as the
-   portrait decorations in the hero)
-   ===================================================== */
-
-.contact-section {
-  --pad: clamp(60px, 8vw, 100px);   /* same as .contact-section padding */
-  --btn-w: 210px;
-  --btn-h: 52px;
-  --star: clamp(22px, 2vw, 28px);
-  --ring: calc(var(--star) * 1.9);
-
-  /* star position, measured from the button's bottom-left corner */
-  --end-x: calc(var(--btn-w) + 40px);
-  --end-y: calc(var(--btn-h) / 2);
-
-  /* curve box (the path inside it ends exactly at the star) */
-  --curve-w: clamp(300px, 66vw, 880px);
-  --curve-h: calc(var(--curve-w) * 0.3);
-  --curve-left: var(--end-x);
-  --curve-flip: 1 1;
-
-  /* small floating sphere beside the star */
-  --orb-x: 34px;
-  --orb-y: 26px;
-
-  position: relative;
-  isolation: isolate;
-  overflow: visible;
-}
-
-/* Button sits at the bottom so the star lines up with it */
-.contact-inner {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-
-.contact-inner .button {
-  width: var(--btn-w);
-}
-
-/* =====================================================
-   CONTACT SECTION: HERO-STYLE CURVE ENDING IN A STAR
-   Original curve shape. It flows up from a shining star
-   placed right at the "Get in touch" button.
-   ===================================================== */
-
-.contact-section {
-  --pad: clamp(60px, 8vw, 100px);   /* same as the section's bottom padding */
-  --btn-w: 220px;
-  --btn-h: 52px;
-  --star: clamp(22px, 2vw, 28px);
-  --ring: calc(var(--star) * 1.9);
-
-  /* star position, measured from the button's bottom-left corner */
-  --sx: calc(var(--btn-w) + 44px);
-  --sy: calc(var(--btn-h) / 2);
-
-  /* curve size (star is at 31.4% across and 14% up inside this box) */
-  --cw: 100vw;
-  --ch: clamp(300px, 34vw, 560px);
-
-  /* small floating sphere next to the star */
-  --orb-x: 30px;
-  --orb-y: 24px;
-
-  position: relative;
-  isolation: isolate;
-  overflow: visible;
-}
-
-/* Flex column so the content ends exactly at the button's bottom edge */
-.contact-inner {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-
-.contact-inner .button {
-  width: var(--btn-w);
-}
-
-/* ---------- Curve ---------- */
-.contact-inner::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  pointer-events: none;
-
-  left: calc(var(--sx) - var(--cw) * 0.314);
-  bottom: calc(var(--sy) - var(--ch) * 0.14);
-  width: var(--cw);
-  height: var(--ch);
-  opacity: 0.55;
-
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1500 500' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' gradientUnits='userSpaceOnUse' x1='471' y1='0' x2='1500' y2='0'%3E%3Cstop offset='0' stop-color='%23e2d0ff' stop-opacity='.95'/%3E%3Cstop offset='.45' stop-color='%23c4a8ff' stop-opacity='.7'/%3E%3Cstop offset='1' stop-color='%23a477ff' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M471 430 C560 430 640 412 710 400 C890 368 1000 320 1120 190 C1230 70 1320 25 1500 35' fill='none' stroke='url(%23g)' stroke-width='6' stroke-opacity='.12' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M471 430 C560 430 640 412 710 400 C890 368 1000 320 1120 190 C1230 70 1320 25 1500 35' fill='none' stroke='url(%23g)' stroke-width='1.4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E")
-    center / 100% 100% no-repeat;
-}
-
-/* ---------- Shining star where the curve ends ---------- */
-.contact-inner::before {
-  content: "✦";
-  position: absolute;
-  z-index: 2;
-  pointer-events: none;
-
-  left: var(--sx);
-  bottom: var(--sy);
-  translate: -50% 50%;
-
-  display: grid;
-  place-items: center;
-  width: var(--star);
-  height: var(--star);
-  font-size: var(--star);
-  line-height: 1;
-
-  color: #e2d0ff;
-  text-shadow:
-    0 0 8px rgba(196, 168, 255, 0.9),
-    0 0 20px rgba(164, 119, 255, 0.65),
-    0 0 38px rgba(119, 65, 205, 0.4);
-
-  animation: starGlow 3.5s ease-in-out infinite;
-}
-
-/* ================= MOBILE =================
-   Button is full width, so the star sits in the gap just
-   above its left side and the curve rises from there */
-@media (max-width: 600px) {
-  .contact-section {
-    --sx: 40px;
-    --sy: calc(var(--btn-h) + 16px);
-    --star: 20px;
-    --cw: 140vw;
-    --ch: 300px;
-  }
-
-  .contact-inner .button {
-    width: 100%;
-  }
-
-  .contact-section::after {
-    display: none;
-  }
-}
-
-/* ================= REDUCED MOTION ================= */
-@media (prefers-reduced-motion: reduce) {
-  .contact-inner::before,
-  .contact-section::before,
-  .contact-section::after {
-    animation: none !important;
-  }
 }
