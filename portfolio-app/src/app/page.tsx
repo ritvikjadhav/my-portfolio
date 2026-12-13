@@ -273,12 +273,26 @@ function Navbar() {
 }
 
 /* =====================================================
-   PORTAL TRANSITION (scroll-driven)
+   ECLIPSE TRANSITION (scroll-driven)
+   A purple sun grows, a dark moon slides across it, a glowing
+   corona appears at totality, light bursts out and the sun returns
    ===================================================== */
 
-function ZoomTransition() {
+const smooth = (t: number) => t * t * (3 - 2 * t);
+
+const eclipseStars = [
+  { top: "9%", left: "12%", size: 16, delay: 0, glyph: "✦" },
+  { top: "18%", left: "78%", size: 22, delay: -1.2, glyph: "✦" },
+  { top: "34%", left: "6%", size: 12, delay: -2.1, glyph: "✧" },
+  { top: "28%", left: "90%", size: 12, delay: -0.6, glyph: "✧" },
+  { top: "70%", left: "10%", size: 20, delay: -1.8, glyph: "✦" },
+  { top: "76%", left: "86%", size: 15, delay: -2.6, glyph: "✦" },
+  { top: "88%", left: "46%", size: 11, delay: -0.9, glyph: "✧" },
+  { top: "6%", left: "52%", size: 11, delay: -1.5, glyph: "✧" },
+];
+
+function EclipseTransition() {
   const ref = useRef<HTMLDivElement>(null);
-  const year = String(education.graduationYear);
 
   useEffect(() => {
     const el = ref.current;
@@ -293,14 +307,28 @@ function ZoomTransition() {
       if (range <= 0) return;
 
       const p = clamp(-el.getBoundingClientRect().top / range, 0, 1);
-      const t = clamp(p / 0.8, 0, 1);
-      const set = (k: string, v: number) => el.style.setProperty(k, v.toFixed(3));
 
-      set("--scale", 70 ** t);
-      set("--maskop", 1 - clamp((p - 0.8) / 0.2, 0, 1));
-      set("--rscale", 1.25 - 0.25 * t);
-      set("--title", clamp((p - 0.5) / 0.3, 0, 1));
-      set("--hint", 1 - clamp(p / 0.1, 0, 1));
+      // moon: slides in (18%–60%), holds, slides out (74%–96%)
+      const enter = smooth(clamp((p - 0.18) / 0.42, 0, 1));
+      const exit = smooth(clamp((p - 0.74) / 0.22, 0, 1));
+      const moon = (enter - 1) * 110 + exit * 110; // % of the moon's width
+
+      const cover = 1 - Math.min(1, Math.abs(moon) / 110); // 0 = clear, 1 = total
+      const glow = smooth(clamp(p / 0.25, 0, 1));
+      const corona = smooth(clamp((cover - 0.8) / 0.2, 0, 1));
+      const flash = smooth(clamp(1 - Math.abs(p - 0.76) / 0.07, 0, 1));
+      const title = smooth(clamp((p - 0.5) / 0.12, 0, 1));
+      const tech = smooth(clamp((p - 0.8) / 0.17, 0, 1));
+
+      const set = (k: string, v: number) => el.style.setProperty(k, v.toFixed(3));
+      set("--glow", glow);
+      set("--halo", glow * (1 - 0.8 * cover));
+      set("--moon", moon);
+      set("--corona", corona);
+      set("--flash", flash);
+      set("--title", title);
+      set("--tech", tech);
+      set("--hint", 1 - clamp(p / 0.08, 0, 1));
     };
 
     const schedule = () => {
@@ -319,26 +347,51 @@ function ZoomTransition() {
   }, []);
 
   return (
-    <div className="zoom-section" ref={ref} aria-hidden="true">
-      <div className="zoom-stage">
-        <div className="zoom-reveal">
-          <div className="zoom-reveal-inner">
-            <span className="zoom-reveal-label">05 / CAPABILITIES</span>
-            <h2>
-              What I&apos;m <span>building with.</span>
-            </h2>
-            <p>{technologies.join("  ·  ")}</p>
-          </div>
+    <div className="eclipse-section" ref={ref} aria-hidden="true">
+      <div className="eclipse-stage">
+        <div className="eclipse-stars">
+          {eclipseStars.map((s, i) => (
+            <span
+              key={i}
+              className="eclipse-star"
+              style={{
+                top: s.top,
+                left: s.left,
+                fontSize: s.size,
+                animationDelay: `${s.delay}s`,
+              }}
+            >
+              {s.glyph}
+            </span>
+          ))}
         </div>
 
-        <div className="zoom-mask">
-          <span className="zoom-text">
-            <span className="zoom-dim">{year.slice(0, 2)}</span>
-            <span className="zoom-main">{year.slice(2)}</span>
+        <div className="eclipse-disc">
+          <span className="eclipse-halo" />
+          <span className="eclipse-sun" />
+          <span className="eclipse-corona" />
+          <span className="eclipse-moon">
+            <span className="eclipse-initials">{site.initials}</span>
           </span>
+          <span className="eclipse-flash" />
         </div>
 
-        <span className="zoom-hint">GRADUATING · B.SC.IT · SCROLL ↓</span>
+        <div className="eclipse-copy">
+          <span className="eclipse-label">05 / CAPABILITIES</span>
+          <h2>
+            What I&apos;m <span>building with.</span>
+          </h2>
+        </div>
+
+        <div className="eclipse-tech">
+          {technologies.map((tech, i) => (
+            <span key={tech} style={{ "--i": i } as CSSProperties}>
+              {tech}
+            </span>
+          ))}
+        </div>
+
+        <span className="eclipse-hint">B.SC.IT · CLASS OF {education.graduationYear} · SCROLL ↓</span>
       </div>
     </div>
   );
