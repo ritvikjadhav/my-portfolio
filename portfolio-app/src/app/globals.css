@@ -1321,16 +1321,20 @@ body::after {
   .zoom-mask { opacity: 0; }
 }
 
-/* =========================================
-   CONTACT — FLOWING PURPLE LIGHT CURVE
-   ========================================= */
+
+
+/* =====================================================
+   CONTACT SECTION — PREMIUM PURPLE FLOWING CURVE
+   Same gradient, thickness and opacity as HERO
+   ===================================================== */
 
 .contact-section {
   position: relative;
   isolation: isolate;
   overflow: visible;
-  padding-bottom: clamp(100px, 12vw, 150px);
 }
+
+/* Smooth, continuous flowing curve */
 
 .contact-section::after {
   content: "";
@@ -1338,31 +1342,42 @@ body::after {
   z-index: -1;
   pointer-events: none;
 
+  width: 100vw;
+  height: 100%;
+
   left: 50%;
   bottom: 0;
-  width: 100vw;
-  height: clamp(220px, 34vw, 390px);
 
   transform: translateX(-50%);
-  opacity: 0.9;
 
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 420' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23a477ff' stop-opacity='.8'/%3E%3Cstop offset='.5' stop-color='%23c4a8ff'/%3E%3Cstop offset='1' stop-color='%23a477ff'/%3E%3C/linearGradient%3E%3Cfilter id='glow'%3E%3CfeGaussianBlur stdDeviation='2.5' result='b'/%3E%3CfeMerge%3E%3CfeMergeNode in='b'/%3E%3CfeMergeNode in='SourceGraphic'/%3E%3C/feMerge%3E%3C/filter%3E%3C/defs%3E%3Cpath d='M-30 335 C125 235 190 275 315 310 C465 352 555 322 680 310 C865 292 955 245 1065 155 C1180 62 1280 8 1470 26' fill='none' stroke='url(%23g)' stroke-width='3' stroke-linecap='round' filter='url(%23glow)'/%3E%3C/svg%3E")
-    center bottom / 100% 100% no-repeat;
+  opacity: 0.4;
+
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 500' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23a477ff' stop-opacity='0'/%3E%3Cstop offset='.5' stop-color='%23d0b5ff' stop-opacity='.8'/%3E%3Cstop offset='1' stop-color='%23a477ff' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M-60 440 C100 345 190 365 310 405 C450 450 570 425 710 400 C890 368 1000 320 1120 190 C1230 70 1320 25 1500 35' fill='none' stroke='url(%23g)' stroke-width='1.4'/%3E%3C/svg%3E")
+    center center / 100% 100% no-repeat;
 }
+
+/* Keep contact content above the curve */
 
 .contact-inner {
   position: relative;
   z-index: 1;
 }
 
-/* Mobile adjustment */
-@media (max-width: 680px) {
-  .contact-section {
-    padding-bottom: 110px;
-  }
+/* ================= MOBILE ================= */
 
+@media (max-width: 680px) {
   .contact-section::after {
-    height: 230px;
-    opacity: 0.8;
+    width: 100vw;
+    height: 100%;
+    opacity: 0.4;
+    background-size: 100% 100%;
+  }
+}
+
+/* ================= SMALL MOBILE ================= */
+
+@media (max-width: 420px) {
+  .contact-section::after {
+    opacity: 0.35;
   }
 }
