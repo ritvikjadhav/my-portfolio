@@ -1321,63 +1321,68 @@ body::after {
   .zoom-mask { opacity: 0; }
 }
 
-
-
 /* =====================================================
-   CONTACT SECTION — PREMIUM PURPLE FLOWING CURVE
-   Same gradient, thickness and opacity as HERO
+   CONTACT SECTION: FLOWING CURVE + STAR
+   Same gradient, stroke and opacity as the hero curve
    ===================================================== */
 
 .contact-section {
+  --contact-pad: clamp(60px, 8vw, 100px);
+  --curve-h: clamp(280px, 40vw, 520px);
+  --curve-lift: calc(var(--contact-pad) + 30px);
+
   position: relative;
   isolation: isolate;
   overflow: visible;
 }
 
-/* Smooth, continuous flowing curve */
-
+/* Curve: fixed-height band, so it keeps its shape on every screen */
 .contact-section::after {
   content: "";
   position: absolute;
   z-index: -1;
   pointer-events: none;
 
-  width: 100vw;
-  height: 100%;
-
   left: 50%;
-  bottom: 0;
-
+  bottom: var(--curve-lift);
+  width: 100vw;
+  height: var(--curve-h);
   transform: translateX(-50%);
 
   opacity: 0.4;
 
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 500' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23a477ff' stop-opacity='0'/%3E%3Cstop offset='.5' stop-color='%23d0b5ff' stop-opacity='.8'/%3E%3Cstop offset='1' stop-color='%23a477ff' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M-60 440 C100 345 190 365 310 405 C450 450 570 425 710 400 C890 368 1000 320 1120 190 C1230 70 1320 25 1500 35' fill='none' stroke='url(%23g)' stroke-width='1.4'/%3E%3C/svg%3E")
-    center center / 100% 100% no-repeat;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 500' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23a477ff' stop-opacity='0'/%3E%3Cstop offset='.5' stop-color='%23d0b5ff' stop-opacity='.8'/%3E%3Cstop offset='1' stop-color='%23a477ff' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M-60 440 C100 345 190 365 310 405 C450 450 570 425 710 400 C890 368 1000 320 1120 190 C1230 70 1320 25 1500 35' fill='none' stroke='url(%23g)' stroke-width='1.4' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
 }
 
-/* Keep contact content above the curve */
+/* Star sitting on the curve, right above the "Get in touch" button.
+   Position = the curve point (310, 405) of the 1440x500 path */
+.contact-section::before {
+  content: "✦";
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
 
+  left: calc(50% - 28.47vw);
+  bottom: calc(var(--curve-lift) + var(--curve-h) * 0.19);
+  translate: -50% 50%;
+
+  font-size: clamp(16px, 1.6vw, 22px);
+  line-height: 1;
+  color: #cdb2ff;
+  text-shadow:
+    0 0 8px rgba(196, 168, 255, 0.85),
+    0 0 20px rgba(164, 119, 255, 0.55);
+
+  animation: starGlow 3.5s ease-in-out infinite;
+}
+
+/* Keep contact content above curve and star */
 .contact-inner {
   position: relative;
   z-index: 1;
 }
 
-/* ================= MOBILE ================= */
-
-@media (max-width: 680px) {
-  .contact-section::after {
-    width: 100vw;
-    height: 100%;
-    opacity: 0.4;
-    background-size: 100% 100%;
-  }
-}
-
-/* ================= SMALL MOBILE ================= */
-
 @media (max-width: 420px) {
-  .contact-section::after {
-    opacity: 0.35;
-  }
+  .contact-section::after { opacity: 0.35; }
 }
