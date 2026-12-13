@@ -628,7 +628,7 @@ function Portrait() {
   return (
     <div className="portrait-shell" ref={shellRef}>
       <div className="portrait-decoration" aria-hidden="true">
-        <span className="portrait-orbit portrait-orbit-inner" />
+        <span className="portrait-orbit" />
 
         <span className="portrait-sphere portrait-sphere-left" />
         <span className="portrait-sphere portrait-sphere-right" />
@@ -671,7 +671,7 @@ function Portrait() {
               <small>YOUR PORTRAIT</small>
             </div>
           )}
-        </div>
+ </div>
       </div>
     </div>
   );
@@ -987,6 +987,10 @@ export default function Home() {
             <Portrait />
           </Reveal>
         </div>
+ <Reveal className="hero-portrait">
+            <Portrait />
+          </Reveal>
+        </div>
 
         <div className="hero-bottom">
           <span>SCROLL TO EXPLORE</span>
@@ -1118,7 +1122,8 @@ export default function Home() {
           ))}
         </div>
       </section>
-{/* EDUCATION */}
+
+      {/* EDUCATION */}
       <section className="section" id="education">
         <SectionHeading number="04" label="EDUCATION" side="ACADEMIC BACKGROUND" />
 
