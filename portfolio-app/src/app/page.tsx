@@ -354,27 +354,79 @@ const MAX_TILT_Y = 11; // deg, up / down
 const MAX_SHIFT_X = 15; // px, parallax depth
 const MAX_SHIFT_Y = 13;
 const EASE = 0.14; // 0 – 1, higher = snappier
-const GYRO_RANGE = 24; // deg of phone tilt = full portrait tilt
-const GYRO_RECENTER = 0.002; // slow drift back to neutral
+
+const GYRO_RANGE = 22; // deg of phone tilt = full portrait tilt
+const GYRO_DEADZONE = 0.8; // deg ignored, kills hand tremor
+const GYRO_RECENTER_S = 10; // seconds for neutral to follow your posture (0 = never)
 
 type OrientationCtor = typeof DeviceOrientationEvent & {
   requestPermission?: () => Promise<"granted" | "denied">;
 };
 
-/** Maps device beta / gamma to screen-relative axes, so landscape works too. */
-function toScreenAxes(beta: number, gamma: number) {
-  const angle = window.screen.orientation?.angle ?? 0;
-  switch (angle) {
+/** iPhone / iPad Safari only: the sensor needs a permission prompt. */
+const needsOrientationPermission = () =>
+  typeof DeviceOrientationEvent !== "undefined" &&
+  typeof (DeviceOrientationEvent as OrientationCtor).requestPermission ===
+    "function";
+
+/** Wraps any angle difference into -180..180 */
+const wrap180 = (d: number) => ((((d + 180) % 360) + 360) % 360) - 180;
+
+const getScreenAngle = () => {
+  const a =
+    window.screen.orientation?.angle ??
+    (window as unknown as { orientation?: number }).orientation ??
+    0;
+  return ((a % 360) + 360) % 360;
+};
+
+/**
+ * Converts beta / gamma into screen-relative tilt using the gravity vector.
+ * Unlike raw beta / gamma, this stays stable when the phone is upright
+ * and works in landscape.
+ *   x > 0: right edge of the screen tilts down
+ *   y > 0: top edge of the screen tilts toward you
+ */
+function screenTilt(beta: number, gamma: number) {
+  const rad = Math.PI / 180;
+  const b = beta * rad;
+  const g = gamma * rad;
+
+  // "up" direction in the device's own axes
+  const ux = -Math.cos(b) * Math.sin(g);
+  const uy = Math.sin(b);
+  const uz = Math.cos(b) * Math.cos(g);
+
+  // rotate into screen axes
+  let sx = ux;
+  let sy = uy;
+  switch (getScreenAngle()) {
     case 90:
-      return { x: beta, y: -gamma };
+      sx = -uy;
+      sy = ux;
+      break;
     case 180:
-      return { x: -gamma, y: -beta };
+      sx = -ux;
+      sy = -uy;
+      break;
     case 270:
-      return { x: -beta, y: gamma };
-    default:
-      return { x: gamma, y: beta };
+      sx = uy;
+      sy = -ux;
+      break;
   }
+
+  return {
+    x: Math.atan2(-sx, Math.hypot(sy, uz)) / rad,
+    y: Math.atan2(-uz, sy) / rad,
+  };
 }
+
+/** degrees from neutral -> -1..1, with a small deadzone */
+const shape = (d: number) => {
+  const a = Math.abs(d);
+  if (a <= GYRO_DEADZONE) return 0;
+  return Math.sign(d) * Math.min(1, (a - GYRO_DEADZONE) / (GYRO_RANGE - GYRO_DEADZONE));
+};
 
 function Portrait() {
   const shellRef = useRef<HTMLDivElement>(null);
@@ -383,8 +435,8 @@ function Portrait() {
 
   const [hasImage, setHasImage] = useState(true);
   const [gyro, setGyro] = useState(false);
-  
-  /* Smoothing engine: one rAF loop that only writes CSS variables */
+
+  /* 1. Smoothing engine: one rAF loop that only writes CSS variables */
   useEffect(() => {
     const shell = shellRef.current;
     if (!shell) return;
@@ -422,7 +474,7 @@ function Portrait() {
     };
   }, []);
 
-  /* Pause while off screen */
+  /* 2. Pause while off screen */
   useEffect(() => {
     const shell = shellRef.current;
     if (!shell || !("IntersectionObserver" in window)) return;
@@ -436,10 +488,8 @@ function Portrait() {
     return () => observer.disconnect();
   }, []);
 
-  /* Desktop: cursor parallax across the whole viewport */
+  /* 3. Desktop / laptop: the portrait follows the mouse pointer */
   useEffect(() => {
-    if (gyro) return;
-
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== "mouse" || !visibleRef.current) return;
       if (prefersReducedMotion()) return;
@@ -462,46 +512,105 @@ function Portrait() {
       window.removeEventListener("pointermove", onMove);
       document.documentElement.removeEventListener("pointerleave", reset);
     };
-  }, [gyro]);
+  }, []);
 
-  /* Mobile: gyroscope, calibrated to however the phone is held */
+  /* 4. Phones: turn the gyroscope on
+        Android -> starts automatically, no button, no prompt
+        iPhone  -> iOS shows its permission prompt on the first tap anywhere */
+  useEffect(() => {
+    if (prefersReducedMotion()) return;
+    if (!window.matchMedia("(pointer: coarse)").matches) return; // desktop uses the mouse
+    if (typeof DeviceOrientationEvent === "undefined") return;
+
+    // Android
+    if (!needsOrientationPermission()) {
+      setGyro(true);
+      return;
+    }
+
+    // iPhone: permission can only be requested from a user gesture
+    let asking = false;
+
+    const stop = () => {
+      document.removeEventListener("click", ask);
+      document.removeEventListener("touchend", ask);
+    };
+
+    async function ask() {
+      if (asking) return;
+      asking = true;
+      try {
+        const result = await (
+          DeviceOrientationEvent as OrientationCtor
+        ).requestPermission!();
+        if (result === "granted") setGyro(true);
+        stop(); // granted or denied: iOS will not ask again this session
+      } catch {
+        // not counted as a gesture, wait for the next tap
+      } finally {
+        asking = false;
+      }
+    }
+
+    document.addEventListener("click", ask);
+    document.addEventListener("touchend", ask);
+    return stop;
+  }, []);
+
+  /* 5. Gyroscope: calibrated to however you are holding the phone */
   useEffect(() => {
     if (!gyro) return;
 
-    let baseX: number | null = null;
+    let calibrated = false;
+    let baseX = 0;
     let baseY = 0;
-    let receivedEvent = false;
+    let lastT = 0;
+    let gotEvent = false;
 
     const onOrientation = (e: DeviceOrientationEvent) => {
       if (e.beta === null || e.gamma === null) return;
-      receivedEvent = true;
-      if (!visibleRef.current) return;
+      gotEvent = true;
 
-      const { x, y } = toScreenAxes(e.beta, e.gamma);
+      const { x, y } = screenTilt(e.beta, e.gamma);
+      const t = e.timeStamp || performance.now();
 
-      if (baseX === null) {
+      // first reading = neutral position
+      if (!calibrated) {
         baseX = x;
         baseY = y;
+        lastT = t;
+        calibrated = true;
+        return;
       }
 
-      baseX += (x - baseX) * GYRO_RECENTER;
-      baseY += (y - baseY) * GYRO_RECENTER;
+      const dt = Math.min(0.2, Math.max(0, (t - lastT) / 1000));
+      lastT = t;
 
-      aimRef.current((x - baseX) / GYRO_RANGE, (y - baseY) / GYRO_RANGE);
+      const dx = wrap180(x - baseX);
+      const dy = wrap180(y - baseY);
+
+      // neutral slowly follows your posture, so it never stays stuck tilted
+      if (GYRO_RECENTER_S > 0) {
+        const k = 1 - Math.exp(-dt / GYRO_RECENTER_S);
+        baseX = wrap180(baseX + dx * k);
+        baseY = wrap180(baseY + dy * k);
+      }
+
+      if (!visibleRef.current) return;
+      aimRef.current(shape(dx), shape(dy));
     };
 
     const recalibrate = () => {
-      baseX = null;
+      calibrated = false;
     };
 
     window.addEventListener("deviceorientation", onOrientation);
     window.screen.orientation?.addEventListener("change", recalibrate);
     document.addEventListener("visibilitychange", recalibrate);
 
+    // no sensor data after 2s: give up quietly
     const watchdog = window.setTimeout(() => {
-      if (!receivedEvent) {
-        setGyro(false);
-      }
+      if (!gotEvent) setGyro(false);
     }, 2000);
 
     return () => {
@@ -512,19 +621,6 @@ function Portrait() {
       aimRef.current(0, 0);
     };
   }, [gyro]);
-
-  /* Mobile: automatically attempt gyroscope without an enable button */
-useEffect(() => {
-  if (prefersReducedMotion()) return;
-
-  const isMobile = window.matchMedia(
-    "(hover: none) and (pointer: coarse)"
-  ).matches;
-
-  if (!isMobile) return;
-
-  setGyro(true);
-}, []);
 
   return (
     <div className="portrait-shell" ref={shellRef}>
