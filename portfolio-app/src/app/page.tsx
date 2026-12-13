@@ -38,7 +38,6 @@ const hero = {
   titleLines: ["FULL STACK", "WEB", "DEVELOPER"],
   description:
     "I build modern, responsive and user-friendly web experiences with a focus on thoughtful design, clean code and functionality.",
-  caption: "Focused on building for the web",
 };
 
 const about = {
@@ -534,17 +533,6 @@ function Portrait() {
   }, [message]);
 
   /* iOS needs the permission request inside the tap handler */
-  const toggleGyro = async () => {
-    if (gyro) {
-      setGyro(false);
-      setMessage("Motion off");
-      return;
-    }
-
-    if (prefersReducedMotion()) {
-      setMessage("Reduced motion is on for this device");
-      return;
-    }
 
     const Ctor = window.DeviceOrientationEvent as OrientationCtor | undefined;
     if (!Ctor) {
@@ -609,34 +597,11 @@ function Portrait() {
             />
           ) : (
             <div className="portrait-placeholder">
-              <span>{site.initials}.</span>
+              <span>{site.initials}</span>
               <small>YOUR PORTRAIT</small>
             </div>
           )}
         </div>
-      </div>
-
-      <div className="portrait-caption">
-        <span className="status-dot" />
-        <span>{hero.caption}</span>
-      </div>
-
-      <div className="portrait-motion-control">
-        <span className="portrait-desktop-hint">MOVE YOUR CURSOR TO EXPLORE</span>
-
-        <button
-          type="button"
-          className={`portrait-motion-button${gyro ? " is-active" : ""}`}
-          onClick={toggleGyro}
-          aria-pressed={gyro}
-        >
-          <span className="motion-indicator" />
-          {gyro ? "DISABLE MOTION" : "ENABLE MOTION"}
-        </button>
-
-        <span className="portrait-motion-message" aria-live="polite">
-          {message}
-        </span>
       </div>
     </div>
   );
