@@ -6,7 +6,9 @@ import {
   useEffect,
   useRef,
   useState,
+  type CSSProperties,
   type ReactNode,
+  type RefObject,
 } from "react";
 
 /* =====================================================
@@ -26,12 +28,22 @@ const site = {
   year: new Date().getFullYear(),
 };
 
-const nav = [
-  { label: "ABOUT", href: "#about" },
-  { label: "EXPERIENCE", href: "#experience" },
-  { label: "WORK", href: "#work" },
-  { label: "SKILLS", href: "#skills" },
+/** One source of truth: section order drives numbering, nav links and the scroll string. */
+type Section = { id: string; label: string; side?: string; nav?: string };
+
+const sections: Section[] = [
+  { id: "about", label: "ABOUT", nav: "ABOUT" },
+  { id: "experience", label: "EXPERIENCE", side: "LEARNING THROUGH PRACTICE", nav: "EXPERIENCE" },
+  { id: "work", label: "SELECTED WORK", side: "PROJECTS BUILT WITH PURPOSE", nav: "WORK" },
+  { id: "education", label: "EDUCATION", side: "ACADEMIC BACKGROUND" },
+  { id: "skills", label: "CAPABILITIES", side: "WHAT I'M DEVELOPING", nav: "SKILLS" },
+  { id: "process", label: "MY PROCESS", side: "FROM IDEA TO DEPLOYMENT" },
 ];
+
+const sectionInfo = (id: string) => {
+  const index = sections.findIndex((s) => s.id === id);
+  return { ...sections[index], number: pad(index + 1) };
+};
 
 const hero = {
   eyebrow: "HELLO, I'M RITVIK",
@@ -45,18 +57,21 @@ const about = {
   text: "I enjoy exploring new technologies, improving my development skills and turning ideas into working projects. My focus is on learning through practical development and continuously improving the way I build for the web.",
 };
 
-const experience = {
-  company: "Rainbow Media Tech",
-  type: "INTERNSHIP",
-  role: "SEO · Frontend Development · Backend System Design",
-  description:
-    "Gained practical exposure to website optimisation, frontend development and backend system design while working with digital tools and real-world development practices.",
-  tags: ["SEO", "Frontend", "System Design"],
-};
+const experiences = [
+  {
+    company: "Rainbow Media Tech",
+    type: "INTERNSHIP",
+    role: "SEO · Frontend Development · Backend System Design",
+    description:
+      "Gained practical exposure to website optimisation, frontend development and backend system design while working with digital tools and real-world development practices.",
+    tags: ["SEO", "Frontend", "System Design"],
+  },
+];
 
 const education = {
   level: "UNDERGRADUATE",
   graduationYear: 2027,
+  short: "B.SC.IT",
   degree: "Bachelor of Science",
   field: "Information Technology (B.Sc.IT)",
   institution: "Abhinav College of Arts, Commerce & Science",
@@ -102,15 +117,7 @@ const capabilities = [
   { title: "Problem Solving", text: "Learning by solving practical development challenges." },
 ];
 
-const technologies = [
-  "HTML5",
-  "CSS3",
-  "JavaScript",
-  "TypeScript",
-  "Next.js",
-  "Supabase",
-  "Git & GitHub",
-];
+const technologies = ["HTML5", "CSS3", "JavaScript", "TypeScript", "Next.js", "Supabase", "Git & GitHub"];
 
 const processSteps = [
   { title: "IDEA", text: "Understand the purpose and define what needs to be built." },
@@ -125,10 +132,12 @@ const contact = {
   text: "I'm open to opportunities, collaborations and projects that help me learn, grow and create.",
 };
 
+const projectKicker = "DIGITAL EXPERIENCE";
+
 /* Derived so the numbers never drift from the lists above */
 const stats = [
   { number: pad(projects.length), label: "Live projects" },
-  { number: pad(1), label: "Internship" },
+  { number: pad(experiences.length), label: "Internship" },
   { number: pad(technologies.length), label: "Technologies" },
   { number: String(education.graduationYear), label: "Expected graduation" },
 ];
@@ -137,20 +146,36 @@ const stats = [
    SHARED HELPERS
    ===================================================== */
 
+const cx = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(" ");
 const clamp = (v: number, min = -1, max = 1) => Math.min(max, Math.max(min, v));
+const smooth = (t: number) => t * t * (3 - 2 * t);
+const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const prefersReducedMotion = () =>
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+/** Calls `fn` on the next frame at most once, however often it is requested. */
+function rafThrottle(fn: () => void) {
+  let id = 0;
+  const run = () => {
+    id = 0;
+    fn();
+  };
+  const call = () => {
+    if (!id) id = requestAnimationFrame(run);
+  };
+  call.cancel = () => id && cancelAnimationFrame(id);
+  return call;
+}
 
-/** Fades an element in once it enters the viewport. */
+/** Fades an element in once it enters the viewport. `i` staggers siblings via --i. */
 function Reveal({
   children,
-  className = "",
+  className,
   as = "div",
+  i,
 }: {
   children: ReactNode;
   className?: string;
   as?: "div" | "span";
+  i?: number;
 }) {
   const ref = useRef<HTMLElement | null>(null);
   const [shown, setShown] = useState(false);
@@ -182,21 +207,16 @@ function Reveal({
     as,
     {
       ref,
-      className: `reveal${shown ? " revealed" : ""}${className ? ` ${className}` : ""}`,
+      className: cx("reveal", shown && "revealed", className),
+      style: i === undefined ? undefined : ({ "--i": i } as CSSProperties),
     },
     children
   );
 }
 
-function SectionHeading({
-  number,
-  label,
-  side,
-}: {
-  number: string;
-  label: string;
-  side: string;
-}) {
+function SectionHeading({ id }: { id: string }) {
+  const { number, label, side } = sectionInfo(id);
+
   return (
     <Reveal className="section-heading section-heading-row">
       <span className="section-number">
@@ -245,12 +265,14 @@ function Navbar() {
         {site.initials}
       </a>
 
-      <nav id="primary-nav" className={`nav-links${open ? " nav-open" : ""}`}>
-        {nav.map((item) => (
-          <a key={item.href} href={item.href} onClick={close}>
-            {item.label}
-          </a>
-        ))}
+      <nav id="primary-nav" className={cx("nav-links", open && "nav-open")}>
+        {sections
+          .filter((s) => s.nav)
+          .map((s) => (
+            <a key={s.id} href={`#${s.id}`} onClick={close}>
+              {s.nav}
+            </a>
+          ))}
 
         <a href="#contact" className="nav-contact" onClick={close}>
           LET&apos;S TALK <span>↗</span>
@@ -259,7 +281,7 @@ function Navbar() {
 
       <button
         type="button"
-        className={`menu-toggle${open ? " menu-active" : ""}`}
+        className={cx("menu-toggle", open && "menu-active")}
         onClick={() => setOpen((v) => !v)}
         aria-label="Toggle navigation"
         aria-expanded={open}
@@ -273,12 +295,146 @@ function Navbar() {
 }
 
 /* =====================================================
-   ECLIPSE TRANSITION (scroll-driven)
-   A purple sun grows, a dark moon slides across it, a glowing
-   corona appears at totality, light bursts out and the sun returns
+   SCROLL STRING (hero -> contact)
+   One smooth curve is built from the real section positions and
+   redrawn on resize. A glowing dot rides it as you scroll.
    ===================================================== */
 
-const smooth = (t: number) => t * t * (3 - 2 * t);
+type StringShape = { w: number; h: number; d: string };
+
+function ScrollString() {
+  const svgRef = useRef<SVGSVGElement>(null);
+  const lineRef = useRef<SVGPathElement>(null);
+  const glowRef = useRef<SVGPathElement>(null);
+  const dotRef = useRef<SVGCircleElement>(null);
+  const [shape, setShape] = useState<StringShape | null>(null);
+
+  /* 1. Build the path from the layout */
+  useEffect(() => {
+    const host = svgRef.current?.parentElement;
+    if (!host) return;
+
+    const rect = (el: Element) => {
+      const r = el.getBoundingClientRect();
+      const h = host.getBoundingClientRect();
+      return { left: r.left - h.left, right: r.right - h.left, top: r.top - h.top, height: r.height };
+    };
+
+    const build = () => {
+      const heroEl = host.querySelector("#home");
+      const button = host.querySelector(".contact-inner .button");
+      if (!heroEl || !button) return;
+
+      const w = host.clientWidth;
+      const edge = Math.min(48, w * 0.04);
+      const heroBox = rect(heroEl);
+
+      // starts where the hero curve ends, then weaves left / right through every section
+      const points: [number, number][] = [[w + 20, heroBox.top + heroBox.height * 0.58]];
+
+      sections.forEach(({ id }, i) => {
+        const el = host.querySelector(`#${id}`);
+        if (!el) return;
+        const box = rect(el);
+        points.push([i % 2 ? w - edge : edge, box.top + box.height / 2]);
+      });
+
+      // ends at the star next to the contact button (mirrors the CSS geometry)
+      const b = rect(button);
+      points.push(w <= 600 ? [b.left + 40, b.top - 16] : [b.right + 44, b.top + b.height / 2]);
+
+      const d = points
+        .map(([x, y], i) => {
+          if (!i) return `M${x} ${y}`;
+          const [px, py] = points[i - 1];
+          const mid = (py + y) / 2;
+          return `C${px} ${mid} ${x} ${mid} ${x} ${y}`;
+        })
+        .join(" ");
+
+      setShape({ w, h: host.offsetHeight, d });
+    };
+
+    build();
+    const observer = new ResizeObserver(build);
+    observer.observe(host);
+    document.fonts?.ready.then(build);
+
+    return () => observer.disconnect();
+  }, []);
+
+  /* 2. Draw it up to the scroll position */
+  useEffect(() => {
+    const host = svgRef.current?.parentElement;
+    const line = lineRef.current;
+    const glow = glowRef.current;
+    const dot = dotRef.current;
+    if (!shape || !host || !line || !glow || !dot) return;
+
+    const total = line.getTotalLength();
+    const reduced = prefersReducedMotion();
+
+    const paint = rafThrottle(() => {
+      // the path only ever moves downward, so a binary search on y finds the point
+      const targetY = window.innerHeight * 0.6 - host.getBoundingClientRect().top;
+      let lo = 0;
+      let hi = total;
+
+      if (!reduced) {
+        for (let n = 0; n < 18; n++) {
+          const mid = (lo + hi) / 2;
+          if (line.getPointAtLength(mid).y < targetY) lo = mid;
+          else hi = mid;
+        }
+      } else {
+        lo = total;
+      }
+
+      const dash = `${lo} ${total}`;
+      line.style.strokeDasharray = dash;
+      glow.style.strokeDasharray = dash;
+
+      const { x, y } = line.getPointAtLength(lo);
+      dot.setAttribute("cx", x.toFixed(1));
+      dot.setAttribute("cy", y.toFixed(1));
+    });
+
+    paint();
+    window.addEventListener("scroll", paint, { passive: true });
+    window.addEventListener("resize", paint);
+
+    return () => {
+      paint.cancel();
+      window.removeEventListener("scroll", paint);
+      window.removeEventListener("resize", paint);
+    };
+  }, [shape]);
+
+  return (
+    <svg
+      ref={svgRef}
+      className="string-svg"
+      width={shape?.w ?? 0}
+      height={shape?.h ?? 0}
+      viewBox={shape ? `0 0 ${shape.w} ${shape.h}` : undefined}
+      aria-hidden="true"
+    >
+      {shape && (
+        <>
+          <path ref={glowRef} className="string-glow" d={shape.d} />
+          <path ref={lineRef} className="string-line" d={shape.d} />
+          <circle ref={dotRef} className="string-dot" r="4" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+/* =====================================================
+   ECLIPSE TRANSITION (scroll-driven)
+   A purple sun grows, a dark moon slides across it, a glowing
+   corona appears at totality, light bursts out and the sun returns.
+   ===================================================== */
 
 const eclipseStars = [
   { top: "9%", left: "12%", size: 16, delay: 0, glyph: "✦" },
@@ -291,58 +447,54 @@ const eclipseStars = [
   { top: "6%", left: "52%", size: 11, delay: -1.5, glyph: "✧" },
 ];
 
+/** Where the moon starts / ends, in % of its own width. */
+const MOON_TRAVEL = 110;
+
 function EclipseTransition() {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
-    if (prefersReducedMotion()) return;
+    if (!el || prefersReducedMotion()) return;
 
-    let raf = 0;
-
-    const update = () => {
-      raf = 0;
+    const update = rafThrottle(() => {
       const range = el.offsetHeight - window.innerHeight;
       if (range <= 0) return;
 
       const p = clamp(-el.getBoundingClientRect().top / range, 0, 1);
 
-      // moon: slides in (18%–60%), holds, slides out (74%–96%)
+      // moon slides in (18%–60%), holds, slides out (74%–96%)
       const enter = smooth(clamp((p - 0.18) / 0.42, 0, 1));
       const exit = smooth(clamp((p - 0.74) / 0.22, 0, 1));
-      const moon = (enter - 1) * 110 + exit * 110; // % of the moon's width
+      const moon = (enter - 1) * MOON_TRAVEL + exit * MOON_TRAVEL;
 
-      const cover = 1 - Math.min(1, Math.abs(moon) / 110); // 0 = clear, 1 = total
+      const cover = 1 - Math.min(1, Math.abs(moon) / MOON_TRAVEL); // 0 = clear, 1 = total
       const glow = smooth(clamp(p / 0.25, 0, 1));
-      const corona = smooth(clamp((cover - 0.8) / 0.2, 0, 1));
-      const flash = smooth(clamp(1 - Math.abs(p - 0.76) / 0.07, 0, 1));
-      const title = smooth(clamp((p - 0.5) / 0.12, 0, 1));
-      const tech = smooth(clamp((p - 0.8) / 0.17, 0, 1));
 
-      const set = (k: string, v: number) => el.style.setProperty(k, v.toFixed(3));
-      set("--glow", glow);
-      set("--halo", glow * (1 - 0.8 * cover));
-      set("--moon", moon);
-      set("--corona", corona);
-      set("--flash", flash);
-      set("--title", title);
-      set("--tech", tech);
-      set("--hint", 1 - clamp(p / 0.08, 0, 1));
-    };
+      const vars = {
+        glow,
+        halo: glow * (1 - 0.8 * cover),
+        moon,
+        corona: smooth(clamp((cover - 0.8) / 0.2, 0, 1)),
+        flash: smooth(clamp(1 - Math.abs(p - 0.76) / 0.07, 0, 1)),
+        title: smooth(clamp((p - 0.5) / 0.12, 0, 1)),
+        tech: smooth(clamp((p - 0.8) / 0.17, 0, 1)),
+        hint: 1 - clamp(p / 0.08, 0, 1),
+      };
 
-    const schedule = () => {
-      if (!raf) raf = requestAnimationFrame(update);
-    };
+      for (const [key, value] of Object.entries(vars)) {
+        el.style.setProperty(`--${key}`, value.toFixed(3));
+      }
+    });
 
     update();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
 
     return () => {
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-      if (raf) cancelAnimationFrame(raf);
+      update.cancel();
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
     };
   }, []);
 
@@ -354,12 +506,7 @@ function EclipseTransition() {
             <span
               key={i}
               className="eclipse-star"
-              style={{
-                top: s.top,
-                left: s.left,
-                fontSize: s.size,
-                animationDelay: `${s.delay}s`,
-              }}
+              style={{ top: s.top, left: s.left, fontSize: s.size, animationDelay: `${s.delay}s` }}
             >
               {s.glyph}
             </span>
@@ -377,7 +524,7 @@ function EclipseTransition() {
         </div>
 
         <div className="eclipse-copy">
-          <span className="eclipse-label">05 / CAPABILITIES</span>
+          <span className="eclipse-label">TECH STACK</span>
           <h2>
             What I&apos;m <span>building with.</span>
           </h2>
@@ -391,7 +538,9 @@ function EclipseTransition() {
           ))}
         </div>
 
-        <span className="eclipse-hint">B.SC.IT · CLASS OF {education.graduationYear} · SCROLL ↓</span>
+        <span className="eclipse-hint">
+          {education.short} · CLASS OF {education.graduationYear} · SCROLL ↓
+        </span>
       </div>
     </div>
   );
@@ -404,10 +553,8 @@ function EclipseTransition() {
    iPhone: gyroscope, after one tap (iOS permission prompt)
    ===================================================== */
 
-const MAX_TILT_X = 13; // deg, left / right
-const MAX_TILT_Y = 11; // deg, up / down
-const MAX_SHIFT_X = 15; // px, parallax depth
-const MAX_SHIFT_Y = 13;
+const TILT = { x: 13, y: 11 }; // deg, left-right / up-down
+const SHIFT = { x: 15, y: 13 }; // px, parallax depth
 const EASE = 0.14; // 0 – 1, higher = snappier
 
 const GYRO_RANGE = 22; // deg of phone tilt = full portrait tilt
@@ -421,18 +568,15 @@ type OrientationCtor = typeof DeviceOrientationEvent & {
 /** iPhone / iPad Safari only: the sensor needs a permission prompt. */
 const needsOrientationPermission = () =>
   typeof DeviceOrientationEvent !== "undefined" &&
-  typeof (DeviceOrientationEvent as OrientationCtor).requestPermission ===
-    "function";
+  typeof (DeviceOrientationEvent as OrientationCtor).requestPermission === "function";
 
 /** Wraps any angle difference into -180..180 */
 const wrap180 = (d: number) => ((((d + 180) % 360) + 360) % 360) - 180;
 
 const getScreenAngle = () => {
-  const a =
-    window.screen.orientation?.angle ??
-    (window as unknown as { orientation?: number }).orientation ??
-    0;
-  return ((a % 360) + 360) % 360;
+  const angle =
+    window.screen.orientation?.angle ?? (window as unknown as { orientation?: number }).orientation ?? 0;
+  return ((angle % 360) + 360) % 360;
 };
 
 /**
@@ -452,22 +596,13 @@ function screenTilt(beta: number, gamma: number) {
   const uz = Math.cos(b) * Math.cos(g);
 
   // rotate into screen axes
-  let sx = ux;
-  let sy = uy;
-  switch (getScreenAngle()) {
-    case 90:
-      sx = -uy;
-      sy = ux;
-      break;
-    case 180:
-      sx = -ux;
-      sy = -uy;
-      break;
-    case 270:
-      sx = uy;
-      sy = -ux;
-      break;
-  }
+  const [sx, sy] = (
+    {
+      90: [-uy, ux],
+      180: [-ux, -uy],
+      270: [uy, -ux],
+    } as Record<number, [number, number]>
+  )[getScreenAngle()] ?? [ux, uy];
 
   return {
     x: Math.atan2(-sx, Math.hypot(sy, uz)) / rad,
@@ -479,17 +614,12 @@ function screenTilt(beta: number, gamma: number) {
 const shape = (d: number) => {
   const a = Math.abs(d);
   if (a <= GYRO_DEADZONE) return 0;
-  return (
-    Math.sign(d) * Math.min(1, (a - GYRO_DEADZONE) / (GYRO_RANGE - GYRO_DEADZONE))
-  );
+  return Math.sign(d) * Math.min(1, (a - GYRO_DEADZONE) / (GYRO_RANGE - GYRO_DEADZONE));
 };
 
-function Portrait() {
-  const shellRef = useRef<HTMLDivElement>(null);
+function usePortraitTilt(shellRef: RefObject<HTMLDivElement | null>) {
   const aimRef = useRef<(x: number, y: number) => void>(() => {});
   const visibleRef = useRef(true);
-
-  const [hasImage, setHasImage] = useState(true);
   const [gyro, setGyro] = useState(false);
 
   /* 1. Smoothing engine: one rAF loop that only writes CSS variables */
@@ -508,14 +638,12 @@ function Portrait() {
       cx += (tx - cx) * EASE;
       cy += (ty - cy) * EASE;
 
-      shell.style.setProperty("--rx", (cx * MAX_TILT_X).toFixed(2));
-      shell.style.setProperty("--ry", (cy * -MAX_TILT_Y).toFixed(2));
-      shell.style.setProperty("--dx", (cx * MAX_SHIFT_X).toFixed(2));
-      shell.style.setProperty("--dy", (cy * MAX_SHIFT_Y).toFixed(2));
+      shell.style.setProperty("--rx", (cx * TILT.x).toFixed(2));
+      shell.style.setProperty("--ry", (cy * -TILT.y).toFixed(2));
+      shell.style.setProperty("--dx", (cx * SHIFT.x).toFixed(2));
+      shell.style.setProperty("--dy", (cy * SHIFT.y).toFixed(2));
 
-      if (Math.abs(tx - cx) + Math.abs(ty - cy) > 0.001) {
-        raf = requestAnimationFrame(render);
-      }
+      if (Math.abs(tx - cx) + Math.abs(ty - cy) > 0.001) raf = requestAnimationFrame(render);
     };
 
     aimRef.current = (x, y) => {
@@ -528,7 +656,7 @@ function Portrait() {
       if (raf) cancelAnimationFrame(raf);
       aimRef.current = () => {};
     };
-  }, []);
+  }, [shellRef]);
 
   /* 2. Pause while off screen */
   useEffect(() => {
@@ -542,13 +670,12 @@ function Portrait() {
 
     observer.observe(shell);
     return () => observer.disconnect();
-  }, []);
+  }, [shellRef]);
 
   /* 3. Desktop / laptop: the portrait follows the mouse pointer */
   useEffect(() => {
     const onMove = (e: PointerEvent) => {
-      if (e.pointerType !== "mouse" || !visibleRef.current) return;
-      if (prefersReducedMotion()) return;
+      if (e.pointerType !== "mouse" || !visibleRef.current || prefersReducedMotion()) return;
 
       const rect = shellRef.current?.getBoundingClientRect();
       if (!rect) return;
@@ -568,7 +695,7 @@ function Portrait() {
       window.removeEventListener("pointermove", onMove);
       document.documentElement.removeEventListener("pointerleave", reset);
     };
-  }, []);
+  }, [shellRef]);
 
   /* 4. Phones: turn the gyroscope on
         Android -> starts automatically, no button, no prompt
@@ -578,9 +705,8 @@ function Portrait() {
     if (!window.matchMedia("(pointer: coarse)").matches) return; // desktop uses the mouse
     if (typeof DeviceOrientationEvent === "undefined") return;
 
-    // Android
     if (!needsOrientationPermission()) {
-      setGyro(true);
+      setGyro(true); // Android
       return;
     }
 
@@ -596,9 +722,7 @@ function Portrait() {
       if (asking) return;
       asking = true;
       try {
-        const result = await (
-          DeviceOrientationEvent as OrientationCtor
-        ).requestPermission!();
+        const result = await (DeviceOrientationEvent as OrientationCtor).requestPermission!();
         if (result === "granted") setGyro(true);
         stop(); // granted or denied: iOS will not ask again this session
       } catch {
@@ -652,8 +776,7 @@ function Portrait() {
         baseY = wrap180(baseY + dy * k);
       }
 
-      if (!visibleRef.current) return;
-      aimRef.current(shape(dx), shape(dy));
+      if (visibleRef.current) aimRef.current(shape(dx), shape(dy));
     };
 
     const recalibrate = () => {
@@ -677,6 +800,13 @@ function Portrait() {
       aimRef.current(0, 0);
     };
   }, [gyro]);
+}
+
+function Portrait() {
+  const shellRef = useRef<HTMLDivElement>(null);
+  const [hasImage, setHasImage] = useState(true);
+
+  usePortraitTilt(shellRef);
 
   return (
     <div className="portrait-shell" ref={shellRef}>
@@ -724,7 +854,7 @@ function Portrait() {
               <small>YOUR PORTRAIT</small>
             </div>
           )}
- </div>
+        </div>
       </div>
     </div>
   );
@@ -757,7 +887,7 @@ export default function Home() {
 
             <h1 className="hero-title">
               {hero.titleLines.map((line, i) => (
-                <Reveal as="span" className="title-line" key={line}>
+                <Reveal as="span" className="title-line" key={line} i={i}>
                   {line}
                   {i === lastLine && <span className="title-dot">.</span>}
                 </Reveal>
@@ -795,15 +925,13 @@ export default function Home() {
             <Portrait />
           </Reveal>
         </div>
- <Reveal className="hero-portrait">
-            <Portrait />
-          </Reveal>
-        </div>
 
         <div className="hero-bottom">
           <span>SCROLL TO EXPLORE</span>
           <span className="scroll-line" />
-          <span>01 / 06</span>
+          <span>
+            {pad(1)} / {pad(sections.length)}
+          </span>
         </div>
       </section>
 
@@ -811,7 +939,7 @@ export default function Home() {
       <section className="stats-section">
         <div className="stats-grid">
           {stats.map((stat, i) => (
-            <Reveal className="stat" key={stat.label}>
+            <Reveal className="stat" key={stat.label} i={i}>
               <span className="stat-label">{stat.label}</span>
               <span className="stat-number">{stat.number}</span>
               <span className="stat-index">{pad(i + 1)}</span>
@@ -823,7 +951,9 @@ export default function Home() {
       {/* ABOUT */}
       <section className="section about-section" id="about">
         <Reveal className="section-heading">
-          <span className="section-number">01 / ABOUT</span>
+          <span className="section-number">
+            {sectionInfo("about").number} / {sectionInfo("about").label}
+          </span>
           <h2>
             Turning ideas into
             <br />
@@ -842,31 +972,32 @@ export default function Home() {
 
       {/* EXPERIENCE */}
       <section className="section" id="experience">
-        <SectionHeading number="02" label="EXPERIENCE" side="LEARNING THROUGH PRACTICE" />
+        <SectionHeading id="experience" />
 
-        <Reveal className="experience-card">
-          <div className="experience-meta">
-            <span className="experience-tag">{experience.type}</span>
-            <span className="experience-number">{pad(1)}</span>
-          </div>
-
-          <div className="experience-main">
-            <h3>{experience.company}</h3>
-            <p className="experience-role">{experience.role}</p>
-            <p className="experience-description">{experience.description}</p>
-
-            <div className="experience-tags">
-              {experience.tags.map((tag) => (
-                <span key={tag}>{tag}</span>
-              ))}
+        {experiences.map((item, i) => (
+          <Reveal className="experience-card" key={item.company}>
+            <div className="experience-meta">
+              <span className="experience-tag">{item.type}</span>
+              <span className="experience-number">{pad(i + 1)}</span>
             </div>
-          </div>
-        </Reveal>
-      </section>
 
-      {/* PROJECTS */}
+            <div className="experience-main">
+              <h3>{item.company}</h3>
+              <p className="experience-role">{item.role}</p>
+              <p className="experience-description">{item.description}</p>
+
+              <div className="experience-tags">
+                {item.tags.map((tag) => (
+                  <span key={tag}>{tag}</span>
+                ))}
+              </div>
+            </div>
+          </Reveal>
+        ))}
+      </section>
+ {/* PROJECTS */}
       <section className="section" id="work">
-        <SectionHeading number="03" label="SELECTED WORK" side="PROJECTS BUILT WITH PURPOSE" />
+        <SectionHeading id="work" />
 
         <div className="projects-grid">
           {projects.map((project, i) => (
@@ -875,7 +1006,7 @@ export default function Home() {
                 href={project.link}
                 target="_blank"
                 rel="noreferrer"
-                className={`project-visual ${project.theme}`}
+                className={cx("project-visual", project.theme)}
                 aria-label={`Open ${project.name} live demo`}
               >
                 <ProjectShot src={project.image} alt={`${project.name} screenshot`} />
@@ -886,7 +1017,7 @@ export default function Home() {
                 </div>
 
                 <div className="project-visual-content">
-                  <span className="project-visual-kicker">DIGITAL EXPERIENCE</span>
+                  <span className="project-visual-kicker">{projectKicker}</span>
                   <h3>{project.previewText}</h3>
                   <p>{project.previewSub}</p>
                   <span className="project-visual-index">PROJECT {pad(i + 1)}</span>
@@ -933,7 +1064,7 @@ export default function Home() {
 
       {/* EDUCATION */}
       <section className="section" id="education">
-        <SectionHeading number="04" label="EDUCATION" side="ACADEMIC BACKGROUND" />
+        <SectionHeading id="education" />
 
         <Reveal className="education-card">
           <div className="education-top">
@@ -958,16 +1089,16 @@ export default function Home() {
         </Reveal>
       </section>
 
-      <ZoomTransition />
+      <EclipseTransition />
 
       {/* SKILLS */}
       <section className="section" id="skills">
-        <SectionHeading number="05" label="CAPABILITIES" side="WHAT I'M DEVELOPING" />
+        <SectionHeading id="skills" />
 
         <div className="skills-layout">
           <div className="capability-grid">
             {capabilities.map((item, i) => (
-              <Reveal className="capability" key={item.title}>
+              <Reveal className="capability" key={item.title} i={i}>
                 <span className="capability-number">{pad(i + 1)}</span>
                 <div>
                   <h3>{item.title}</h3>
@@ -997,12 +1128,12 @@ export default function Home() {
       </section>
 
       {/* PROCESS */}
-      <section className="section process-section">
-        <SectionHeading number="06" label="MY PROCESS" side="FROM IDEA TO DEPLOYMENT" />
+      <section className="section" id="process">
+        <SectionHeading id="process" />
 
         <div className="process-grid">
           {processSteps.map((step, i) => (
-            <Reveal className="process-step" key={step.title}>
+            <Reveal className="process-step" key={step.title} i={i}>
               <span className="process-number">{pad(i + 1)}</span>
               <h3>{step.title}</h3>
               <p>{step.text}</p>
