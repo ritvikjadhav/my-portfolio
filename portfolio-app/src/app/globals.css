@@ -88,7 +88,7 @@ button:focus-visible {
 .logo, .footer-logo, .hero-title, .stat-number, .section-heading h2,
 .experience-number, .experience-main h3, .project-visual-content h3,
 .project-info h3, .education-card h3, .process-step h3, .contact-inner h2,
-.portrait-placeholder span, .eclipse-initials, .eclipse-copy h2 {
+.portrait-placeholder span, .warp-copy h2 {
   font-family: var(--font-display);
 }
 
@@ -553,8 +553,7 @@ body::after {
   50% { transform: translateY(-10px); }
 }
 
-.portrait-star,
-.eclipse-star {
+.portrait-star {
   position: absolute;
   color: #cdb2ff;
   text-shadow: var(--star-glow);
@@ -681,7 +680,7 @@ body::after {
 
 .accent-text,
 .contact-inner h2 span,
-.eclipse-copy h2 span {
+.warp-copy h2 span {
   background: var(--accent-gradient);
   -webkit-background-clip: text;
   background-clip: text;
@@ -1082,30 +1081,25 @@ body::after {
 
 .footer-bottom a { transition: color var(--t-fast); }
 .footer-bottom a:hover { color: var(--purple-light); }
-
 /* =========================================================
-   ECLIPSE TRANSITION (scroll-driven, variables set by JS)
+   WARP TRANSITION (scroll-driven, variables set by JS)
    ========================================================= */
-.eclipse-section {
-  --D: clamp(190px, 42vmin, 400px); /* sun / moon size */
-
+.warp-section {
   /* start state; JS updates these while scrolling */
-  --glow: 0;
-  --halo: 0;
-  --moon: -110;
-  --corona: 0;
+  --warp: 0;
+  --intro: 0;
   --flash: 0;
   --title: 0;
   --tech: 0;
   --hint: 1;
 
   position: relative;
-  height: 280vh;
-  height: 280svh;
+  height: 300vh;
+  height: 300svh;
   margin-top: var(--section-gap);
 }
 
-.eclipse-stage {
+.warp-stage {
   position: sticky;
   top: 0;
   height: 100vh;
@@ -1119,84 +1113,63 @@ body::after {
   justify-content: center;
 }
 
-.eclipse-stars { position: absolute; inset: 0; pointer-events: none; opacity: var(--glow); }
+.warp-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 
-/* sun + moon live in one square so everything lines up */
-.eclipse-disc {
-  position: relative;
-  width: var(--D);
-  height: var(--D);
-  flex: none;
-}
-
-.eclipse-disc > span { position: absolute; border-radius: 50%; pointer-events: none; }
-
-.eclipse-halo {
-  inset: -120%;
-  background: radial-gradient(circle closest-side, rgb(var(--purple-rgb) / 0.38), rgb(var(--purple-rgb) / 0.1) 45%, transparent 100%);
-  opacity: var(--halo);
-}
-
-.eclipse-sun {
+/* bright core while warping + dark vignette at the edges */
+.warp-glow {
+  position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 50% 50%, #f5ecff 0%, #d6bfff 30%, var(--purple) 62%, #6335a7 100%);
-  box-shadow:
-    0 0 calc(var(--D) * 0.22) rgb(var(--purple-rgb) / 0.75),
-    0 0 calc(var(--D) * 0.6) rgb(119 65 205 / 0.45);
-  opacity: var(--glow);
-  transform: scale(calc(0.7 + var(--glow) * 0.3));
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at center, transparent 50%, var(--background) 105%),
+    radial-gradient(circle at center, rgb(255 255 255 / 0.28), rgb(var(--purple-rgb) / 0.22) 16%, transparent 52%);
+  background-size: 100% 100%, calc(100% + var(--warp) * 40%) calc(100% + var(--warp) * 40%);
+  background-position: center;
 }
 
-/* the glowing ring you see at totality */
-.eclipse-corona {
-  inset: -25%;
-  background: radial-gradient(
-    circle closest-side,
-    transparent 68%,
-    rgb(240 228 255 / 0.95) 70%,
-    rgb(var(--purple-rgb) / 0.42) 78%,
-    transparent 100%
-  );
-  opacity: var(--corona);
-  transform: scale(calc(0.96 + var(--corona) * 0.06));
+.warp-glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgb(var(--purple-rgb) / 0.35), transparent 55%);
+  opacity: var(--warp);
 }
 
-.eclipse-moon {
-  inset: -1.5%;
-  display: grid;
-  place-items: center;
-  background: radial-gradient(circle at 35% 30%, #16111f, #050408 70%);
-  box-shadow: inset -8px -8px 26px rgb(var(--purple-rgb) / 0.16);
-  transform: translateX(calc(var(--moon) * 1%));
-}
-
-.eclipse-initials {
-  font-size: calc(var(--D) * 0.26);
+.warp-intro {
+  position: absolute;
+  z-index: 3;
+  padding: 0 6vw;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: clamp(34px, 7vw, 96px);
   font-weight: 700;
-  letter-spacing: -0.06em;
-  color: var(--purple-light);
-  opacity: calc(var(--corona) * 0.5);
+  letter-spacing: 0.04em;
+  opacity: var(--intro);
+  transform: scale(calc(1 + (1 - var(--intro)) * 0.2));
 }
 
-.eclipse-flash {
-  inset: -300%;
-  background: radial-gradient(circle closest-side, rgb(255 255 255 / 0.95), rgb(var(--purple-rgb) / 0.5) 35%, transparent 100%);
+.warp-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: radial-gradient(circle at center, #fff 0%, rgb(var(--purple-rgb) / 0.65) 38%, transparent 75%);
   opacity: var(--flash);
+  transform: scale(calc(0.4 + var(--flash) * 1.6));
 }
 
-.eclipse-copy {
+.warp-copy {
   position: relative;
-  z-index: 1;
-  margin-top: clamp(28px, 5vh, 56px);
+  z-index: 3;
   padding: 0 6vw;
   text-align: center;
   opacity: var(--title);
   transform: translateY(calc((1 - var(--title)) * 18px));
 }
 
-.eclipse-label { display: block; font-size: 12px; letter-spacing: 0.2em; color: var(--muted); }
+.warp-label { display: block; font-size: 12px; letter-spacing: 0.2em; color: var(--muted); }
 
-.eclipse-copy h2 {
+.warp-copy h2 {
   margin-top: 16px;
   font-size: clamp(34px, 6vw, 84px);
   font-weight: 600;
@@ -1204,9 +1177,9 @@ body::after {
   letter-spacing: -0.045em;
 }
 
-.eclipse-tech {
+.warp-tech {
   position: relative;
-  z-index: 1;
+  z-index: 3;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -1216,12 +1189,13 @@ body::after {
   padding: 0 6vw;
 }
 
-.eclipse-tech span {
+.warp-tech span {
   --k: clamp(0, calc(var(--tech) * 9 - var(--i)), 1);
   padding: 7px 14px;
   border: 1px solid var(--border-strong);
   border-radius: 999px;
-  background: rgb(var(--purple-rgb) / 0.06);
+  background: rgb(var(--purple-rgb) / 0.12);
+  backdrop-filter: blur(6px);
   font-size: 12px;
   letter-spacing: 0.05em;
   color: #d8cff0;
@@ -1229,7 +1203,7 @@ body::after {
   transform: translateY(calc((1 - var(--k)) * 14px));
 }
 
-.eclipse-hint {
+.warp-hint {
   position: absolute;
   inset: auto 0 36px;
   z-index: 3;
@@ -1408,11 +1382,9 @@ body::after {
   .reveal { opacity: 1; transform: none; filter: none; }
   .portrait-frame, .portrait-decoration { transform: none; translate: none; }
 
-  .eclipse-section {
-    --glow: 1;
-    --halo: 1;
-    --moon: 110;
-    --corona: 0;
+  .warp-section {
+    --warp: 0;
+    --intro: 0;
     --flash: 0;
     --title: 1;
     --tech: 1;
@@ -1420,7 +1392,8 @@ body::after {
     height: auto;
   }
 
-  .eclipse-stage { position: relative; height: auto; min-height: 80svh; padding-block: 60px; }
+  .warp-stage { position: relative; height: auto; min-height: 80svh; padding-block: 60px; }
+  .warp-canvas, .warp-intro { display: none; }
 }
 
 /* no-JS: never leave content hidden */
