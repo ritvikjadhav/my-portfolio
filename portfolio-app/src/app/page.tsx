@@ -293,6 +293,7 @@ function Navbar() {
     </header>
   );
 }
+
 /* =====================================================
    WARP TRANSITION (scroll-driven)
    Stars fly toward you through a 3D tunnel. Scroll speed
@@ -740,7 +741,7 @@ function Portrait() {
           DESIGN <b>×</b> CODE
         </span>
 
-<span className="portrait-label portrait-label-right">
+        <span className="portrait-label portrait-label-right">
           <span className="portrait-label-dot" />
           <span>
             AVAILABLE
@@ -1007,8 +1008,7 @@ export default function Home() {
       </section>
 
       <WarpTransition />
-
-      {/* SKILLS */}
+ {/* SKILLS */}
       <section className="section" id="skills">
         <SectionHeading id="skills" />
 
