@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
-import { Manrope, Sora } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
-const displayFont = Sora({
-  variable: "--font-display-family",
+const sansFont = Geist({
+  variable: "--font-sans-family",
   subsets: ["latin"],
 });
 
-const bodyFont = Manrope({
-  variable: "--font-body-family",
+const monoFont = Geist_Mono({
+  variable: "--font-mono-family",
   subsets: ["latin"],
 });
 
@@ -25,7 +25,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${displayFont.variable} ${bodyFont.variable}`}>
+      <body className={`${sansFont.variable} ${monoFont.variable}`}>
         {children}
       </body>
     </html>
