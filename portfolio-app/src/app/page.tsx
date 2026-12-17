@@ -1,9 +1,17 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
 
-/* ---------- Content ---------- */
+/* ================================================================
+   Content
+   ================================================================ */
 
 const profile = {
   initials: "RS",
@@ -19,28 +27,13 @@ const socials = [
   { label: "EMAIL", href: `mailto:${profile.email}` },
 ];
 
-const sections = {
-  about: { id: "about", label: "ABOUT", note: "" },
-  experience: { id: "experience", label: "EXPERIENCE", note: "LEARNING THROUGH PRACTICE" },
-  work: { id: "work", label: "WORK", note: "PROJECTS BUILT WITH PURPOSE" },
-  education: { id: "education", label: "EDUCATION", note: "ACADEMIC BACKGROUND" },
-  skills: { id: "skills", label: "SKILLS", note: "WHAT I BUILD WITH" },
-};
-
-const navSections = [
-  sections.about,
-  sections.experience,
-  sections.work,
-  sections.skills,
-];
+const nav = ["about", "experience", "work", "skills"];
 
 const hero = {
   eyebrow: "HELLO, I'M RITVIK",
-  titleLines: ["FULL STACK", "WEB", "DEVELOPER"],
+  title: ["FULL STACK", "WEB", "DEVELOPER"],
   description:
     "I build modern, responsive web experiences with a focus on thoughtful design, clean code and functionality.",
-  scrollHint: "SCROLL TO EXPLORE",
-  badges: { craft: ["DESIGN", "CODE"], status: ["AVAILABLE", "FOR PROJECTS"] },
 };
 
 const about = {
@@ -48,7 +41,6 @@ const about = {
   accent: "digital experiences.",
   lead: "I build websites that are useful, intuitive and enjoyable to use.",
   text: "I turn ideas into working products, from the interface to the database, and improve them through real use.",
-  linkLabel: "EXPLORE MY SKILLS",
 };
 
 const experience = [
@@ -58,7 +50,6 @@ const experience = [
     role: "SEO · Frontend Development · Backend System Design",
     description:
       "Worked on website optimisation, frontend development and backend system design.",
-    tags: ["SEO", "Frontend", "System Design"],
   },
 ];
 
@@ -86,13 +77,11 @@ const projects = [
 ];
 
 const education = {
-  level: "UNDERGRADUATE",
   year: 2027,
   degree: "Bachelor of Science",
   field: "Information Technology (B.Sc.IT)",
   institution: "Abhinav College of Arts, Commerce & Science",
   university: "Mumbai University",
-  motto: ["Learning today.", "Building for tomorrow."],
 };
 
 const capabilities = [
@@ -110,39 +99,321 @@ const capabilities = [
   },
 ];
 
-const technologies = [
-  "HTML5",
-  "CSS3",
-  "JavaScript",
-  "TypeScript",
-  "Next.js",
-  "Supabase",
-  "Git & GitHub",
+/* Inner ring first. The first two rings also feed the technology list. */
+const orbits = [
+  { radius: 1.5, speed: 0.22, tiles: ["HTML5", "CSS3", "JS", "TS", "Next.js"] },
+  { radius: 2, speed: 0.15, tiles: ["Supabase", "Git", "GitHub"] },
+  { radius: 2.5, speed: 0.1, tiles: ["</>", "API", "AI"] },
 ];
+
+const technologies = orbits.slice(0, 2).flatMap((orbit) => orbit.tiles);
 
 const contact = {
   eyebrow: "HAVE AN IDEA?",
   title: "Let's build",
   accent: "something meaningful.",
   text: "I'm open to internships, junior roles and collaborations.",
-  cta: "GET IN TOUCH",
 };
 
-/* ---------- Helpers ---------- */
+/* ================================================================
+   Utilities
+   ================================================================ */
 
 const pad = (value: number) => String(value).padStart(2, "0");
 
-const sectionNumber = (id: string) =>
-  pad(Object.keys(sections).indexOf(id) + 1);
+const clamp = (value: number, min = 0, max = 1) =>
+  Math.min(max, Math.max(min, value));
 
-/* ---------- Components ---------- */
+const lerp = (from: number, to: number, t: number) => from + (to - from) * t;
 
-type RevealProps = {
-  children: ReactNode;
-  className?: string;
+/** Smooth 0 → 1 progress of `value` between `start` and `end`. */
+const ramp = (value: number, start: number, end: number) => {
+  const t = clamp((value - start) / (end - start));
+  return t * t * (3 - 2 * t);
 };
 
-function Reveal({ children, className = "" }: RevealProps) {
+/** Reports mouse or gyroscope position as x / y in the range -1 → 1. */
+function useTilt(onTilt: (x: number, y: number) => void) {
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const report = (x: number, y: number) =>
+      onTilt(clamp(x, -1, 1), clamp(y, -1, 1));
+
+    const onPointer = ({ clientX, clientY }: PointerEvent) =>
+      report(
+        (clientX / window.innerWidth) * 2 - 1,
+        (clientY / window.innerHeight) * 2 - 1
+      );
+
+    const onOrientation = ({ beta, gamma }: DeviceOrientationEvent) => {
+      if (beta !== null && gamma !== null) report(gamma / 25, (beta - 45) / 25);
+    };
+
+    window.addEventListener("pointermove", onPointer);
+    window.addEventListener("deviceorientation", onOrientation);
+
+    return () => {
+      window.removeEventListener("pointermove", onPointer);
+      window.removeEventListener("deviceorientation", onOrientation);
+    };
+  }, [onTilt]);
+}
+
+/* ================================================================
+   Planet scene (canvas 2D, no 3D library)
+   ================================================================ */
+
+type Point = { x: number; y: number; z: number };
+
+type Frame = {
+  width: number;
+  height: number;
+  time: number;
+  progress: number;
+  tilt: { x: number; y: number };
+};
+
+type Theme = { accent: string; soft: string; surface: string; font: string };
+
+/** Evenly spreads points over a unit sphere (Fibonacci lattice). */
+const createSphere = (count: number): Point[] =>
+  Array.from({ length: count }, (_, i) => {
+    const y = 1 - (2 * (i + 0.5)) / count;
+    const ring = Math.sqrt(1 - y * y);
+    const angle = i * Math.PI * (3 - Math.sqrt(5));
+
+    return { x: Math.cos(angle) * ring, y, z: Math.sin(angle) * ring };
+  });
+
+function drawScene(
+  ctx: CanvasRenderingContext2D,
+  dots: Point[],
+  theme: Theme,
+  { width, height, time, progress, tilt }: Frame
+) {
+  const enter = ramp(progress, 0, 0.25);
+  const zoom = ramp(progress, 0.55, 0.8);
+  const landing = ramp(progress, 0.78, 1);
+
+  const base = Math.min(width * 0.18, height * 0.2);
+  const zoomed = base * lerp(0.6, 1, enter) * lerp(1, 1.8, zoom);
+  const radius = lerp(zoomed, Math.max(width, height) * 1.1, landing);
+  const cx = width / 2;
+  const cy = lerp(height * 0.56, height * 0.5 + radius, landing);
+
+  const roll = -0.3 + tilt.x * 0.08;
+  const flat = 0.32 + tilt.y * 0.06;
+  const orbitAlpha = enter * (1 - ramp(progress, 0.64, 0.8));
+  const burst = lerp(1, 2.6, zoom);
+
+  const color = (rgb: string, alpha: number) => `rgb(${rgb} / ${alpha})`;
+
+  const drawRings = (front: boolean) => {
+    const offset = front ? 0 : Math.PI;
+
+    orbits.forEach(({ radius: size, speed }) => {
+      const r = base * size * burst;
+
+      const arc = (from: number, to: number, line: number, alpha: number) => {
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, r, r * flat, roll, from, to);
+        ctx.lineWidth = line;
+        ctx.strokeStyle = color(theme.soft, alpha * orbitAlpha);
+        ctx.stroke();
+      };
+
+      arc(offset, offset + Math.PI, 9, 0.05);
+      arc(offset, offset + Math.PI, 3.5, 0.12);
+      arc(offset, offset + Math.PI, 1, front ? 0.6 : 0.25);
+
+      const comet = (time * speed * 2.4) % (Math.PI * 2);
+      if (Math.sin(comet) > 0 === front) arc(comet - 0.45, comet, 2.5, 0.95);
+    });
+  };
+
+  const drawTiles = (front: boolean) => {
+    const size = clamp(base / 9, 10, 14);
+
+    orbits.forEach(({ radius: orbit, speed, tiles }, ring) => {
+      tiles.forEach((label, i) => {
+        const angle = (i / tiles.length) * Math.PI * 2 + time * speed + ring;
+        const depth = Math.sin(angle);
+        if (depth > 0 !== front) return;
+
+        const r = base * orbit * burst;
+        const x = Math.cos(angle) * r;
+        const y = depth * r * flat;
+        const near = (depth + 1) / 2;
+
+        ctx.save();
+        ctx.translate(
+          cx + x * Math.cos(roll) - y * Math.sin(roll),
+          cy + x * Math.sin(roll) + y * Math.cos(roll)
+        );
+        ctx.scale(lerp(0.75, 1.15, near), lerp(0.75, 1.15, near));
+        ctx.globalAlpha = lerp(0.4, 1, near) * orbitAlpha;
+
+        ctx.font = `600 ${size}px ${theme.font}`;
+        const w = ctx.measureText(label).width + size * 1.8;
+        const h = size * 2.6;
+
+        ctx.beginPath();
+        ctx.roundRect(-w / 2, -h / 2, w, h, size * 0.8);
+        ctx.fillStyle = color(theme.surface, 0.82);
+        ctx.fill();
+        ctx.fillStyle = color(theme.accent, 0.16);
+        ctx.fill();
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = color(theme.soft, 0.55);
+        ctx.stroke();
+
+        ctx.fillStyle = color(theme.soft, 1);
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(label, 0, 1);
+        ctx.restore();
+      });
+    });
+  };
+
+  const drawPlanet = () => {
+    const glow = ctx.createRadialGradient(cx, cy, radius * 0.9, cx, cy, radius * 1.5);
+    glow.addColorStop(0, color(theme.accent, 0.3 * enter));
+    glow.addColorStop(1, color(theme.accent, 0));
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, width, height);
+
+    const body = ctx.createLinearGradient(0, cy - radius, 0, cy - radius + height * 0.55);
+    body.addColorStop(0, color(theme.accent, 0.28));
+    body.addColorStop(1, color(theme.surface, 1));
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.fillStyle = color(theme.surface, 1);
+    ctx.fill();
+    ctx.fillStyle = body;
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = color(theme.soft, 0.7 * enter);
+    ctx.stroke();
+
+    const spin = time * 0.12;
+    const cos = Math.cos(spin);
+    const sin = Math.sin(spin);
+    const fade = enter * (1 - landing);
+
+    ctx.fillStyle = color(theme.soft, 1);
+
+    dots.forEach(({ x, y, z }) => {
+      const rx = x * cos + z * sin;
+      const rz = z * cos - x * sin;
+      if (rz < 0) return;
+
+      const light = clamp(rz * 0.55 - rx * 0.4 - y * 0.45);
+      const land = Math.sin(x * 4 + y * 2) + Math.sin(y * 5 - z * 3) > 0.35;
+      const size = (land ? 2.4 : 1.2) * (radius / base) ** 0.35;
+
+      ctx.globalAlpha = (land ? 0.25 + light * 0.75 : light * 0.4) * fade;
+      ctx.fillRect(cx + rx * radius, cy + y * radius, size, size);
+    });
+
+    ctx.globalAlpha = 1;
+  };
+
+  ctx.clearRect(0, 0, width, height);
+  drawRings(false);
+  drawTiles(false);
+  drawPlanet();
+  drawRings(true);
+  drawTiles(true);
+}
+
+function usePlanetScene(
+  sectionRef: RefObject<HTMLElement | null>,
+  canvasRef: RefObject<HTMLCanvasElement | null>
+) {
+  const tilt = useRef({ x: 0, y: 0 });
+  const [onTilt] = useState(() => (x: number, y: number) => {
+    tilt.current = { x, y };
+  });
+
+  useTilt(onTilt);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext("2d");
+    if (!section || !canvas || !ctx) return;
+
+    const styles = getComputedStyle(document.body);
+    const read = (name: string) => styles.getPropertyValue(name).trim();
+    const theme: Theme = {
+      accent: read("--accent"),
+      soft: read("--accent-soft"),
+      surface: read("--base"),
+      font: styles.fontFamily,
+    };
+
+    const dots = createSphere(window.innerWidth < 600 ? 900 : 2200);
+    let frameId = 0;
+
+    const resize = () => {
+      const ratio = Math.min(window.devicePixelRatio, 2);
+      canvas.width = canvas.clientWidth * ratio;
+      canvas.height = canvas.clientHeight * ratio;
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    };
+
+    const render = (now: number) => {
+      const { top, height } = section.getBoundingClientRect();
+      const progress = clamp(-top / (height - canvas.clientHeight));
+
+      section.style.setProperty(
+        "--title",
+        String(ramp(progress, 0.2, 0.35) * (1 - ramp(progress, 0.6, 0.75)))
+      );
+
+      drawScene(ctx, dots, theme, {
+        width: canvas.clientWidth,
+        height: canvas.clientHeight,
+        time: now / 1000,
+        progress,
+        tilt: tilt.current,
+      });
+
+      frameId = requestAnimationFrame(render);
+    };
+
+    const visibility = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(frameId);
+      if (entry.isIntersecting) frameId = requestAnimationFrame(render);
+    });
+
+    const sizing = new ResizeObserver(resize);
+
+    visibility.observe(section);
+    sizing.observe(canvas);
+
+    return () => {
+      cancelAnimationFrame(frameId);
+      visibility.disconnect();
+      sizing.disconnect();
+    };
+  }, [sectionRef, canvasRef]);
+}
+
+/* ================================================================
+   Components
+   ================================================================ */
+
+function Reveal({
+  children,
+  className = "",
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -153,7 +424,7 @@ function Reveal({ children, className = "" }: RevealProps) {
       ([entry]) => {
         if (!entry.isIntersecting) return;
 
-        element.classList.add("revealed");
+        element.dataset.visible = "true";
         observer.disconnect();
       },
       { threshold: 0.12 }
@@ -180,25 +451,25 @@ function Navbar() {
         {profile.initials}
       </a>
 
-      <nav id="primary-nav" className={`nav-links ${isOpen ? "nav-open" : ""}`}>
-        {navSections.map(({ id, label }) => (
-          <a key={id} href={`#${id}`} onClick={close}>
-            {label}
+      <nav id="menu" className="nav-links" data-open={isOpen}>
+        {nav.map((id) => (
+          <a key={id} href={`#${id}`} className="nav-link" onClick={close}>
+            {id}
           </a>
         ))}
 
-        <a href="#contact" className="nav-contact" onClick={close}>
-          LET&apos;S TALK <span>↗</span>
+        <a href="#contact" className="button button-primary" onClick={close}>
+          LET&apos;S TALK ↗
         </a>
       </nav>
 
       <button
         type="button"
-        className={`menu-toggle ${isOpen ? "menu-active" : ""}`}
+        className="menu-toggle"
         onClick={() => setIsOpen((open) => !open)}
         aria-label="Toggle navigation"
         aria-expanded={isOpen}
-        aria-controls="primary-nav"
+        aria-controls="menu"
       >
         <span />
         <span />
@@ -207,120 +478,30 @@ function Navbar() {
   );
 }
 
-const MAX_TILT = 12;
-const MAX_SHIFT = 14;
-const GYRO_RANGE = 25;
-const PHONE_REST_ANGLE = 45;
-
-const DECORATIONS = [
-  { className: "portrait-sphere portrait-sphere-left", glyph: "" },
-  { className: "portrait-sphere portrait-sphere-right", glyph: "" },
-  { className: "portrait-star portrait-star-one", glyph: "✦" },
-  { className: "portrait-star portrait-star-two", glyph: "✧" },
-  { className: "portrait-star portrait-star-three", glyph: "✦" },
-];
-
-const clamp = (value: number) => Math.max(-1, Math.min(1, value));
-
 function Portrait() {
   const ref = useRef<HTMLDivElement>(null);
+  const [onTilt] = useState(() => (x: number, y: number) => {
+    ref.current?.style.setProperty("--x", x.toFixed(3));
+    ref.current?.style.setProperty("--y", y.toFixed(3));
+  });
 
-  useEffect(() => {
-    const shell = ref.current;
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (!shell || reducedMotion.matches) return;
-
-    const tilt = (x: number, y: number) => {
-      const values = {
-        "--rx": clamp(x) * MAX_TILT,
-        "--ry": clamp(y) * -MAX_TILT,
-        "--dx": clamp(x) * MAX_SHIFT,
-        "--dy": clamp(y) * MAX_SHIFT,
-      };
-
-      Object.entries(values).forEach(([name, value]) => {
-        shell.style.setProperty(name, value.toFixed(2));
-      });
-    };
-
-    const onPointerMove = ({ clientX, clientY }: PointerEvent) => {
-      tilt(
-        (clientX / window.innerWidth) * 2 - 1,
-        (clientY / window.innerHeight) * 2 - 1
-      );
-    };
-
-    const onOrientation = ({ beta, gamma }: DeviceOrientationEvent) => {
-      if (beta === null || gamma === null) return;
-
-      tilt(gamma / GYRO_RANGE, (beta - PHONE_REST_ANGLE) / GYRO_RANGE);
-    };
-
-    window.addEventListener("pointermove", onPointerMove);
-    window.addEventListener("deviceorientation", onOrientation);
-
-    return () => {
-      window.removeEventListener("pointermove", onPointerMove);
-      window.removeEventListener("deviceorientation", onOrientation);
-    };
-  }, []);
-
-  const { craft, status } = hero.badges;
+  useTilt(onTilt);
 
   return (
-    <div ref={ref} className="portrait-shell">
-      <div className="portrait-decoration" aria-hidden="true">
-        <span className="portrait-orbit" />
+    <div ref={ref} className="portrait">
+      <div className="portrait-ring" aria-hidden="true" />
 
-        {DECORATIONS.map(({ className, glyph }) => (
-          <span key={className} className={className}>
-            {glyph}
-          </span>
-        ))}
-
-        <span className="portrait-label portrait-label-left">
-          {craft[0]} <b>×</b> {craft[1]}
-        </span>
-
-        <span className="portrait-label portrait-label-right">
-          <span className="portrait-label-dot" />
-          <span>
-            {status[0]}
-            <br />
-            {status[1]}
-          </span>
-        </span>
-      </div>
-
-      <div className="portrait-float">
-        <div className="portrait-frame">
-          <Image
-            src={profile.portrait}
-            alt={`Portrait of ${profile.firstName}`}
-            fill
-            priority
-            sizes="(max-width: 900px) 62vw, 370px"
-            className="portrait-image"
-            draggable={false}
-          />
-        </div>
+      <div className="portrait-frame">
+        <Image
+          src={profile.portrait}
+          alt={`Portrait of ${profile.firstName}`}
+          fill
+          priority
+          sizes="(max-width: 900px) 62vw, 370px"
+          className="cover"
+        />
       </div>
     </div>
-  );
-}
-
-/* ---------- Sections ---------- */
-
-type Section = (typeof sections)[keyof typeof sections];
-
-function SectionHeading({ id, label, note }: Section) {
-  return (
-    <Reveal className="section-heading section-heading-row">
-      <span className="section-number">
-        {sectionNumber(id)} / {label}
-      </span>
-      <span className="section-side-label">{note}</span>
-    </Reveal>
   );
 }
 
@@ -332,80 +513,83 @@ function SocialLinks() {
   ));
 }
 
+function ExternalButton({
+  href,
+  className,
+  children,
+}: {
+  href: string;
+  className: string;
+  children: ReactNode;
+}) {
+  return (
+    <a href={href} target="_blank" rel="noreferrer" className={`button ${className}`}>
+      {children}
+    </a>
+  );
+}
+
+function SectionLabel({ index, name }: { index: number; name: string }) {
+  return (
+    <Reveal className="section-label">
+      {pad(index)} / {name}
+    </Reveal>
+  );
+}
+
+/* ================================================================
+   Sections
+   ================================================================ */
+
 function Hero() {
   return (
-    <section className="hero" id="home">
-      <div className="hero-orb" />
+    <section className="hero container" id="home">
+      <div>
+        <p className="eyebrow">{hero.eyebrow}</p>
 
-      <div className="hero-inner">
-        <div className="hero-copy">
-          <p className="eyebrow">
-            {hero.eyebrow} <span>—</span>
-          </p>
+        <h1 className="hero-title">
+          {hero.title.map((line) => (
+            <span key={line}>{line}</span>
+          ))}
+        </h1>
 
-          <h1 className="hero-title">
-            {hero.titleLines.map((line, index) => (
-              <span key={line} className="title-line">
-                {line}
-                {index === hero.titleLines.length - 1 && (
-                  <span className="title-dot">.</span>
-                )}
-              </span>
-            ))}
-          </h1>
+        <p className="hero-text">{hero.description}</p>
 
-          <p className="hero-description">{hero.description}</p>
-
-          <div className="hero-actions">
-            <a href={`#${sections.work.id}`} className="button button-primary">
-              VIEW MY PROJECTS <span>↗</span>
-            </a>
-            <a href="#contact" className="button button-ghost">
-              LET&apos;S CONNECT
-            </a>
-          </div>
-
-          <div className="hero-socials">
-            <a href={profile.resume} download className="resume-link">
-              RESUME ↓
-            </a>
-            <SocialLinks />
-          </div>
+        <div className="actions">
+          <a href="#work" className="button button-primary">
+            VIEW MY PROJECTS ↗
+          </a>
+          <a href="#contact" className="button button-ghost">
+            LET&apos;S CONNECT
+          </a>
         </div>
 
-        <div className="hero-portrait">
-          <Portrait />
+        <div className="links">
+          <a href={profile.resume} download>
+            RESUME ↓
+          </a>
+          <SocialLinks />
         </div>
       </div>
 
-      <div className="hero-bottom">
-        <span>{hero.scrollHint}</span>
-        <span className="scroll-line" />
-      </div>
+      <Portrait />
     </section>
   );
 }
 
 function About() {
   return (
-    <section className="section about-section" id={sections.about.id}>
-      <Reveal className="section-heading">
-        <span className="section-number">
-          {sectionNumber(sections.about.id)} / {sections.about.label}
-        </span>
-        <h2>
-          {about.title}
-          <br />
-          <span className="accent-text">{about.accent}</span>
+    <section className="section container split" id="about">
+      <Reveal>
+        <span className="section-label">01 / ABOUT</span>
+        <h2 className="title">
+          {about.title} <span className="gradient-text">{about.accent}</span>
         </h2>
       </Reveal>
 
       <Reveal>
-        <p className="about-lead">{about.lead}</p>
-        <p className="about-text">{about.text}</p>
-        <a href={`#${sections.skills.id}`} className="text-link">
-          {about.linkLabel} <span>↗</span>
-        </a>
+        <p className="lead">{about.lead}</p>
+        <p className="muted">{about.text}</p>
       </Reveal>
     </section>
   );
@@ -413,27 +597,15 @@ function About() {
 
 function Experience() {
   return (
-    <section className="section" id={sections.experience.id}>
-      <SectionHeading {...sections.experience} />
+    <section className="section container" id="experience">
+      <SectionLabel index={2} name="EXPERIENCE" />
 
-      {experience.map((job, index) => (
-        <Reveal key={job.company} className="experience-card">
-          <div className="experience-meta">
-            <span className="experience-tag">{job.type}</span>
-            <span className="experience-number">{pad(index + 1)}</span>
-          </div>
-
-          <div className="experience-main">
-            <h3>{job.company}</h3>
-            <p className="experience-role">{job.role}</p>
-            <p className="experience-description">{job.description}</p>
-
-            <div className="experience-tags">
-              {job.tags.map((tag) => (
-                <span key={tag}>{tag}</span>
-              ))}
-            </div>
-          </div>
+      {experience.map((job) => (
+        <Reveal key={job.company} className="card panel">
+          <span className="tag">{job.type}</span>
+          <h3 className="card-title">{job.company}</h3>
+          <p className="highlight">{job.role}</p>
+          <p className="muted">{job.description}</p>
         </Reveal>
       ))}
     </section>
@@ -442,65 +614,44 @@ function Experience() {
 
 function Work() {
   return (
-    <section className="section" id={sections.work.id}>
-      <SectionHeading {...sections.work} />
+    <section className="section container" id="work">
+      <SectionLabel index={3} name="SELECTED WORK" />
 
-      <div className="projects-grid">
-        {projects.map((project, index) => (
-          <Reveal key={project.name} className="project-card">
-            <a
-              href={project.live}
-              target="_blank"
-              rel="noreferrer"
-              className="project-visual"
-              aria-label={`Open ${project.name} live demo`}
-            >
+      <div className="projects">
+        {projects.map((project) => (
+          <Reveal key={project.name} className="card project">
+            <div className="project-shot">
               <Image
                 src={project.image}
                 alt={`${project.name} screenshot`}
                 fill
                 sizes="(max-width: 760px) 100vw, 620px"
-                className="project-shot"
+                className="cover"
               />
-            </a>
+            </div>
 
-            <div className="project-details">
-              <div>
-                <span className="project-number">{pad(index + 1)}</span>
-                <div className="project-info">
-                  <h3>{project.name}</h3>
-                  <p className="project-category">{project.category}</p>
-                </div>
-              </div>
+            <div className="project-body">
+              <p className="highlight">{project.category}</p>
+              <h3 className="card-title">{project.name}</h3>
+              <p className="muted">{project.description}</p>
 
-              <div className="project-description">
-                <p>{project.description}</p>
-                <div className="project-stack">
-                  {project.stack.map((item) => (
-                    <span key={item}>{item}</span>
-                  ))}
-                </div>
-              </div>
+              <ul className="chips">
+                {project.stack.map((item) => (
+                  <li key={item} className="tag">
+                    {item}
+                  </li>
+                ))}
+              </ul>
 
-              <div className="project-actions">
-                <a
-                  href={project.live}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="project-action project-action-live"
-                >
-                  LIVE DEMO <span>↗</span>
-                </a>
+              <div className="actions">
+                <ExternalButton href={project.live} className="button-primary">
+                  LIVE DEMO ↗
+                </ExternalButton>
 
                 {project.repo && (
-                  <a
-                    href={project.repo}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="project-action"
-                  >
-                    CODE <span>↗</span>
-                  </a>
+                  <ExternalButton href={project.repo} className="button-ghost">
+                    CODE ↗
+                  </ExternalButton>
                 )}
               </div>
             </div>
@@ -513,85 +664,76 @@ function Work() {
 
 function Education() {
   return (
-    <section className="section" id={sections.education.id}>
-      <SectionHeading {...sections.education} />
+    <section className="section container" id="education">
+      <SectionLabel index={4} name="EDUCATION" />
 
-      <Reveal className="education-card">
-        <div className="education-top">
-          <span>{education.level}</span>
-          <span>{education.year}</span>
-        </div>
-
-        <h3>{education.degree}</h3>
-        <h4>{education.field}</h4>
-
-        <p className="education-institution">
-          {education.institution}
-          <br />
-          {education.university}
+      <Reveal className="card panel">
+        <span className="tag">CLASS OF {education.year}</span>
+        <h3 className="card-title">{education.degree}</h3>
+        <p className="highlight">{education.field}</p>
+        <p className="muted">
+          {education.institution}, {education.university}
         </p>
-
-        <div className="education-bottom">
-          {education.motto.map((line) => (
-            <span key={line}>{line}</span>
-          ))}
-        </div>
       </Reveal>
+    </section>
+  );
+}
+
+function PlanetTransition() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  usePlanetScene(sectionRef, canvasRef);
+
+  return (
+    <section ref={sectionRef} className="planet" aria-label="Technology orbit">
+      <div className="planet-stage">
+        <canvas ref={canvasRef} aria-hidden="true" />
+        <h2 className="title planet-title">
+          What I&apos;m <span className="gradient-text">building with.</span>
+        </h2>
+      </div>
     </section>
   );
 }
 
 function Skills() {
   return (
-    <section className="section" id={sections.skills.id}>
-      <SectionHeading {...sections.skills} />
+    <section className="section container" id="skills">
+      <SectionLabel index={5} name="CAPABILITIES" />
 
-      <div className="skills-layout">
-        <div className="capability-grid">
-          {capabilities.map((capability, index) => (
-            <Reveal key={capability.title} className="capability">
-              <span className="capability-number">{pad(index + 1)}</span>
-              <div>
-                <h3>{capability.title}</h3>
-                <p>{capability.text}</p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-
-        <Reveal className="technology-panel">
-          <span className="panel-label">TECHNOLOGIES</span>
-
-          <div className="technology-list">
-            {technologies.map((technology, index) => (
-              <div key={technology} className="technology">
-                <span>{pad(index + 1)}</span>
-                <strong>{technology}</strong>
-              </div>
-            ))}
-          </div>
-        </Reveal>
+      <div className="capabilities">
+        {capabilities.map((item, index) => (
+          <Reveal key={item.title} className="card panel">
+            <span className="highlight">{pad(index + 1)}</span>
+            <h3>{item.title}</h3>
+            <p className="muted">{item.text}</p>
+          </Reveal>
+        ))}
       </div>
+
+      <ul className="chips">
+        {technologies.map((technology) => (
+          <li key={technology} className="tag">
+            {technology}
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
 
 function Contact() {
   return (
-    <section className="contact-section" id="contact">
-      <Reveal className="contact-inner">
-        <span className="section-number">{contact.eyebrow}</span>
-
-        <h2>
-          {contact.title}
-          <br />
-          <span>{contact.accent}</span>
+    <section className="section container contact" id="contact">
+      <Reveal>
+        <span className="section-label">{contact.eyebrow}</span>
+        <h2 className="title title-large">
+          {contact.title} <span className="gradient-text">{contact.accent}</span>
         </h2>
-
-        <p>{contact.text}</p>
-
+        <p className="muted">{contact.text}</p>
         <a href={`mailto:${profile.email}`} className="button button-primary">
-          {contact.cta} <span>↗</span>
+          GET IN TOUCH ↗
         </a>
       </Reveal>
     </section>
@@ -600,19 +742,12 @@ function Contact() {
 
 function Footer() {
   return (
-    <footer className="footer">
-      <a href="#home" className="footer-logo">
-        {profile.initials}
-      </a>
-
-      <div className="footer-links">
+    <footer className="footer container">
+      <span>
+        © {new Date().getFullYear()} {profile.initials}
+      </span>
+      <div className="links">
         <SocialLinks />
-      </div>
-
-      <div className="footer-bottom">
-        <span>
-          © {new Date().getFullYear()} {profile.initials}. ALL RIGHTS RESERVED.
-        </span>
         <a href="#home">BACK TO TOP ↑</a>
       </div>
     </footer>
@@ -628,6 +763,7 @@ export default function HomePage() {
       <Experience />
       <Work />
       <Education />
+      <PlanetTransition />
       <Skills />
       <Contact />
       <Footer />
