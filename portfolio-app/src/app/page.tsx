@@ -40,8 +40,11 @@ const hero = {
 const about = {
   title: "Turning ideas into",
   accent: "digital experiences.",
-  lead: "I build websites that are useful, intuitive and enjoyable to use.",
-  text: "I turn ideas into working products, from the interface to the database, and improve them through real use.",
+  facts: [
+    { label: "Looking for", value: "Internships and junior developer roles" },
+    { label: "Live work", value: "VelType and Bizvero" },
+    { label: "Focus", value: "Frontend, with Supabase on the backend" },
+  ],
 };
 
 const experience = [
@@ -89,14 +92,17 @@ const capabilities = [
   {
     title: "Frontend",
     text: "Responsive, interactive interfaces built from design ideas.",
+    proof: "Used in VelType and Bizvero",
   },
   {
     title: "Backend Integration",
     text: "Connecting applications with databases and backend services.",
+    proof: "Supabase in Bizvero",
   },
   {
     title: "Deployment",
     text: "Testing, shipping and maintaining projects online.",
+    proof: "Both projects live on Vercel",
   },
 ];
 
@@ -106,8 +112,6 @@ const orbits = [
   { radius: 2, speed: 0.15, tiles: ["Supabase", "Git", "GitHub"] },
   { radius: 2.5, speed: 0.1, tiles: ["</>", "API", "AI"] },
 ];
-
-const technologies = orbits.slice(0, 2).flatMap((orbit) => orbit.tiles);
 
 const contact = {
   eyebrow: "HAVE AN IDEA?",
@@ -212,7 +216,7 @@ function drawScene(
   const zoomed = base * lerp(0.6, 1, enter) * lerp(1, 1.8, zoom);
   const radius = lerp(zoomed, Math.max(width, height) * 1.1, landing);
   const cx = width / 2;
-  const cy = lerp(height * 0.56, height * 0.5 + radius, landing);
+    const cy = lerp(height * 0.56, height * 0.38 + radius, landing);
 
   const roll = -0.3 + tilt.x * 0.08;
   const flat = 0.32 + tilt.y * 0.06;
@@ -296,7 +300,7 @@ function drawScene(
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, width, height);
 
-    const body = ctx.createLinearGradient(0, cy - radius, 0, cy - radius + height * 0.55);
+        const body = ctx.createLinearGradient(0, cy - radius, 0, cy - radius + height * 0.4);
     body.addColorStop(0, color(theme.accent, 0.28));
     body.addColorStop(1, color(theme.surface, 1));
 
@@ -490,6 +494,15 @@ function Navbar() {
   );
 }
 
+const decorations = [
+  "portrait-orbit",
+  "portrait-sphere sphere-left",
+  "portrait-sphere sphere-right",
+  "portrait-star star-one",
+  "portrait-star star-two",
+  "portrait-star star-three",
+];
+
 function Portrait() {
   const ref = useRef<HTMLDivElement>(null);
   const [onTilt] = useState(() => (x: number, y: number) => {
@@ -501,7 +514,11 @@ function Portrait() {
 
   return (
     <div ref={ref} className="portrait">
-      <div className="portrait-ring" aria-hidden="true" />
+      <div className="portrait-decoration" aria-hidden="true">
+        {decorations.map((name) => (
+          <span key={name} className={name} />
+        ))}
+      </div>
 
       <div className="portrait-frame">
         <Image
@@ -734,6 +751,7 @@ function Skills() {
     </section>
   );
 }
+
 
 function Contact() {
   return (
