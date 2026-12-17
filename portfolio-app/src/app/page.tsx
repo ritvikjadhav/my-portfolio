@@ -106,7 +106,7 @@ const capabilities = [
   },
 ];
 
-/* Inner ring first. The first two rings also feed the technology list. */
+/* Inner ring first. */
 const orbits = [
   { radius: 1.5, speed: 0.22, tiles: ["HTML5", "CSS3", "JS", "TS", "Next.js"] },
   { radius: 2, speed: 0.15, tiles: ["Supabase", "Git", "GitHub"] },
@@ -216,7 +216,7 @@ function drawScene(
   const zoomed = base * lerp(0.6, 1, enter) * lerp(1, 1.8, zoom);
   const radius = lerp(zoomed, Math.max(width, height) * 1.1, landing);
   const cx = width / 2;
-    const cy = lerp(height * 0.56, height * 0.38 + radius, landing);
+  const cy = lerp(height * 0.56, height * 0.38 + radius, landing);
 
   const roll = -0.3 + tilt.x * 0.08;
   const flat = 0.32 + tilt.y * 0.06;
@@ -300,7 +300,7 @@ function drawScene(
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, width, height);
 
-        const body = ctx.createLinearGradient(0, cy - radius, 0, cy - radius + height * 0.4);
+    const body = ctx.createLinearGradient(0, cy - radius, 0, cy - radius + height * 0.4);
     body.addColorStop(0, color(theme.accent, 0.28));
     body.addColorStop(1, color(theme.surface, 1));
 
@@ -349,13 +349,6 @@ function usePlanetScene(
   sectionRef: RefObject<HTMLElement | null>,
   canvasRef: RefObject<HTMLCanvasElement | null>
 ) {
-  const tilt = useRef({ x: 0, y: 0 });
-  const [onTilt] = useState(() => (x: number, y: number) => {
-    tilt.current = { x, y };
-  });
-
-  useTilt(onTilt);
-
   useEffect(() => {
     const section = sectionRef.current;
     const canvas = canvasRef.current;
@@ -374,6 +367,27 @@ function usePlanetScene(
     const dots = createSphere(window.innerWidth < 600 ? 900 : 2200);
     let frameId = 0;
 
+    /* Mouse hover on desktop, finger drag on touch screens. No gyroscope. */
+    const target = { x: 0, y: 0 };
+    const tilt = { x: 0, y: 0 };
+
+    const steer = ({ clientX, clientY }: PointerEvent) => {
+      target.x = clamp((clientX / window.innerWidth) * 2 - 1, -1, 1);
+      target.y = clamp((clientY / window.innerHeight) * 2 - 1, -1, 1);
+    };
+
+    const release = () => {
+      target.x = 0;
+      target.y = 0;
+    };
+
+    const releaseEvents = ["pointerleave", "pointerup", "pointercancel"];
+
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      section.addEventListener("pointermove", steer);
+      releaseEvents.forEach((name) => section.addEventListener(name, release));
+    }
+
     const resize = () => {
       const ratio = Math.min(window.devicePixelRatio, 2);
       canvas.width = canvas.clientWidth * ratio;
@@ -390,12 +404,15 @@ function usePlanetScene(
         String(ramp(progress, 0.2, 0.35) * (1 - ramp(progress, 0.6, 0.75)))
       );
 
+      tilt.x = lerp(tilt.x, target.x, 0.08);
+      tilt.y = lerp(tilt.y, target.y, 0.08);
+
       drawScene(ctx, dots, theme, {
         width: canvas.clientWidth,
         height: canvas.clientHeight,
         time: now / 1000,
         progress,
-        tilt: tilt.current,
+        tilt,
       });
 
       frameId = requestAnimationFrame(render);
@@ -415,6 +432,8 @@ function usePlanetScene(
       cancelAnimationFrame(frameId);
       visibility.disconnect();
       sizing.disconnect();
+      section.removeEventListener("pointermove", steer);
+      releaseEvents.forEach((name) => section.removeEventListener(name, release));
     };
   }, [sectionRef, canvasRef]);
 }
@@ -617,8 +636,14 @@ function About() {
       </Reveal>
 
       <Reveal>
-        <p className="lead">{about.lead}</p>
-        <p className="muted">{about.text}</p>
+        <dl className="facts">
+          {about.facts.map(({ label, value }) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
       </Reveal>
     </section>
   );
@@ -672,7 +697,7 @@ function Work() {
                 ))}
               </ul>
 
-              <div className="actions">
+          <div className="actions">
                 <ExternalButton href={project.live} className="button-primary">
                   LIVE DEMO ↗
                 </ExternalButton>
@@ -737,21 +762,13 @@ function Skills() {
             <span className="highlight">{pad(index + 1)}</span>
             <h3>{item.title}</h3>
             <p className="muted">{item.text}</p>
+            <p className="tag">{item.proof}</p>
           </Reveal>
         ))}
       </div>
-
-      <ul className="chips">
-        {technologies.map((technology) => (
-          <li key={technology} className="tag">
-            {technology}
-          </li>
-        ))}
-      </ul>
     </section>
   );
 }
-
 
 function Contact() {
   return (
