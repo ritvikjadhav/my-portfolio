@@ -106,13 +106,6 @@ const capabilities = [
   },
 ];
 
-/* Inner ring first. */
-const orbits = [
-  { radius: 1.5, speed: 0.22, tiles: ["HTML5", "CSS3", "JS", "TS", "Next.js"] },
-  { radius: 2, speed: 0.15, tiles: ["Supabase", "Git", "GitHub"] },
-  { radius: 2.5, speed: 0.1, tiles: ["</>", "API", "AI"] },
-];
-
 const contact = {
   eyebrow: "HAVE AN IDEA?",
   title: "Let's build",
@@ -137,34 +130,6 @@ const ramp = (value: number, start: number, end: number) => {
   return t * t * (3 - 2 * t);
 };
 
-/** Reports mouse or gyroscope position as x / y in the range -1 → 1. */
-function useTilt(onTilt: (x: number, y: number) => void) {
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    const report = (x: number, y: number) =>
-      onTilt(clamp(x, -1, 1), clamp(y, -1, 1));
-
-    const onPointer = ({ clientX, clientY }: PointerEvent) =>
-      report(
-        (clientX / window.innerWidth) * 2 - 1,
-        (clientY / window.innerHeight) * 2 - 1
-      );
-
-    const onOrientation = ({ beta, gamma }: DeviceOrientationEvent) => {
-      if (beta !== null && gamma !== null) report(gamma / 25, (beta - 45) / 25);
-    };
-
-    window.addEventListener("pointermove", onPointer);
-    window.addEventListener("deviceorientation", onOrientation);
-
-    return () => {
-      window.removeEventListener("pointermove", onPointer);
-      window.removeEventListener("deviceorientation", onOrientation);
-    };
-  }, [onTilt]);
-}
-
 const subscribeNever = () => () => {};
 
 /** Current year, read in the browser only so prerendering stays static. */
@@ -177,10 +142,114 @@ function useCurrentYear() {
 }
 
 /* ================================================================
-   Planet scene (canvas 2D, no 3D library)
+   Tilt: mouse, touch-drag or gyroscope → smooth --x / --y (-1 → 1)
    ================================================================ */
 
-type Point = { x: number; y: number; z: number };
+type IOSOrientation = typeof DeviceOrientationEvent & {
+  requestPermission?: () => Promise<"granted" | "denied">;
+};
+
+function useTilt(ref: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const element = ref.current;
+    if (!element || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+
+    const aim = { x: 0, y: 0 };
+    const now = { x: 0, y: 0 };
+    let origin: { beta: number; gamma: number } | null = null;
+    let usingGyro = false;
+    let frame = 0;
+    let last = 0;
+
+    /* Frame-rate independent easing; the loop sleeps once it has settled. */
+    const tick = (time: number) => {
+      const ease = 1 - Math.exp(-Math.min(time - last, 50) / 110);
+      last = time;
+      now.x = lerp(now.x, aim.x, ease);
+      now.y = lerp(now.y, aim.y, ease);
+      element.style.setProperty("--x", now.x.toFixed(3));
+      element.style.setProperty("--y", now.y.toFixed(3));
+
+      const settled = Math.abs(aim.x - now.x) + Math.abs(aim.y - now.y) < 0.001;
+      frame = settled ? 0 : requestAnimationFrame(tick);
+    };
+
+    const aimAt = (x: number, y: number) => {
+      aim.x = clamp(x, -1, 1);
+      aim.y = clamp(y, -1, 1);
+
+      if (!frame) {
+        last = performance.now();
+        frame = requestAnimationFrame(tick);
+      }
+    };
+
+    const onPointer = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse" && usingGyro) return;
+      aimAt(
+        (event.clientX / window.innerWidth) * 2 - 1,
+        (event.clientY / window.innerHeight) * 2 - 1
+      );
+    };
+
+    const onRelease = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse") aimAt(0, 0);
+    };
+
+    /* Tilt is measured from how the phone was first held, and that
+       origin drifts slowly so any resting posture becomes "centre". */
+    const onOrientation = ({ beta, gamma }: DeviceOrientationEvent) => {
+      if (beta === null || gamma === null) return;
+
+      usingGyro = true;
+      origin ??= { beta, gamma };
+      origin.beta = lerp(origin.beta, beta, 0.004);
+      origin.gamma = lerp(origin.gamma, gamma, 0.004);
+      aimAt((gamma - origin.gamma) / 16, (beta - origin.beta) / 16);
+    };
+
+    const listen = () => window.addEventListener("deviceorientation", onOrientation);
+
+    /* iOS only delivers gyroscope data after a permission tap. */
+    const ios = DeviceOrientationEvent as IOSOrientation;
+    const unlock = () =>
+      ios.requestPermission?.()
+        .then((state) => state === "granted" && listen())
+        .catch(() => {});
+
+    if (ios.requestPermission) window.addEventListener("click", unlock, { once: true });
+    else listen();
+
+    window.addEventListener("pointermove", onPointer);
+    window.addEventListener("pointerup", onRelease);
+    window.addEventListener("pointercancel", onRelease);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("click", unlock);
+      window.removeEventListener("deviceorientation", onOrientation);
+      window.removeEventListener("pointermove", onPointer);
+      window.removeEventListener("pointerup", onRelease);
+      window.removeEventListener("pointercancel", onRelease);
+    };
+  }, [ref]);
+}
+
+/* ================================================================
+   Planet scene: real 3D maths on a 2D canvas, no 3D library.
+   A lit dot-globe inside three inclined orbit rings (an armillary
+   sphere). The whole rig turns with the tilt and is depth-sorted,
+   so rings pass in front of and behind the planet.
+   ================================================================ */
+
+type Vec = { x: number; y: number; z: number };
+type Mat = number[]; /* 3×3, row-major */
+type Dot = Vec & { land: boolean };
+type Star = Vec & { phase: number };
+type Scene = { dots: Dot[]; stars: Star[] };
+type Theme = { accent: string; soft: string; base: string; font: string };
 
 type Frame = {
   width: number;
@@ -190,158 +259,278 @@ type Frame = {
   tilt: { x: number; y: number };
 };
 
-type Theme = { accent: string; soft: string; surface: string; font: string };
+const TAU = Math.PI * 2;
+const CAMERA = 7; /* distance in planet radii, higher = flatter perspective */
+const LIGHT: Vec = { x: -0.5, y: -0.55, z: 0.67 };
+const AXIAL_TILT = -0.3;
+const SEGMENTS = 96;
+
+/* tilt = [around x, around z]; a negative speed turns the other way */
+const orbits = [
+  { radius: 1.55, tilt: [0.28, 0.18], speed: 0.22, tiles: ["HTML5", "CSS3", "JS", "TS", "Next.js"] },
+  { radius: 1.95, tilt: [1.0, -0.55], speed: -0.15, tiles: ["Supabase", "Git", "GitHub"] },
+  { radius: 2.4, tilt: [0.62, 0.95], speed: 0.1, tiles: ["</>", "API", "AI"] },
+];
+
+const rotX = (a: number): Mat => [1, 0, 0, 0, Math.cos(a), -Math.sin(a), 0, Math.sin(a), Math.cos(a)];
+const rotY = (a: number): Mat => [Math.cos(a), 0, Math.sin(a), 0, 1, 0, -Math.sin(a), 0, Math.cos(a)];
+const rotZ = (a: number): Mat => [Math.cos(a), -Math.sin(a), 0, Math.sin(a), Math.cos(a), 0, 0, 0, 1];
+
+/** a × b: applies `b` first, then `a`. */
+const mul = (a: Mat, b: Mat): Mat =>
+  a.map((_, i) => {
+    const row = i - (i % 3);
+    const col = i % 3;
+    return a[row] * b[col] + a[row + 1] * b[col + 3] + a[row + 2] * b[col + 6];
+  });
+
+const apply = (m: Mat, x: number, y: number, z: number): Vec => ({
+  x: m[0] * x + m[1] * y + m[2] * z,
+  y: m[3] * x + m[4] * y + m[5] * z,
+  z: m[6] * x + m[7] * y + m[8] * z,
+});
 
 /** Evenly spreads points over a unit sphere (Fibonacci lattice). */
-const createSphere = (count: number): Point[] =>
+const createDots = (count: number): Dot[] =>
   Array.from({ length: count }, (_, i) => {
     const y = 1 - (2 * (i + 0.5)) / count;
     const ring = Math.sqrt(1 - y * y);
     const angle = i * Math.PI * (3 - Math.sqrt(5));
+    const x = Math.cos(angle) * ring;
+    const z = Math.sin(angle) * ring;
 
-    return { x: Math.cos(angle) * ring, y, z: Math.sin(angle) * ring };
+    return { x, y, z, land: Math.sin(x * 4 + y * 2) + Math.sin(y * 5 - z * 3) > 0.35 };
   });
+
+const createStars = (count: number): Star[] =>
+  Array.from({ length: count }, () => {
+    const y = Math.random() * 2 - 1;
+    const ring = Math.sqrt(1 - y * y);
+    const angle = Math.random() * TAU;
+
+    return { x: Math.cos(angle) * ring, y, z: Math.sin(angle) * ring, phase: Math.random() * TAU };
+  });
+
+const paint = (rgb: string, alpha: number) => `rgb(${rgb} / ${alpha})`;
 
 function drawScene(
   ctx: CanvasRenderingContext2D,
-  dots: Point[],
+  { dots, stars }: Scene,
   theme: Theme,
   { width, height, time, progress, tilt }: Frame
 ) {
   const enter = ramp(progress, 0, 0.25);
   const zoom = ramp(progress, 0.55, 0.8);
   const landing = ramp(progress, 0.78, 1);
+  const orbitAlpha = enter * (1 - ramp(progress, 0.64, 0.8));
+  const burst = lerp(1, 2.2, zoom);
 
-  const base = Math.min(width * 0.18, height * 0.2);
-  const zoomed = base * lerp(0.6, 1, enter) * lerp(1, 1.8, zoom);
-  const radius = lerp(zoomed, Math.max(width, height) * 1.1, landing);
+  const base = Math.min(width * 0.16, height * 0.19) * lerp(0.6, 1, enter) * lerp(1, 1.8, zoom);
+  const radius = lerp(base, Math.max(width, height) * 1.1, landing);
   const cx = width / 2;
   const cy = lerp(height * 0.56, height * 0.38 + radius, landing);
+  const edge = (radius * CAMERA) / Math.sqrt(CAMERA * CAMERA - 1); /* silhouette under perspective */
 
-  const roll = -0.3 + tilt.x * 0.08;
-  const flat = 0.32 + tilt.y * 0.06;
-  const orbitAlpha = enter * (1 - ramp(progress, 0.64, 0.8));
-  const burst = lerp(1, 2.6, zoom);
+  /* Camera rig: tilt turns the whole system, a slow sway keeps it alive,
+     and the (1 - enter) term spins it into place on arrival. */
+  const yaw = -0.35 + tilt.x * 0.55 + Math.sin(time * 0.25) * 0.05 + (1 - enter) * 1.4;
+  const rig = mul(rotX(-0.3 - tilt.y * 0.35), rotY(yaw));
 
-  const color = (rgb: string, alpha: number) => `rgb(${rgb} / ${alpha})`;
+  const project = ({ x, y, z }: Vec) => {
+    const scale = CAMERA / (CAMERA - z);
+    return { x: cx + x * scale * radius, y: cy + y * scale * radius, scale };
+  };
 
-  const drawRings = (front: boolean) => {
-    const offset = front ? 0 : Math.PI;
+  const disc = () => {
+    ctx.beginPath();
+    ctx.arc(cx, cy, edge, 0, TAU);
+  };
 
-    orbits.forEach(({ radius: size, speed }) => {
-      const r = base * size * burst;
+  /* --- orbit rings, comets and tiles ------------------------------ */
 
-      const arc = (from: number, to: number, line: number, alpha: number) => {
-        ctx.beginPath();
-        ctx.ellipse(cx, cy, r, r * flat, roll, from, to);
-        ctx.lineWidth = line;
-        ctx.strokeStyle = color(theme.soft, alpha * orbitAlpha);
-        ctx.stroke();
-      };
+  const rings = orbits.map((orbit, index) => {
+    const matrix = mul(rig, mul(rotZ(orbit.tilt[1]), rotX(orbit.tilt[0])));
+    const size = orbit.radius * burst;
+    const point = (angle: number) => apply(matrix, Math.cos(angle) * size, 0, Math.sin(angle) * size);
 
-      arc(offset, offset + Math.PI, 9, 0.05);
-      arc(offset, offset + Math.PI, 3.5, 0.12);
-      arc(offset, offset + Math.PI, 1, front ? 0.6 : 0.25);
+    /* One polyline split into the half in front of the planet and the half behind. */
+    const trace = (from: number, to: number, steps: number) => {
+      const path = { front: new Path2D(), back: new Path2D() };
+      let a = point(from);
+      let pa = project(a);
 
-      const comet = (time * speed * 2.4) % (Math.PI * 2);
-      if (Math.sin(comet) > 0 === front) arc(comet - 0.45, comet, 2.5, 0.95);
+      for (let i = 1; i <= steps; i++) {
+        const b = point(lerp(from, to, i / steps));
+        const pb = project(b);
+        const side = a.z + b.z >= 0 ? path.front : path.back;
+
+        side.moveTo(pa.x, pa.y);
+        side.lineTo(pb.x, pb.y);
+        a = b;
+        pa = pb;
+      }
+
+      return path;
+    };
+
+    const head = time * orbit.speed * 2.4;
+
+    return {
+      orbit,
+      index,
+      point,
+      ring: trace(0, TAU, SEGMENTS),
+      comet: trace(head - Math.sign(orbit.speed) * 0.5, head, 10),
+    };
+  });
+
+  const tiles = rings
+    .flatMap(({ orbit, index, point }) =>
+      orbit.tiles.map((label, i) => {
+        const v = point((i / orbit.tiles.length) * TAU + time * orbit.speed + index);
+        return { label, z: v.z, ...project(v) };
+      })
+    )
+    .sort((a, b) => a.z - b.z);
+
+  const drawRings = (side: "front" | "back") => {
+    const dim = side === "front" ? 1 : 0.4;
+
+    const line = (path: Path2D, width: number, alpha: number) => {
+      ctx.lineWidth = width;
+      ctx.strokeStyle = paint(theme.soft, alpha * orbitAlpha);
+      ctx.stroke(path);
+    };
+
+    rings.forEach(({ ring, comet }) => {
+      line(ring[side], 9, 0.05 * dim);
+      line(ring[side], 3.5, 0.12 * dim);
+      line(ring[side], 1, 0.6 * dim);
+      line(comet[side], 8, 0.15 * dim);
+      line(comet[side], 2.5, 0.95 * dim);
     });
   };
 
   const drawTiles = (front: boolean) => {
-    const size = clamp(base / 9, 10, 14);
+    const font = clamp(base / 9, 10, 14);
 
-    orbits.forEach(({ radius: orbit, speed, tiles }, ring) => {
-      tiles.forEach((label, i) => {
-        const angle = (i / tiles.length) * Math.PI * 2 + time * speed + ring;
-        const depth = Math.sin(angle);
-        if (depth > 0 !== front) return;
+    tiles.forEach(({ label, z, x, y, scale }) => {
+      if (z >= 0 !== front) return;
 
-        const r = base * orbit * burst;
-        const x = Math.cos(angle) * r;
-        const y = depth * r * flat;
-        const near = (depth + 1) / 2;
+      const size = font * scale;
+      ctx.font = `600 ${size}px ${theme.font}`;
+      const w = ctx.measureText(label).width + size * 1.8;
+      const h = size * 2.6;
 
-        ctx.save();
-        ctx.translate(
-          cx + x * Math.cos(roll) - y * Math.sin(roll),
-          cy + x * Math.sin(roll) + y * Math.cos(roll)
-        );
-        ctx.scale(lerp(0.75, 1.15, near), lerp(0.75, 1.15, near));
-        ctx.globalAlpha = lerp(0.4, 1, near) * orbitAlpha;
+      ctx.globalAlpha = lerp(0.3, 1, clamp(z / 5 + 0.5)) * orbitAlpha;
+      ctx.beginPath();
+      ctx.roundRect(x - w / 2, y - h / 2, w, h, size * 0.8);
+      ctx.fillStyle = paint(theme.base, 0.82);
+      ctx.fill();
+      ctx.fillStyle = paint(theme.accent, 0.16);
+      ctx.fill();
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = paint(theme.soft, 0.55);
+      ctx.stroke();
 
-        ctx.font = `600 ${size}px ${theme.font}`;
-        const w = ctx.measureText(label).width + size * 1.8;
-        const h = size * 2.6;
-
-        ctx.beginPath();
-        ctx.roundRect(-w / 2, -h / 2, w, h, size * 0.8);
-        ctx.fillStyle = color(theme.surface, 0.82);
-        ctx.fill();
-        ctx.fillStyle = color(theme.accent, 0.16);
-        ctx.fill();
-        ctx.lineWidth = 1;
-        ctx.strokeStyle = color(theme.soft, 0.55);
-        ctx.stroke();
-
-        ctx.fillStyle = color(theme.soft, 1);
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(label, 0, 1);
-        ctx.restore();
-      });
-    });
-  };
-
-  const drawPlanet = () => {
-    const glow = ctx.createRadialGradient(cx, cy, radius * 0.9, cx, cy, radius * 1.5);
-    glow.addColorStop(0, color(theme.accent, 0.3 * enter));
-    glow.addColorStop(1, color(theme.accent, 0));
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, width, height);
-
-    const body = ctx.createLinearGradient(0, cy - radius, 0, cy - radius + height * 0.4);
-    body.addColorStop(0, color(theme.accent, 0.28));
-    body.addColorStop(1, color(theme.surface, 1));
-
-    ctx.beginPath();
-    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-    ctx.fillStyle = color(theme.surface, 1);
-    ctx.fill();
-    ctx.fillStyle = body;
-    ctx.fill();
-    ctx.lineWidth = 1.5;
-    ctx.strokeStyle = color(theme.soft, 0.7 * enter);
-    ctx.stroke();
-
-    const spin = time * 0.12;
-    const cos = Math.cos(spin);
-    const sin = Math.sin(spin);
-    const fade = enter * (1 - landing);
-
-    ctx.fillStyle = color(theme.soft, 1);
-
-    dots.forEach(({ x, y, z }) => {
-      const rx = x * cos + z * sin;
-      const rz = z * cos - x * sin;
-      if (rz < 0) return;
-
-      const light = clamp(rz * 0.55 - rx * 0.4 - y * 0.45);
-      const land = Math.sin(x * 4 + y * 2) + Math.sin(y * 5 - z * 3) > 0.35;
-      const size = (land ? 2.4 : 1.2) * (radius / base) ** 0.35;
-
-      ctx.globalAlpha = (land ? 0.25 + light * 0.75 : light * 0.4) * fade;
-      ctx.fillRect(cx + rx * radius, cy + y * radius, size, size);
+      ctx.fillStyle = paint(theme.soft, 1);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(label, x, y + 1);
     });
 
     ctx.globalAlpha = 1;
   };
 
+  /* --- background stars -------------------------------------------- */
+
+  const drawStars = () => {
+    const drift = mul(rotX(-tilt.y * 0.1), rotY(tilt.x * 0.1 + time * 0.01));
+    const span = Math.max(width, height) * 0.6;
+
+    ctx.fillStyle = paint(theme.soft, 1);
+
+    stars.forEach(({ x, y, z, phase }) => {
+      const p = apply(drift, x, y, z);
+      const size = 0.8 + (p.z + 1) * 0.6;
+
+      ctx.globalAlpha = (0.15 + 0.5 * Math.abs(Math.sin(time * 0.8 + phase))) * enter * (1 - landing);
+      ctx.fillRect(width / 2 + p.x * span, height / 2 + p.y * span, size, size);
+    });
+
+    ctx.globalAlpha = 1;
+  };
+
+  /* --- the planet: glow, lit body, dots, atmosphere ------------------ */
+
+  const drawPlanet = () => {
+    const glow = ctx.createRadialGradient(cx, cy, edge * 0.9, cx, cy, edge * 1.6);
+    glow.addColorStop(0, paint(theme.accent, 0.32 * enter));
+    glow.addColorStop(1, paint(theme.accent, 0));
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, width, height);
+
+    disc();
+    ctx.fillStyle = paint(theme.base, 1);
+    ctx.fill();
+
+    const lit = ctx.createRadialGradient(
+      cx + LIGHT.x * edge * 0.55,
+      cy + LIGHT.y * edge * 0.55,
+      edge * 0.05,
+      cx,
+      cy,
+      edge
+    );
+    lit.addColorStop(0, paint(theme.soft, 0.34 * enter));
+    lit.addColorStop(0.55, paint(theme.accent, 0.1 * enter));
+    lit.addColorStop(1, paint(theme.accent, 0));
+    ctx.fillStyle = lit;
+    ctx.fill();
+
+    /* spin first, then axial tilt, then the camera rig */
+    const m = mul(rig, mul(rotZ(AXIAL_TILT), rotY(time * 0.12)));
+    const unit = Math.sqrt(radius) * 0.15;
+    const fade = enter * (1 - landing);
+
+    ctx.fillStyle = paint(theme.soft, 1);
+
+    dots.forEach(({ x, y, z, land }) => {
+      const pz = m[6] * x + m[7] * y + m[8] * z;
+      if (pz < 1 / CAMERA) return; /* hidden behind the limb */
+
+      const px = m[0] * x + m[1] * y + m[2] * z;
+      const py = m[3] * x + m[4] * y + m[5] * z;
+      const light = clamp(px * LIGHT.x + py * LIGHT.y + pz * LIGHT.z);
+      const scale = CAMERA / (CAMERA - pz);
+      const size = (land ? 2 : 1) * unit * scale;
+
+      ctx.globalAlpha = (land ? 0.22 + light * 0.78 : 0.06 + light * 0.36) * fade;
+      ctx.fillRect(cx + px * scale * radius - size / 2, cy + py * scale * radius - size / 2, size, size);
+    });
+
+    ctx.globalAlpha = 1;
+
+    const rim = ctx.createRadialGradient(cx, cy, edge * 0.8, cx, cy, edge);
+    rim.addColorStop(0, paint(theme.accent, 0));
+    rim.addColorStop(1, paint(theme.soft, 0.4 * enter));
+
+    disc();
+    ctx.fillStyle = rim;
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = paint(theme.soft, 0.7 * enter);
+    ctx.stroke();
+  };
+
   ctx.clearRect(0, 0, width, height);
-  drawRings(false);
+  ctx.lineCap = "round";
+
+  drawStars();
+  drawRings("back");
   drawTiles(false);
   drawPlanet();
-  drawRings(true);
+  drawRings("front");
   drawTiles(true);
 }
 
@@ -349,6 +538,8 @@ function usePlanetScene(
   sectionRef: RefObject<HTMLElement | null>,
   canvasRef: RefObject<HTMLCanvasElement | null>
 ) {
+  useTilt(sectionRef);
+
   useEffect(() => {
     const section = sectionRef.current;
     const canvas = canvasRef.current;
@@ -360,33 +551,15 @@ function usePlanetScene(
     const theme: Theme = {
       accent: read("--accent"),
       soft: read("--accent-soft"),
-      surface: read("--base"),
-      font: styles.fontFamily,
+      base: read("--base"),
+      font: read("--font-mono"),
     };
 
-    const dots = createSphere(window.innerWidth < 600 ? 900 : 2200);
-    let frameId = 0;
-
-    /* Mouse hover on desktop, finger drag on touch screens. No gyroscope. */
-    const target = { x: 0, y: 0 };
-    const tilt = { x: 0, y: 0 };
-
-    const steer = ({ clientX, clientY }: PointerEvent) => {
-      target.x = clamp((clientX / window.innerWidth) * 2 - 1, -1, 1);
-      target.y = clamp((clientY / window.innerHeight) * 2 - 1, -1, 1);
+    const compact = window.innerWidth < 600;
+    const scene: Scene = {
+      dots: createDots(compact ? 1100 : 2400),
+      stars: createStars(compact ? 80 : 160),
     };
-
-    const release = () => {
-      target.x = 0;
-      target.y = 0;
-    };
-
-    const releaseEvents = ["pointerleave", "pointerup", "pointercancel"];
-
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      section.addEventListener("pointermove", steer);
-      releaseEvents.forEach((name) => section.addEventListener(name, release));
-    }
 
     const resize = () => {
       const ratio = Math.min(window.devicePixelRatio, 2);
@@ -394,6 +567,9 @@ function usePlanetScene(
       canvas.height = canvas.clientHeight * ratio;
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     };
+
+    const tilt = (name: string) => Number(section.style.getPropertyValue(name));
+    let frameId = 0;
 
     const render = (now: number) => {
       const { top, height } = section.getBoundingClientRect();
@@ -404,25 +580,22 @@ function usePlanetScene(
         String(ramp(progress, 0.2, 0.35) * (1 - ramp(progress, 0.6, 0.75)))
       );
 
-      tilt.x = lerp(tilt.x, target.x, 0.08);
-      tilt.y = lerp(tilt.y, target.y, 0.08);
-
-      drawScene(ctx, dots, theme, {
+      drawScene(ctx, scene, theme, {
         width: canvas.clientWidth,
         height: canvas.clientHeight,
         time: now / 1000,
         progress,
-        tilt,
+        tilt: { x: tilt("--x"), y: tilt("--y") },
       });
 
       frameId = requestAnimationFrame(render);
     };
 
+    /* only animate while the section is on screen */
     const visibility = new IntersectionObserver(([entry]) => {
       cancelAnimationFrame(frameId);
       if (entry.isIntersecting) frameId = requestAnimationFrame(render);
     });
-
     const sizing = new ResizeObserver(resize);
 
     visibility.observe(section);
@@ -432,8 +605,6 @@ function usePlanetScene(
       cancelAnimationFrame(frameId);
       visibility.disconnect();
       sizing.disconnect();
-      section.removeEventListener("pointermove", steer);
-      releaseEvents.forEach((name) => section.removeEventListener(name, release));
     };
   }, [sectionRef, canvasRef]);
 }
@@ -524,12 +695,7 @@ const decorations = [
 
 function Portrait() {
   const ref = useRef<HTMLDivElement>(null);
-  const [onTilt] = useState(() => (x: number, y: number) => {
-    ref.current?.style.setProperty("--x", x.toFixed(3));
-    ref.current?.style.setProperty("--y", y.toFixed(3));
-  });
-
-  useTilt(onTilt);
+  useTilt(ref);
 
   return (
     <div ref={ref} className="portrait">
@@ -554,11 +720,15 @@ function Portrait() {
 }
 
 function SocialLinks() {
-  return socials.map(({ label, href }) => (
-    <a key={label} href={href} target="_blank" rel="noreferrer">
-      {label} ↗
-    </a>
-  ));
+  return (
+    <>
+      {socials.map(({ label, href }) => (
+        <a key={label} href={href} target="_blank" rel="noreferrer">
+          {label} ↗
+        </a>
+      ))}
+    </>
+  );
 }
 
 function ExternalButton({
@@ -697,7 +867,7 @@ function Work() {
                 ))}
               </ul>
 
-          <div className="actions">
+              <div className="actions">
                 <ExternalButton href={project.live} className="button-primary">
                   LIVE DEMO ↗
                 </ExternalButton>
