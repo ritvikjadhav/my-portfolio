@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Space_Grotesk, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
-const sansFont = Geist({
+const sansFont = Space_Grotesk({
   variable: "--font-sans-family",
   subsets: ["latin"],
 });
 
-const monoFont = Geist_Mono({
+const monoFont = JetBrains_Mono({
   variable: "--font-mono-family",
   subsets: ["latin"],
 });
