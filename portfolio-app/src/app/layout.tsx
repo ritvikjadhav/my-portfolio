@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
-import { Barlow_Condensed, DM_Sans } from "next/font/google";
+import { Manrope, Sora } from "next/font/google";
 import "./globals.css";
 
-const displayFont = Barlow_Condensed({
+const displayFont = Sora({
   variable: "--font-display-family",
   subsets: ["latin"],
-  weight: ["600", "700", "800"],
 });
 
-const bodyFont = DM_Sans({
+const bodyFont = Manrope({
   variable: "--font-body-family",
   subsets: ["latin"],
 });
