@@ -89,10 +89,10 @@ p {
 }
 
 .title {
-  font-size: clamp(36px, 4.6vw, 64px);
-  font-weight: 600;
-  line-height: 1.05;
-  letter-spacing: -0.045em;
+   font-size: clamp(40px, 6.5vw, 96px);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
 }
 
 .title-large {
@@ -102,13 +102,30 @@ p {
 .card-title {
   font-size: clamp(28px, 3vw, 40px);
   font-weight: 600;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.01em;
 }
 
-.lead {
-  margin-bottom: 24px;
-  font-size: clamp(20px, 2vw, 26px);
-  line-height: 1.45;
+.facts {
+  display: grid;
+  gap: 18px;
+
+  & div {
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  & dt {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  & dd {
+    margin-top: 6px;
+    font-size: 18px;
+    line-height: 1.5;
+  }
 }
 
 .muted {
@@ -321,12 +338,14 @@ p {
   --y: 0;
 
   position: relative;
+  isolation: isolate;
   justify-self: center;
   width: min(100%, 370px);
 }
 
 .portrait-frame {
   position: relative;
+  z-index: 1;
   aspect-ratio: 4 / 5;
   overflow: hidden;
   border: 1px solid var(--border-strong);
@@ -334,15 +353,109 @@ p {
   box-shadow: 0 30px 80px -30px rgb(var(--accent) / 0.45);
   transform: perspective(1100px) rotateY(calc(var(--x) * 12deg)) rotateX(calc(var(--y) * -12deg));
   transition: transform 0.2s ease-out;
+  animation: float 9s ease-in-out infinite;
 }
 
-.portrait-ring {
+.portrait-decoration {
   position: absolute;
-  inset: 10% -14%;
-  border: 1px solid var(--border-strong);
+  inset: -14% -12% 8%;
+  pointer-events: none;
+  translate: calc(var(--x) * -10px) calc(var(--y) * -10px);
+}
+
+.portrait-orbit,
+.portrait-sphere,
+.portrait-star {
+  position: absolute;
+}
+
+.portrait-orbit {
+  top: 12%;
+  left: 0;
+  width: 100%;
+  aspect-ratio: 1;
+  border: 1px solid rgb(var(--accent) / 0.14);
+  border-left-color: rgb(var(--accent-soft) / 0.45);
+  border-bottom-color: rgb(var(--accent) / 0.3);
   border-radius: 50%;
-  rotate: -18deg;
-  translate: calc(var(--x) * -14px) calc(var(--y) * -14px);
+  animation: spin 55s linear infinite reverse;
+}
+
+.portrait-sphere {
+  width: var(--size);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%, #e2d0ff, var(--primary) 25%, #6335a7 65%, #1b102b);
+  box-shadow: 0 0 18px rgb(var(--accent) / 0.3);
+  animation: float 7s ease-in-out infinite;
+}
+
+.sphere-left {
+  --size: 22px;
+  top: 47%;
+  left: 4%;
+}
+
+.sphere-right {
+  --size: 16px;
+  top: 68%;
+  right: 3%;
+  animation-delay: -3s;
+}
+
+.portrait-star {
+  color: var(--primary-soft);
+  text-shadow: 0 0 10px rgb(var(--accent) / 0.8);
+  animation: twinkle 3.5s ease-in-out infinite;
+
+  &::before {
+    content: "✦";
+  }
+}
+
+.star-one {
+  top: 13%;
+  right: 12%;
+  font-size: 22px;
+}
+
+.star-two {
+  top: 72%;
+  left: 9%;
+  font-size: 16px;
+  animation-delay: -1.5s;
+}
+
+.star-three {
+  right: 16%;
+  bottom: 8%;
+  font-size: 13px;
+  animation-delay: -2.4s;
+}
+
+@keyframes float {
+  50% {
+    translate: 0 -9px;
+  }
+}
+
+@keyframes spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.4;
+    scale: 0.85;
+  }
+
+  50% {
+    opacity: 1;
+    scale: 1.1;
+  }
 }
 
 /* ================================================================
@@ -362,8 +475,7 @@ p {
 }
 
 .capabilities {
-  grid-template-columns: repeat(3, 1fr);
-  margin-bottom: 32px;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
 }
 
 .project {
@@ -397,12 +509,16 @@ p {
 .planet {
   --title: 0;
 
-  height: 380svh;
+  height: 220svh;
   margin-top: var(--section-gap);
 
-  & + .section {
+  /* everything after the planet must paint above its sticky canvas */
+  & ~ * {
     position: relative;
-    margin-top: -28svh; /* cards rise out of the planet surface */
+  }
+
+  & + .section {
+    margin-top: -40svh; /* cards rise out of the planet surface */
     padding-top: 0;
   }
 }
@@ -412,10 +528,12 @@ p {
   top: 0;
   height: 100svh;
   overflow: hidden;
+  touch-action: pan-y; /* vertical swipe scrolls, side swipe tilts */
 
   & canvas {
     width: 100%;
     height: 100%;
+    mask-image: linear-gradient(#000 60%, transparent);
   }
 }
 
@@ -465,10 +583,6 @@ p {
       order: -1;
       width: min(62%, 260px);
     }
-  }
-
-  .capabilities {
-    grid-template-columns: 1fr;
   }
 }
 
@@ -536,6 +650,7 @@ p {
   *::before,
   *::after {
     transition-duration: 0.001ms !important;
+    animation: none !important;
   }
 
   .planet {
