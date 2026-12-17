@@ -5,6 +5,7 @@ import {
   useEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type ReactNode,
   type RefObject,
 } from "react";
@@ -158,6 +159,17 @@ function useTilt(onTilt: (x: number, y: number) => void) {
       window.removeEventListener("deviceorientation", onOrientation);
     };
   }, [onTilt]);
+}
+
+const subscribeNever = () => () => {};
+
+/** Current year, read in the browser only so prerendering stays static. */
+function useCurrentYear() {
+  return useSyncExternalStore(
+    subscribeNever,
+    () => new Date().getFullYear(),
+    () => null
+  );
 }
 
 /* ================================================================
@@ -741,10 +753,12 @@ function Contact() {
 }
 
 function Footer() {
+  const year = useCurrentYear();
+
   return (
     <footer className="footer container">
       <span>
-        © {new Date().getFullYear()} {profile.initials}
+        © {year} {profile.initials}
       </span>
       <div className="links">
         <SocialLinks />
