@@ -959,22 +959,70 @@ function Hero() {
   );
 }
 
+/** Counts 00 → value when scrolled into view; `end` replaces the final number (e.g. ∞). */
+function Count({ to, end }: { to: number; end?: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [value, setValue] = useState(0);
+
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+
+    let frame = 0;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const duration = reduced ? 1 : 1400;
+        const start = performance.now();
+
+        const step = (now: number) => {
+          const t = Math.min((now - start) / duration, 1);
+          setValue(Math.round(to * (1 - (1 - t) ** 3))); /* ease-out */
+          if (t < 1) frame = requestAnimationFrame(step);
+        };
+
+        frame = requestAnimationFrame(step);
+      },
+      { threshold: 0.6 }
+    );
+
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [to]);
+
+  const done = value === to;
+
+  return (
+    <span ref={ref} className="count" data-done={done || undefined}>
+      {done && end ? end : pad(value)}
+    </span>
+  );
+}
+
 function Stats() {
   const items = [
-    { label: "Personal projects", value: pad(projects.length) },
-    { label: "Internship", value: pad(experience.length) },
-    { label: "Technologies", value: pad(technologies.length) },
-    { label: "Always learning", value: "∞" },
+    { label: "Personal projects", to: projects.length },
+    { label: "Internship", to: experience.length },
+    { label: "Technologies", to: technologies.length },
+    { label: "Always learning", to: 99, end: "∞" },
   ];
 
   return (
     <section className="container" aria-label="At a glance">
       <Reveal className="card">
         <dl className="stats">
-          {items.map(({ label, value }, index) => (
+          {items.map(({ label, to, end }, index) => (
             <div key={label}>
               <dt>{label}</dt>
-              <dd>{value}</dd>
+              <dd>
+                <Count to={to} end={end} />
+              </dd>
               <span className="stat-index" aria-hidden="true">
                 {pad(index + 1)}
               </span>
