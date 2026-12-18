@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
+  type CSSProperties,
   type ReactNode,
   type RefObject,
 } from "react";
@@ -106,6 +107,16 @@ const capabilities = [
   },
 ];
 
+const technologies = ["HTML5", "CSS3", "JavaScript", "Supabase", "Git & GitHub", "Next.js"];
+
+const steps = [
+  { title: "IDEA", text: "Understand the purpose and define what needs to be built." },
+  { title: "PLAN", text: "Structure the layout, features and user experience." },
+  { title: "DEVELOP", text: "Build with clean, organised and maintainable code." },
+  { title: "TEST", text: "Check functionality, responsiveness and performance." },
+  { title: "DEPLOY", text: "Launch the project and make it available online." },
+];
+
 const contact = {
   eyebrow: "HAVE AN IDEA?",
   title: "Let's build",
@@ -151,9 +162,9 @@ type IOSOrientation = typeof DeviceOrientationEvent & {
   requestPermission?: () => Promise<"granted" | "denied">;
 };
 
-const OMEGA = 9; /* spring stiffness: higher = snappier, always critically damped */
-const GYRO_RANGE = 14; /* degrees of phone tilt that reach ~76% deflection */
-const GYRO_DEADZONE = 0.35; /* degrees of sensor noise to ignore */
+const OMEGA = 14; /* spring stiffness: higher = snappier, always critically damped */
+const GYRO_RANGE = 12; /* degrees of phone tilt that reach ~76% deflection */
+const GYRO_DEADZONE = 0.25; /* degrees of sensor noise to ignore */
 
 /** Shortest signed difference of an angle, in degrees. */
 const wrap = (deg: number) => ((deg + 540) % 360) - 180;
@@ -192,7 +203,14 @@ function useTilt(ref: RefObject<HTMLElement | null>) {
     let frame = 0;
     let last = 0;
 
+    let visible = true;
+
     const tick = (time: number) => {
+      if (!visible) {
+        frame = 0;
+        return;
+      }
+
       const dt = Math.min((time - last) / 1000, 1 / 30);
       last = time;
 
@@ -207,16 +225,25 @@ function useTilt(ref: RefObject<HTMLElement | null>) {
       frame = moving < 0.002 ? 0 : requestAnimationFrame(tick);
     };
 
-    /* the loop sleeps once settled and wakes on the next input */
+    /* the loop sleeps once settled or off-screen, and wakes on input */
+    const wake = () => {
+      if (frame || !visible) return;
+
+      last = performance.now();
+      frame = requestAnimationFrame(tick);
+    };
+
     const aimAt = (x: number, y: number) => {
       aim.x = clamp(x, -1, 1);
       aim.y = clamp(y, -1, 1);
-
-      if (!frame) {
-        last = performance.now();
-        frame = requestAnimationFrame(tick);
-      }
+      wake();
     };
+
+    const watcher = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      wake();
+    });
+    watcher.observe(element);
 
     /* --- gyroscope ---------------------------------------------------- */
     /* The centre follows the phone slowly, so any resting posture becomes
@@ -241,7 +268,7 @@ function useTilt(ref: RefObject<HTMLElement | null>) {
         center[axis] += wrap(value - center[axis]) * 0.003;
         const delta = wrap(value - center[axis]);
         const live = Math.sign(delta) * Math.max(Math.abs(delta) - GYRO_DEADZONE, 0);
-        input[axis] = lerp(input[axis], Math.tanh(live / GYRO_RANGE), 0.3);
+        input[axis] = lerp(input[axis], Math.tanh(live / GYRO_RANGE), 0.55);
       }
 
       aimAt(input.x, input.y);
@@ -285,6 +312,7 @@ function useTilt(ref: RefObject<HTMLElement | null>) {
 
     return () => {
       cancelAnimationFrame(frame);
+      watcher.disconnect();
       window.removeEventListener("click", unlock);
       window.removeEventListener("deviceorientation", onOrientation);
       window.removeEventListener("pointermove", onPointer);
@@ -823,7 +851,6 @@ function Navbar() {
 }
 
 /* Eclipse lens: layers at different depths, tilted as one 3D object. */
-const portraitOrbits = ["near", "far"];
 const portraitStars = ["one", "two", "three"];
 
 function Portrait() {
@@ -836,16 +863,6 @@ function Portrait() {
         <span className="portrait-corona" />
         <span className="portrait-dial" />
         <span className="portrait-pulse" />
-
-        {portraitOrbits.map((name) => (
-          <span key={name} className={`orbit orbit-${name}`}>
-            <span className="orbit-path">
-              <span className="orbit-anchor">
-                <span className="orbit-moon" />
-              </span>
-            </span>
-          </span>
-        ))}
 
         {portraitStars.map((name) => (
           <span key={name} className={`portrait-star star-${name}`} />
@@ -938,6 +955,33 @@ function Hero() {
       </div>
 
       <Portrait />
+    </section>
+  );
+}
+
+function Stats() {
+  const items = [
+    { label: "Personal projects", value: pad(projects.length) },
+    { label: "Internship", value: pad(experience.length) },
+    { label: "Technologies", value: pad(technologies.length) },
+    { label: "Always learning", value: "∞" },
+  ];
+
+  return (
+    <section className="container" aria-label="At a glance">
+      <Reveal className="card">
+        <dl className="stats">
+          {items.map(({ label, value }, index) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+              <span className="stat-index" aria-hidden="true">
+                {pad(index + 1)}
+              </span>
+            </div>
+          ))}
+        </dl>
+      </Reveal>
     </section>
   );
 }
@@ -1083,6 +1127,47 @@ function Skills() {
           </Reveal>
         ))}
       </div>
+
+      <Reveal className="card tech">
+        <div className="tech-intro">
+          <h3 className="card-title">Technologies</h3>
+          <p className="muted">
+            Continuously learning, experimenting and improving through practical projects.
+          </p>
+        </div>
+
+        <ol className="tech-list">
+          {technologies.map((name, index) => (
+            <li key={name}>
+              <span className="highlight">{pad(index + 1)}</span>
+              {name}
+            </li>
+          ))}
+        </ol>
+      </Reveal>
+    </section>
+  );
+}
+
+function Process() {
+  return (
+    <section className="section container" id="process">
+      <div className="section-head">
+        <SectionLabel index={6} name="MY PROCESS" />
+        <Reveal className="section-label">FROM IDEA TO DEPLOYMENT</Reveal>
+      </div>
+
+      <Reveal className="card">
+        <ol className="process">
+          {steps.map(({ title, text }, index) => (
+            <li key={title} className="step" style={{ "--i": index } as CSSProperties}>
+              <span className="step-index">{pad(index + 1)}</span>
+              <h3>{title}</h3>
+              <p className="muted">{text}</p>
+            </li>
+          ))}
+        </ol>
+      </Reveal>
     </section>
   );
 }
@@ -1125,12 +1210,14 @@ export default function HomePage() {
     <main className="portfolio">
       <Navbar />
       <Hero />
+      <Stats />
       <About />
       <Experience />
       <Work />
       <Education />
       <PlanetTransition />
       <Skills />
+      <Process />
       <Contact />
       <Footer />
     </main>
