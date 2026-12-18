@@ -20,7 +20,7 @@
 
   --container: 1240px;
   --gutter: clamp(22px, 5vw, 72px);
-  --section-gap: clamp(80px, 11vw, 150px);
+  --section-gap: clamp(110px, 14vw, 200px);
   --radius: 24px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -678,6 +678,23 @@ body::after {
   color: var(--primary);
 }
 
+.count {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+
+  &[data-done] {
+    animation: settle 0.7s var(--ease);
+  }
+}
+
+@keyframes settle {
+  40% {
+    color: var(--primary-soft);
+    scale: 1.2;
+    text-shadow: 0 0 24px rgb(var(--accent) / 0.9);
+  }
+}
+
 .section-head {
   display: flex;
   flex-wrap: wrap;
@@ -907,8 +924,7 @@ body::after {
     grid-template-columns: 1fr;
   }
 
-  .hero {
-    padding-block: 44px 0;
+  padding-block: 44px 56px; /* was 44px 0 */
 
     & .portrait {
       order: -1;
@@ -923,13 +939,35 @@ body::after {
     grid-template-columns: 1fr;
   }
 
+    /* process becomes a vertical timeline */
   .process {
+    --hide: inset(0 0 100% 0);
+
     grid-template-columns: 1fr;
+
+    &::before {
+      inset: 0 auto 0 calc(var(--pad) + 4.5px);
+      width: 1px;
+      height: auto;
+      background: linear-gradient(transparent, var(--primary) 12%, var(--primary) 88%, transparent);
+    }
+  }
+
+  .step {
+    padding-left: calc(var(--pad) + 40px);
+
+    &::before {
+      top: calc(var(--pad) + 4px);
+    }
   }
 
   .step + .step {
     border-top: 1px solid var(--border);
     border-left: 0;
+  }
+
+  .step-index {
+    margin-bottom: 0;
   }
 }
 
@@ -1032,9 +1070,6 @@ body::after {
 }
 
 @media (scripting: none) {
-  .step-index {
-    color: var(--primary-soft);
-
     &::after {
       scale: 1 1;
     }
