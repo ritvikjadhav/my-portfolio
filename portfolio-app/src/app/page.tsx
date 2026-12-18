@@ -708,7 +708,9 @@ function usePlanetScene(
 
     const render = (now: number) => {
       const { top, height } = section.getBoundingClientRect();
-      const progress = clamp(-top / (height - canvas.clientHeight));
+      /* starts while the section rises into view, so no empty scroll comes first */
+      const lead = canvas.clientHeight * 0.6;
+      const progress = clamp((lead - top) / (lead + height - canvas.clientHeight));
 
       section.style.setProperty(
         "--title",
@@ -820,14 +822,9 @@ function Navbar() {
   );
 }
 
-const decorations = [
-  "portrait-orbit",
-  "portrait-sphere sphere-left",
-  "portrait-sphere sphere-right",
-  "portrait-star star-one",
-  "portrait-star star-two",
-  "portrait-star star-three",
-];
+/* Eclipse lens: layers at different depths, tilted as one 3D object. */
+const portraitOrbits = ["near", "far"];
+const portraitStars = ["one", "two", "three"];
 
 function Portrait() {
   const ref = useRef<HTMLDivElement>(null);
@@ -835,9 +832,23 @@ function Portrait() {
 
   return (
     <div ref={ref} className="portrait">
-      <div className="portrait-decoration" aria-hidden="true">
-        {decorations.map((name) => (
-          <span key={name} className={name} />
+      <div className="portrait-layers" aria-hidden="true">
+        <span className="portrait-corona" />
+        <span className="portrait-dial" />
+        <span className="portrait-pulse" />
+
+        {portraitOrbits.map((name) => (
+          <span key={name} className={`orbit orbit-${name}`}>
+            <span className="orbit-path">
+              <span className="orbit-anchor">
+                <span className="orbit-moon" />
+              </span>
+            </span>
+          </span>
+        ))}
+
+        {portraitStars.map((name) => (
+          <span key={name} className={`portrait-star star-${name}`} />
         ))}
       </div>
 
