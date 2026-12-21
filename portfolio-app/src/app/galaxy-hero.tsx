@@ -2,48 +2,49 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 
-type Dot = { x: number; y: number; hx: number; hy: number; vx: number; vy: number; phase: number };
-type Meteor = { x: number; y: number; vx: number; vy: number };
+type Star = { x: number; y: number; z: number; c: string };
+type Dot = { x: number; y: number; hx: number; hy: number; vx: number; vy: number; s: number; c: number };
+type Comet = { x: number; y: number; vx: number; vy: number; w: number };
 
-/* timeline in seconds: warp, solid name (CSS), then the name turns into stars */
-const WARP = 1.8;
-const BURST = 3.2;
+/* seconds: one clock drives both the canvas and the CSS (via data-phase) */
+const T = { flash: 1.5, logo: 1.9, gather: 3.3, live: 3.9 };
+const INK = ["#fff6e6", "#ecd5ae", "#f2cbd8", "#c4a8ff"];
+const rand = (a: number, b: number) => a + Math.random() * (b - a);
+const pick = () => INK[Math.floor(Math.random() * INK.length)];
 
 export default function GalaxyHero({ name, children }: { name: string; children: ReactNode }) {
+  const rootRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
+    const root = rootRef.current;
     const canvas = canvasRef.current;
     const title = titleRef.current;
     const ctx = canvas?.getContext("2d");
-    if (!canvas || !title || !ctx) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!root || !canvas || !title || !ctx) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      root.dataset.phase = "static";
+      return;
+    }
 
+    let width = 0, height = 0, frame = 0, start = 0, last = 0, nextComet = T.live + 1;
     let dots: Dot[] = [];
-    let meteors: Meteor[] = [];
-    let width = 0;
-    let height = 0;
-    let nameY = 0;
-    let frame = 0;
-    let start = 0;
-    let next = BURST + 1;
-
-    const streaks = Array.from({ length: 220 }, () => ({
-      angle: Math.random() * Math.PI * 2,
-      offset: Math.random(),
+    let comets: Comet[] = [];
+    const aim = { x: 0, y: 0 }, cam = { x: 0, y: 0 }, mouse = { x: -999, y: -999 };
+    const stars: Star[] = Array.from({ length: window.innerWidth < 600 ? 320 : 700 }, () => ({
+      x: rand(-1, 1), y: rand(-1, 1), z: rand(0.05, 1), c: pick(),
     }));
 
-    /* draws the name off screen and keeps a star for every few filled pixels */
     const build = () => {
       const ratio = Math.min(window.devicePixelRatio, 2);
       const box = canvas.getBoundingClientRect();
       const text = title.getBoundingClientRect();
-      width = box.width;
-      height = box.height;
-      nameY = text.top - box.top + text.height / 2;
+      width = Math.round(box.width);
+      height = Math.round(box.height);
       canvas.width = width * ratio;
       canvas.height = height * ratio;
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
 
       const mask = document.createElement("canvas");
       mask.width = width;
@@ -51,129 +52,192 @@ export default function GalaxyHero({ name, children }: { name: string; children:
       const pen = mask.getContext("2d", { willReadFrequently: true })!;
       const style = getComputedStyle(title);
       pen.font = `${style.fontSize} ${style.fontFamily}`;
+      pen.fontKerning = "none";
       pen.textAlign = "center";
       pen.textBaseline = "middle";
-      pen.fillText(name, width / 2, nameY);
+      pen.fillText(name, width / 2, text.top - box.top + text.height / 2);
 
-      const { data } = pen.getImageData(0, 0, mask.width, mask.height);
-      const gap = width < 600 ? 3 : 4;
+      const { data } = pen.getImageData(0, 0, width, height);
+      const gap = width < 600 ? 2 : 3;
+      const settled = start > 0 && (performance.now() - start) / 1000 > T.live;
       dots = [];
-      for (let y = 0; y < mask.height; y += gap) {
-        for (let x = 0; x < mask.width; x += gap) {
-          if (data[(y * mask.width + x) * 4 + 3] < 128) continue;
-          const angle = Math.random() * Math.PI * 2;
-          const far = Math.random() * width * 0.4;
+      for (let y = 0; y < height; y += gap)
+        for (let x = 0; x < width; x += gap) {
+          if (data[(y * width + x) * 4 + 3] < 128) continue;
           dots.push({
-            x: width / 2 + Math.cos(angle) * far,
-            y: nameY + Math.sin(angle) * far,
-            hx: x,
-            hy: y,
-            vx: 0,
-            vy: 0,
-            phase: Math.random() * 7,
+            x: settled ? x : rand(0, width), y: settled ? y : rand(0, height),
+            hx: x + rand(-0.6, 0.6), hy: y + rand(-0.6, 0.6),
+            vx: 0, vy: 0, s: rand(0.8, 1.9), c: Math.floor(Math.random() * INK.length),
           });
         }
-      }
-      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     };
 
-    const line = (x1: number, y1: number, x2: number, y2: number, size: number) => {
-      ctx.lineWidth = size;
+    const stroke = (x1: number, y1: number, x2: number, y2: number, w: number) => {
+      ctx.lineWidth = w;
       ctx.beginPath();
       ctx.moveTo(x1, y1);
       ctx.lineTo(x2, y2);
       ctx.stroke();
     };
 
+    const spawn = (): Comet => {
+      const dir = Math.random() < 0.5 ? 1 : -1;
+      const angle = rand(-0.35, 0.35);
+      const speed = rand(0.35, 0.65) * Math.max(width, 700); /* px per second */
+      return {
+        x: dir > 0 ? -80 : width + 80, y: rand(0.12, 0.7) * height,
+        vx: Math.cos(angle) * speed * dir, vy: Math.sin(angle) * speed, w: rand(0.8, 2),
+      };
+    };
+
     const render = (now: number) => {
       start ||= now;
       const t = (now - start) / 1000;
+      const dt = Math.min((now - (last || now)) / 1000, 1 / 30);
+      last = now;
+
+      const phase = t < T.flash ? "warp" : t < T.logo ? "flash" : t < T.gather ? "logo" : t < T.live ? "gather" : "live";
+      if (root.dataset.phase !== phase) root.dataset.phase = phase;
+
+      cam.x += (aim.x - cam.x) * Math.min(1, dt * 4);
+      cam.y += (aim.y - cam.y) * Math.min(1, dt * 4);
+      root.style.setProperty("--mx", cam.x.toFixed(3));
+      root.style.setProperty("--my", cam.y.toFixed(3));
       ctx.clearRect(0, 0, width, height);
+      ctx.lineCap = "round";
 
-      if (t < WARP) {
-        const far = Math.hypot(width, height) / 2;
-        ctx.strokeStyle = "#e9ddff";
-        ctx.globalAlpha = Math.min(1, (WARP - t) * 2);
-        for (const { angle, offset } of streaks) {
-          const d = ((offset + t * 0.7) % 1) ** 2;
-          const cos = Math.cos(angle);
-          const sin = Math.sin(angle);
-          const tail = d * far * 0.8;
-          const head = d * far * (1 + d * 0.25);
-          line(width / 2 + cos * tail, height / 2 + sin * tail, width / 2 + cos * head, height / 2 + sin * head, d * 2);
+      /* 3D starfield: fast warp that eases into a slow outward drift */
+      const speed = 0.025 + 1.3 * Math.max(0, 1 - t / 2.2) ** 2;
+      const focal = Math.max(width, height) * 0.28;
+      for (const s of stars) {
+        s.z -= speed * dt;
+        const depth = 1 - s.z;
+        const cx = width / 2 - cam.x * depth * 60;
+        const cy = height / 2 - cam.y * depth * 60;
+        const x = cx + (s.x / s.z) * focal;
+        const y = cy + (s.y / s.z) * focal;
+        if (s.z < 0.05 || x < 0 || x > width || y < 0 || y > height) {
+          s.x = rand(-1, 1); s.y = rand(-1, 1); s.z = 1;
+          continue;
         }
+        const tail = s.z + speed * 0.09;
+        ctx.globalAlpha = Math.min(1, depth * 1.4);
+        ctx.strokeStyle = s.c;
+        stroke(cx + (s.x / tail) * focal, cy + (s.y / tail) * focal, x + 0.1, y, 0.4 + depth * 1.6);
       }
 
-      if (t > BURST) {
-        if (t > next) {
-          const speed = Math.max(width * 0.014, 9);
-          const dir = Math.random() < 0.5 ? 1 : -1;
-          const x = width / 2 - dir * width * 0.6;
-          meteors.push({ x, y: nameY - width * 0.6 * 0.25 + (Math.random() - 0.5) * 50, vx: dir * speed, vy: speed * 0.25 });
-          next = t + 1.4 + Math.random() * 1.6;
-        }
-
-        ctx.fillStyle = "#e9ddff";
-        for (const dot of dots) {
-          for (const m of meteors) {
-            const dx = dot.x - m.x;
-            const dy = dot.y - m.y;
-            if (dx * dx + dy * dy < 900) {
-              dot.vx += dx * 0.12 + m.vx * 0.08;
-              dot.vy += dy * 0.12;
-            }
+      if (t > T.gather) {
+        const step = dt * 60; /* same motion at 60Hz and 120Hz */
+        const damp = 0.85 ** step;
+        for (const d of dots) {
+          const mx = d.x - mouse.x, my = d.y - mouse.y, m2 = mx * mx + my * my;
+          if (m2 < 3600) { d.vx += mx * 0.025 * step; d.vy += my * 0.025 * step; }
+          for (const c of comets) {
+            const dx = d.x - c.x, dy = d.y - c.y;
+            if (dx * dx + dy * dy < 144) { d.vx += dx * 0.04; d.vy += dy * 0.04; }
           }
-          dot.vx = (dot.vx + (dot.hx - dot.x) * 0.02) * 0.86;
-          dot.vy = (dot.vy + (dot.hy - dot.y) * 0.02) * 0.86;
-          dot.x += dot.vx;
-          dot.y += dot.vy;
-          ctx.globalAlpha = 0.65 + 0.35 * Math.sin(t * 3 + dot.phase);
-          ctx.fillRect(dot.x, dot.y, 2, 2);
+          d.vx = (d.vx + (d.hx - d.x) * 0.018 * step) * damp;
+          d.vy = (d.vy + (d.hy - d.y) * 0.018 * step) * damp;
+          d.x += d.vx * step;
+          d.y += d.vy * step;
         }
-
-        ctx.globalAlpha = 1;
-        for (const m of meteors) {
-          m.x += m.vx;
-          m.y += m.vy;
-          const tail = ctx.createLinearGradient(m.x, m.y, m.x - m.vx * 14, m.y - m.vy * 14);
-          tail.addColorStop(0, "#fff");
-          tail.addColorStop(1, "rgb(164 119 255 / 0)");
-          ctx.strokeStyle = tail;
-          line(m.x, m.y, m.x - m.vx * 14, m.y - m.vy * 14, 2.5);
-        }
-        meteors = meteors.filter((m) => m.x > -width * 0.3 && m.x < width * 1.3);
+        ctx.globalAlpha = Math.min(1, (t - T.gather) * 2);
+        INK.forEach((ink, i) => {
+          ctx.fillStyle = ink;
+          for (const d of dots) if (d.c === i) ctx.fillRect(d.x, d.y, d.s, d.s);
+        });
       }
 
+      if (t > nextComet) {
+        comets.push(spawn());
+        nextComet = t + rand(2.5, 6);
+      }
       ctx.globalAlpha = 1;
+      for (const c of comets) {
+        c.x += c.vx * dt;
+        c.y += c.vy * dt;
+        const tx = c.x - c.vx * 0.22, ty = c.y - c.vy * 0.22;
+        const glow = ctx.createLinearGradient(c.x, c.y, tx, ty);
+        glow.addColorStop(0, "#fff6e6");
+        glow.addColorStop(1, "rgb(196 168 255 / 0)");
+        ctx.strokeStyle = glow;
+        stroke(c.x, c.y, tx, ty, c.w);
+      }
+      comets = comets.filter((c) => c.x > -200 && c.x < width + 200);
+
+      if (mouse.x > 0 && phase === "live") {
+        ctx.strokeStyle = "rgb(236 213 174 / 0.7)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(mouse.x, mouse.y, 14, 0, Math.PI * 2);
+        ctx.stroke();
+      }
       frame = requestAnimationFrame(render);
     };
 
-    /* rebuild only on width changes, so the mobile URL bar cannot restart it */
+    const onMove = (e: PointerEvent) => {
+      const box = canvas.getBoundingClientRect();
+      mouse.x = e.clientX - box.left;
+      mouse.y = e.clientY - box.top;
+      aim.x = (e.clientX / window.innerWidth) * 2 - 1;
+      aim.y = (e.clientY / window.innerHeight) * 2 - 1;
+    };
+    const onLeave = () => { mouse.x = mouse.y = -999; aim.x = aim.y = 0; };
+    const onTouchEnd = (e: PointerEvent) => { if (e.pointerType !== "mouse") onLeave(); };
+    /* phone tilt, where the browser allows it without a prompt */
+    const onTilt = (e: DeviceOrientationEvent) => {
+      if (e.gamma === null || e.beta === null) return;
+      aim.x = Math.max(-1, Math.min(1, e.gamma / 25));
+      aim.y = Math.max(-1, Math.min(1, (e.beta - 45) / 25));
+    };
+
     const sizing = new ResizeObserver(() => {
-      if (canvas.clientWidth !== width) build();
+      if (canvas.clientWidth !== width || Math.abs(canvas.clientHeight - height) > 120) build();
     });
     const visibility = new IntersectionObserver(([entry]) => {
       cancelAnimationFrame(frame);
+      last = 0;
       if (entry.isIntersecting) frame = requestAnimationFrame(render);
     });
-
+    let alive = true;
     document.fonts.ready.then(() => {
+      if (!alive) return;
+      build();
       sizing.observe(canvas);
       visibility.observe(canvas);
     });
 
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onTouchEnd);
+    window.addEventListener("pointercancel", onTouchEnd);
+    window.addEventListener("deviceorientation", onTilt);
+    document.documentElement.addEventListener("mouseleave", onLeave);
+
     return () => {
+      alive = false;
       cancelAnimationFrame(frame);
       sizing.disconnect();
       visibility.disconnect();
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onTouchEnd);
+      window.removeEventListener("pointercancel", onTouchEnd);
+      window.removeEventListener("deviceorientation", onTilt);
+      document.documentElement.removeEventListener("mouseleave", onLeave);
     };
   }, [name]);
 
   return (
-    <section className="hero" id="home">
+    <section ref={rootRef} className="hero" id="home" data-phase="warp">
+      <div className="nebula" aria-hidden="true" />
+      <div className="flash" aria-hidden="true" />
       <canvas ref={canvasRef} aria-hidden="true" />
       <span className="hero-moon" aria-hidden="true">☾</span>
-      <h1 ref={titleRef} className="hero-name">{name}</h1>
+      <h1 ref={titleRef} className="hero-name" aria-label={name}>
+        {[...name].map((letter, i) => (
+          <span key={i} aria-hidden="true" style={{ transitionDelay: `${i * 90}ms` }}>{letter}</span>
+        ))}
+      </h1>
+      <p className="hero-tagline">Web developer</p>
       <div className="hero-body container">{children}</div>
     </section>
   );
