@@ -28,7 +28,7 @@ export default function GalaxyHero({ name, children }: { name: string; children:
       return;
     }
 
-    let width = 0, height = 0, frame = 0, start = 0, last = 0, nextComet = T.live + 1;
+    let width = 0, height = 0, nameY = 0, frame = 0, start = 0, last = 0, nextComet = T.live + 1;
     let dots: Dot[] = [];
     let comets: Comet[] = [];
     const aim = { x: 0, y: 0 }, cam = { x: 0, y: 0 }, mouse = { x: -999, y: -999 };
@@ -55,7 +55,8 @@ export default function GalaxyHero({ name, children }: { name: string; children:
       pen.fontKerning = "none";
       pen.textAlign = "center";
       pen.textBaseline = "middle";
-      pen.fillText(name, width / 2, text.top - box.top + text.height / 2);
+      nameY = text.top - box.top + text.height / 2;
+      pen.fillText(name, width / 2, nameY);
 
       const { data } = pen.getImageData(0, 0, width, height);
       const gap = width < 600 ? 2 : 3;
@@ -80,13 +81,15 @@ export default function GalaxyHero({ name, children }: { name: string; children:
       ctx.stroke();
     };
 
+    /* shooting stars aimed straight through the name */
     const spawn = (): Comet => {
       const dir = Math.random() < 0.5 ? 1 : -1;
-      const angle = rand(-0.35, 0.35);
-      const speed = rand(0.35, 0.65) * Math.max(width, 700); /* px per second */
+      const speed = rand(0.6, 0.9) * Math.max(width, 700); /* px per second */
+      const slope = rand(-0.18, 0.18);
       return {
-        x: dir > 0 ? -80 : width + 80, y: rand(0.12, 0.7) * height,
-        vx: Math.cos(angle) * speed * dir, vy: Math.sin(angle) * speed, w: rand(0.8, 2),
+        x: width / 2 - dir * width * 0.6,
+        y: nameY + rand(-40, 40) - slope * width * 0.6,
+        vx: dir * speed, vy: speed * slope, w: rand(1.6, 2.8),
       };
     };
 
@@ -131,10 +134,19 @@ export default function GalaxyHero({ name, children }: { name: string; children:
         const damp = 0.85 ** step;
         for (const d of dots) {
           const mx = d.x - mouse.x, my = d.y - mouse.y, m2 = mx * mx + my * my;
-          if (m2 < 3600) { d.vx += mx * 0.025 * step; d.vy += my * 0.025 * step; }
+          /* cursor / finger: scatter the particles */
+          if (m2 < 4900) {
+            const force = (1 - Math.sqrt(m2) / 70) * 0.14 * step;
+            d.vx += mx * force;
+            d.vy += my * force;
+          }
+          /* shooting star: break the letters apart, the spring rebuilds them */
           for (const c of comets) {
             const dx = d.x - c.x, dy = d.y - c.y;
-            if (dx * dx + dy * dy < 144) { d.vx += dx * 0.04; d.vy += dy * 0.04; }
+            if (dx * dx + dy * dy < 900) {
+              d.vx += (dx * 0.12 + (c.vx / 60) * 0.08) * step;
+              d.vy += dy * 0.12 * step;
+            }
           }
           d.vx = (d.vx + (d.hx - d.x) * 0.018 * step) * damp;
           d.vy = (d.vy + (d.hy - d.y) * 0.018 * step) * damp;
@@ -150,7 +162,7 @@ export default function GalaxyHero({ name, children }: { name: string; children:
 
       if (t > nextComet) {
         comets.push(spawn());
-        nextComet = t + rand(2.5, 6);
+        nextComet = t + rand(1.4, 3);
       }
       ctx.globalAlpha = 1;
       for (const c of comets) {
@@ -208,6 +220,7 @@ export default function GalaxyHero({ name, children }: { name: string; children:
     });
 
     window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerdown", onMove);
     window.addEventListener("pointerup", onTouchEnd);
     window.addEventListener("pointercancel", onTouchEnd);
     window.addEventListener("deviceorientation", onTilt);
@@ -219,6 +232,7 @@ export default function GalaxyHero({ name, children }: { name: string; children:
       sizing.disconnect();
       visibility.disconnect();
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerdown", onMove);
       window.removeEventListener("pointerup", onTouchEnd);
       window.removeEventListener("pointercancel", onTouchEnd);
       window.removeEventListener("deviceorientation", onTilt);
