@@ -20,7 +20,7 @@
 
   --container: 1240px;
   --gutter: clamp(22px, 5vw, 72px);
-  --section-gap: clamp(110px, 14vw, 200px);
+  --section-gap: clamp(96px, 11vw, 160px);
   --radius: 24px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -67,6 +67,93 @@ p {
 
 .portfolio {
   overflow: clip; /* unlike hidden, keeps position: sticky working */
+}
+
+/* galaxy: nebula glow and a fixed star field */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(1px 1px at 20% 30%, #fff, transparent) 0 0 / 230px 230px,
+    radial-gradient(1px 1px at 70% 65%, var(--primary-soft), transparent) 0 0 / 170px 170px,
+    radial-gradient(1.5px 1.5px at 45% 80%, #fff, transparent) 0 0 / 370px 370px,
+    radial-gradient(60% 50% at 85% 10%, rgb(var(--accent) / 0.14), transparent),
+    radial-gradient(50% 45% at 5% 75%, rgb(110 60 200 / 0.12), transparent);
+}
+
+/* warp entry: star streaks rush past, then a portal opens onto the page */
+@property --hole {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+.warp {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+  background: var(--background);
+  mask: radial-gradient(circle, transparent var(--hole), #000 calc(var(--hole) + 8%));
+  animation: portal 2s cubic-bezier(0.7, 0, 0.2, 1);
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -50%;
+    background: repeating-conic-gradient(transparent 0 3deg, var(--primary-soft) 3.2deg, transparent 3.5deg 11deg);
+    mask: radial-gradient(transparent 4%, #000 30%, transparent 70%);
+    animation: streak 2s ease-in both;
+  }
+}
+
+@keyframes portal {
+  0%,
+  35% {
+    visibility: visible;
+    --hole: 0%;
+  }
+
+  100% {
+    visibility: visible;
+    --hole: 100%;
+  }
+}
+
+@keyframes streak {
+  from {
+    opacity: 0;
+    scale: 0.2;
+  }
+
+  to {
+    scale: 2.4;
+    rotate: 25deg;
+  }
+}
+
+.hero > div:first-child > * {
+  animation: rise 0.9s var(--ease) 1.2s backwards;
+
+  &:nth-child(2) {
+    animation-delay: 1.3s;
+  }
+
+  &:nth-child(n + 3) {
+    animation-delay: 1.45s;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 32px;
+  }
 }
 
 /* faint film grain */
@@ -116,7 +203,7 @@ body::after {
 .eyebrow,
 .section-label {
   display: block;
-  margin-bottom: 24px;
+  margin-bottom: 32px;
   font-size: 12px;
   letter-spacing: 0.18em;
   color: var(--muted);
@@ -388,44 +475,20 @@ body::after {
 }
 
 /* ================================================================
-   Portrait: an eclipsed lens in a real 3D scene.
-   .portrait tilts as one object (--x / --y come from useTilt, already
-   spring-smoothed, so no CSS transition). Layers sit at different
-   translateZ depths for true parallax.
-
-   Entrance: corona ignites, the lens iris opens while the dial draws
-   itself, then a shockwave pulses out. Everything animates *from* its
-   hidden state, so the resting styles are the final look (also what
-   reduced-motion sees).
+   Portrait: a black hole. The accretion disk is split in two halves
+   so it passes behind and in front of the photo. --x / --y: useTilt.
    ================================================================ */
-@property --draw {
-  syntax: "<angle>";
-  inherits: false;
-  initial-value: 360deg;
-}
-
 .portrait {
   --x: 0;
   --y: 0;
 
   position: relative;
   justify-self: center;
-  width: min(100%, 370px);
+  width: min(100%, 340px);
   transform-style: preserve-3d;
-  transform: perspective(1100px) rotateY(calc(var(--x) * 14deg)) rotateX(calc(var(--y) * -14deg));
+  transform: perspective(1100px) rotateY(calc(var(--x) * 16deg)) rotateX(calc(var(--y) * -16deg));
   will-change: transform;
   animation: float 9s ease-in-out infinite;
-}
-
-.portrait-layers {
-  position: absolute;
-  inset: 0;
-  transform-style: preserve-3d;
-  pointer-events: none;
-
-  & > * {
-    position: absolute;
-  }
 }
 
 .portrait-frame {
@@ -435,114 +498,49 @@ body::after {
   border-radius: 50%;
   background: rgb(var(--base));
   box-shadow:
-    0 0 0 6px rgb(var(--base)),
-    0 0 0 7px var(--border-strong),
-    0 30px 80px -20px rgb(var(--accent) / 0.5);
+    0 0 0 5px rgb(var(--base)),
+    0 0 0 7px #f1e8ff,
+    0 0 28px 10px var(--primary),
+    0 0 100px 24px rgb(var(--accent) / 0.35);
 
   & img {
-    animation: iris 1.5s var(--ease) 0.35s backwards;
+    animation: iris 1.5s var(--ease) 1s backwards;
   }
 
-  /* purple grade and vignette tie the photo into the theme */
   &::after {
     content: "";
     position: absolute;
     inset: 0;
-    background:
-      radial-gradient(circle at 28% 18%, rgb(var(--accent-soft) / 0.28), transparent 50%),
-      radial-gradient(circle, transparent 58%, rgb(var(--base) / 0.7));
+    background: radial-gradient(circle, transparent 55%, rgb(var(--base) / 0.75));
   }
 }
 
-/* eclipse corona behind the photo */
-.portrait-corona {
-  inset: -22%;
-  border-radius: 50%;
-  translate: 0 0 -50px;
-  background: conic-gradient(
-    from 20deg,
-    transparent,
-    rgb(var(--accent) / 0.9),
-    transparent 22%,
-    rgb(var(--accent-soft) / 0.7) 40%,
-    transparent 55%,
-    rgb(var(--accent) / 0.8) 75%,
-    transparent
-  );
-  mask: radial-gradient(farthest-side, transparent 66%, #000 70%, transparent 98%);
-  animation:
-    ignite 1.4s var(--ease) 0.2s backwards,
-    spin 40s linear infinite;
-}
-
-/* instrument dial: fine ticks, a major tick every 30° */
-.portrait-dial {
-  inset: -9%;
-  border-radius: 50%;
-  translate: 0 0 -24px;
-  background:
-    repeating-conic-gradient(rgb(var(--accent-soft) / 0.9) 0 0.8deg, transparent 0.8deg 30deg),
-    repeating-conic-gradient(rgb(var(--accent) / 0.55) 0 0.4deg, transparent 0.4deg 3deg);
-  mask:
-    radial-gradient(farthest-side, transparent calc(100% - 8px), #000 calc(100% - 7px)),
-    conic-gradient(#000 var(--draw), transparent 0);
-  mask-composite: intersect;
-  -webkit-mask-composite: source-in;
-  animation:
-    draw 1.8s var(--ease) 0.35s backwards,
-    spin 90s linear infinite reverse;
-}
-
-.portrait-pulse {
-  inset: 0;
-  border: 1px solid var(--primary-soft);
-  border-radius: 50%;
-  opacity: 0;
-  animation: pulse 1.6s ease-out 0.8s backwards;
-}
-
-.portrait-star {
-  color: var(--primary-soft);
-  text-shadow: 0 0 10px rgb(var(--accent) / 0.8);
-  translate: 0 0 70px; /* floats in front of the photo */
-  animation: twinkle 3.5s ease-in-out infinite;
+.disk {
+  position: absolute;
+  inset: -32%;
+  z-index: 1;
+  pointer-events: none;
+  transform: translateZ(45px) rotate(-14deg) scaleY(0.42);
 
   &::before {
-    content: "✦";
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(#fff, var(--primary) 18%, transparent 38%, var(--primary-soft) 55%, rgb(var(--accent) / 0.3) 75%, #fff);
+    mask: radial-gradient(farthest-side, transparent 68%, #000 73%, rgb(0 0 0 / 0.35) 88%, transparent);
+    animation: spin 7s linear infinite;
   }
 }
 
-.star-one {
-  top: 6%;
-  right: 4%;
-  font-size: 22px;
+.disk-back {
+  z-index: -1;
+  clip-path: inset(0 0 50% 0);
+  transform: translateZ(-45px) rotate(-14deg) scaleY(0.42);
 }
 
-.star-two {
-  bottom: 14%;
-  left: 0;
-  font-size: 16px;
-  animation-delay: -1.5s;
-}
-
-.star-three {
-  right: 8%;
-  bottom: 2%;
-  font-size: 13px;
-  animation-delay: -2.4s;
-}
-
-@keyframes ignite {
-  from {
-    opacity: 0;
-    scale: 0.55;
-  }
-}
-
-@keyframes draw {
-  from {
-    --draw: 0deg;
-  }
+.disk-front {
+  clip-path: inset(50% 0 0 0);
 }
 
 @keyframes iris {
@@ -550,22 +548,6 @@ body::after {
     clip-path: circle(0%);
     scale: 1.3;
     filter: brightness(2.4) blur(10px);
-  }
-}
-
-@keyframes pulse {
-  0% {
-    opacity: 0;
-    scale: 0.85;
-  }
-
-  15% {
-    opacity: 0.8;
-  }
-
-  100% {
-    opacity: 0;
-    scale: 1.7;
   }
 }
 
@@ -814,7 +796,7 @@ body::after {
   }
 
   & + .section {
-    margin-top: -40svh; /* cards rise out of the planet surface */
+    margin-top: -18svh; /* cards rise out of the planet surface */
     padding-top: 0;
   }
 }
@@ -924,11 +906,13 @@ body::after {
     grid-template-columns: 1fr;
   }
 
-  padding-block: 44px 56px; /* was 44px 0 */
+  .hero {
+    padding-block: 44px 56px;
 
     & .portrait {
       order: -1;
-      width: min(62%, 260px);
+      width: min(58%, 240px);
+      margin-block: 24px;
     }
   }
 
@@ -939,13 +923,14 @@ body::after {
     grid-template-columns: 1fr;
   }
 
-    /* process becomes a vertical timeline */
+   /* process becomes a vertical timeline */
   .process {
-    --hide: inset(0 0 100% 0);
-
+    position: relative;
     grid-template-columns: 1fr;
 
     &::before {
+      content: "";
+      position: absolute;
       inset: 0 auto 0 calc(var(--pad) + 4.5px);
       width: 1px;
       height: auto;
@@ -954,9 +939,17 @@ body::after {
   }
 
   .step {
+    position: relative;
     padding-left: calc(var(--pad) + 40px);
 
     &::before {
+      content: "";
+      position: absolute;
+      left: var(--pad);
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--primary-soft);
       top: calc(var(--pad) + 4px);
     }
   }
@@ -1070,6 +1063,7 @@ body::after {
 }
 
 @media (scripting: none) {
+  .step-index {
     &::after {
       scale: 1 1;
     }
