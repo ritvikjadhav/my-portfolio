@@ -84,78 +84,6 @@ body::before {
     radial-gradient(50% 45% at 5% 75%, rgb(110 60 200 / 0.12), transparent);
 }
 
-/* warp entry: star streaks rush past, then a portal opens onto the page */
-@property --hole {
-  syntax: "<percentage>";
-  inherits: false;
-  initial-value: 0%;
-}
-
-.warp {
-  position: fixed;
-  inset: 0;
-  z-index: 95;
-  overflow: hidden;
-  visibility: hidden;
-  pointer-events: none;
-  background: var(--background);
-  mask: radial-gradient(circle, transparent var(--hole), #000 calc(var(--hole) + 8%));
-  animation: portal 2s cubic-bezier(0.7, 0, 0.2, 1);
-
-  &::before {
-    content: "";
-    position: absolute;
-    inset: -50%;
-    background: repeating-conic-gradient(transparent 0 3deg, var(--primary-soft) 3.2deg, transparent 3.5deg 11deg);
-    mask: radial-gradient(transparent 4%, #000 30%, transparent 70%);
-    animation: streak 2s ease-in both;
-  }
-}
-
-@keyframes portal {
-  0%,
-  35% {
-    visibility: visible;
-    --hole: 0%;
-  }
-
-  100% {
-    visibility: visible;
-    --hole: 100%;
-  }
-}
-
-@keyframes streak {
-  from {
-    opacity: 0;
-    scale: 0.2;
-  }
-
-  to {
-    scale: 2.4;
-    rotate: 25deg;
-  }
-}
-
-.hero > div:first-child > * {
-  animation: rise 0.9s var(--ease) 1.2s backwards;
-
-  &:nth-child(2) {
-    animation-delay: 1.3s;
-  }
-
-  &:nth-child(n + 3) {
-    animation-delay: 1.45s;
-  }
-}
-
-@keyframes rise {
-  from {
-    opacity: 0;
-    translate: 0 32px;
-  }
-}
-
 /* faint film grain */
 body::after {
   content: "";
@@ -424,54 +352,109 @@ body::after {
 }
 
 /* ================================================================
-   Hero
+   Hero: nebula, star canvas and the name. Delays follow galaxy-hero.
    ================================================================ */
 .hero {
   position: relative;
   isolation: isolate;
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.75fr);
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: clamp(34px, 5vw, 90px);
-  min-height: 680px;
-  padding-block: 64px;
-}
+  justify-content: center;
+  min-height: calc(100svh - 80px);
+  text-align: center;
 
-/* soft flowing curve, stretched across the full viewport width */
-.hero::before {
-  content: "";
-  position: absolute;
-  inset: 0 calc(50% - 50vw);
-  z-index: -1;
-  pointer-events: none;
-  opacity: 0.4;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 720' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23a477ff' stop-opacity='0'/%3E%3Cstop offset='.5' stop-color='%23d0b5ff' stop-opacity='.8'/%3E%3Cstop offset='1' stop-color='%23a477ff' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M-60 520 C180 320 330 640 590 480 S1010 260 1500 420' fill='none' stroke='url(%23g)' stroke-width='1.4'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-}
-
-.hero-title {
-  font-size: clamp(40px, 6.5vw, 96px);
-  font-weight: 600;
-  line-height: 1.02;
-
-  & span {
-    display: block;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -90px 0 0;
+    z-index: -1;
+    background:
+      radial-gradient(45% 40% at 12% 62%, rgb(72 52 190 / 0.45), transparent),
+      radial-gradient(55% 45% at 75% 35%, rgb(var(--accent) / 0.22), transparent),
+      radial-gradient(40% 30% at 55% 70%, rgb(150 70 170 / 0.18), transparent);
+    mask-image: linear-gradient(#000 75%, transparent);
+    animation: rise 1.5s ease 1.8s backwards;
   }
 
-  & span:last-child::after {
-    content: ".";
-    color: var(--primary);
+  & canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+}
+
+.hero-moon {
+  font-size: 28px;
+  color: var(--primary-soft);
+  animation: rise 0.8s var(--ease) 1.6s backwards;
+}
+
+.hero-name {
+  font-family: var(--font-serif-family), serif;
+  font-size: clamp(96px, 25vw, 300px);
+  font-weight: 400;
+  line-height: 1.1;
+  animation: name 4s both;
+}
+
+/* solid after the warp, then hands over to the canvas stars */
+@keyframes name {
+  0%,
+  40% {
+    opacity: 0;
+  }
+
+  52%,
+  75% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
   }
 }
 
 .hero-text {
   max-width: 500px;
   margin-block: 30px;
+  padding-inline: 8px;
   line-height: 1.8;
   color: var(--muted);
 }
 
-.hero .links {
-  margin-top: 30px;
+.hero-body {
+  display: grid;
+  justify-items: center;
+  animation: rise 1s var(--ease) 3.8s backwards;
+
+  & .actions {
+    justify-content: center;
+  }
+
+  & .links {
+    justify-content: center;
+    margin-top: 32px;
+  }
+}
+
+.navbar {
+  animation: rise 0.8s var(--ease) 3.8s backwards;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-name {
+    opacity: 1;
+  }
 }
 
 /* ================================================================
@@ -483,8 +466,8 @@ body::after {
   --y: 0;
 
   position: relative;
-  justify-self: center;
-  width: min(100%, 340px);
+  width: min(58%, 300px);
+  margin: 72px auto 24px;
   transform-style: preserve-3d;
   transform: perspective(1100px) rotateY(calc(var(--x) * 16deg)) rotateX(calc(var(--y) * -16deg));
   will-change: transform;
@@ -897,25 +880,9 @@ body::after {
    Responsive
    ================================================================ */
 @media (max-width: 900px) {
-  .hero-title {
-    font-size: clamp(44px, 12vw, 72px);
-  }
-
-  .hero,
   .split {
     grid-template-columns: 1fr;
   }
-
-  .hero {
-    padding-block: 44px 56px;
-
-    & .portrait {
-      order: -1;
-      width: min(58%, 240px);
-      margin-block: 24px;
-    }
-  }
-
 }
 
 @media (max-width: 900px) {
@@ -923,7 +890,7 @@ body::after {
     grid-template-columns: 1fr;
   }
 
-   /* process becomes a vertical timeline */
+    /* process becomes a vertical timeline */
   .process {
     position: relative;
     grid-template-columns: 1fr;
