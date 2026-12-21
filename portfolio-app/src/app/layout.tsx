@@ -1,13 +1,8 @@
-
 import type { Metadata } from "next";
-import {
-  Space_Grotesk,
-  JetBrains_Mono,
-  Instrument_Serif,
-} from "next/font/google";
+import { Sora, JetBrains_Mono, Cinzel } from "next/font/google";
 import "./globals.css";
 
-const sansFont = Space_Grotesk({
+const sansFont = Sora({
   variable: "--font-sans-family",
   subsets: ["latin"],
 });
@@ -17,7 +12,7 @@ const monoFont = JetBrains_Mono({
   subsets: ["latin"],
 });
 
-const serifFont = Instrument_Serif({
+const serifFont = Cinzel({
   variable: "--font-serif-family",
   subsets: ["latin"],
   weight: "400",
