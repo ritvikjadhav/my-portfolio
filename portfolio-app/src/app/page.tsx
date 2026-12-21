@@ -850,24 +850,14 @@ function Navbar() {
   );
 }
 
-/* Eclipse lens: layers at different depths, tilted as one 3D object. */
-const portraitStars = ["one", "two", "three"];
-
+/* Black hole lens: photo in the middle, accretion disk around it. */
 function Portrait() {
   const ref = useRef<HTMLDivElement>(null);
   useTilt(ref);
 
   return (
     <div ref={ref} className="portrait">
-      <div className="portrait-layers" aria-hidden="true">
-        <span className="portrait-corona" />
-        <span className="portrait-dial" />
-        <span className="portrait-pulse" />
-
-        {portraitStars.map((name) => (
-          <span key={name} className={`portrait-star star-${name}`} />
-        ))}
-      </div>
+      <span className="disk disk-back" aria-hidden="true" />
 
       <div className="portrait-frame">
         <Image
@@ -879,6 +869,8 @@ function Portrait() {
           className="cover"
         />
       </div>
+
+      <span className="disk disk-front" aria-hidden="true" />
     </div>
   );
 }
@@ -1256,6 +1248,7 @@ function Footer() {
 export default function HomePage() {
   return (
     <main className="portfolio">
+      <div className="warp" aria-hidden="true" />
       <Navbar />
       <Hero />
       <Stats />
