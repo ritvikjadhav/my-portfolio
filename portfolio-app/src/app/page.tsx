@@ -10,6 +10,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
+import GalaxyHero from "./galaxy-hero";
 
 /* ================================================================
    Content
@@ -32,8 +33,7 @@ const socials = [
 const nav = ["about", "experience", "work", "skills"];
 
 const hero = {
-  eyebrow: "HELLO, I'M RITVIK",
-  title: ["FULL STACK", "WEB", "DEVELOPER"],
+  name: "RITVIK",
   description:
     "I build modern, responsive web experiences with a focus on thoughtful design, clean code and functionality.",
 };
@@ -917,37 +917,25 @@ function SectionLabel({ index, name }: { index: number; name: string }) {
 
 function Hero() {
   return (
-    <section className="hero container" id="home">
-      <div>
-        <p className="eyebrow">{hero.eyebrow}</p>
+    <GalaxyHero name={hero.name}>
+      <p className="hero-text">{hero.description}</p>
 
-        <h1 className="hero-title">
-          {hero.title.map((line) => (
-            <span key={line}>{line}</span>
-          ))}
-        </h1>
-
-        <p className="hero-text">{hero.description}</p>
-
-        <div className="actions">
-          <a href="#work" className="button button-primary">
-            VIEW MY PROJECTS ↗
-          </a>
-          <a href="#contact" className="button button-ghost">
-            LET&apos;S CONNECT
-          </a>
-        </div>
-
-        <div className="links">
-          <a href={profile.resume} download>
-            RESUME ↓
-          </a>
-          <SocialLinks />
-        </div>
+      <div className="actions">
+        <a href="#work" className="button button-primary">
+          VIEW MY PROJECTS ↗
+        </a>
+        <a href="#contact" className="button button-ghost">
+          LET&apos;S CONNECT
+        </a>
       </div>
 
-      <Portrait />
-    </section>
+      <div className="links">
+        <a href={profile.resume} download>
+          RESUME ↓
+        </a>
+        <SocialLinks />
+      </div>
+    </GalaxyHero>
   );
 }
 
@@ -1034,6 +1022,7 @@ function About() {
         <h2 className="title">
           {about.title} <span className="gradient-text">{about.accent}</span>
         </h2>
+        <Portrait />
       </Reveal>
 
       <Reveal>
@@ -1248,7 +1237,6 @@ function Footer() {
 export default function HomePage() {
   return (
     <main className="portfolio">
-      <div className="warp" aria-hidden="true" />
       <Navbar />
       <Hero />
       <Stats />
