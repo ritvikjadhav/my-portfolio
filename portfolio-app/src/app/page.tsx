@@ -591,7 +591,7 @@ function drawScene(
     ctx.globalAlpha = 1;
   };
 
-  /* --- the planet: glow, lit body, graticule, dots, atmosphere ------- */
+ /* --- the planet: glow, lit body, graticule, dots, atmosphere ------- */
 
   const drawPlanet = () => {
     const glow = ctx.createRadialGradient(cx, cy, edge * 0.9, cx, cy, edge * 1.6);
