@@ -107,14 +107,6 @@ const capabilities = [
 
 const technologies = ["HTML5", "CSS3", "JavaScript", "Supabase", "Git & GitHub", "Next.js"];
 
-const steps = [
-  { title: "IDEA", text: "Understand the purpose and define what needs to be built." },
-  { title: "PLAN", text: "Structure the layout, features and user experience." },
-  { title: "DEVELOP", text: "Build with clean, organised and maintainable code." },
-  { title: "TEST", text: "Check functionality, responsiveness and performance." },
-  { title: "DEPLOY", text: "Launch the project and make it available online." },
-];
-
 const contact = {
   eyebrow: "HAVE AN IDEA?",
   title: "Let's build",
@@ -1201,28 +1193,6 @@ function Skills() {
     </section>
   );
 }
-function Process() {
-  return (
-    <section className="section container" id="process">
-      <div className="section-head">
-        <SectionLabel index={6} name="MY PROCESS" />
-        <Reveal className="section-label">FROM IDEA TO DEPLOYMENT</Reveal>
-      </div>
-
-      <Reveal className="card">
-        <ol className="process">
-          {steps.map(({ title, text }, index) => (
-            <li key={title} className="step" style={{ "--i": index } as CSSProperties}>
-              <span className="step-index">{pad(index + 1)}</span>
-              <h3>{title}</h3>
-              <p className="muted">{text}</p>
-            </li>
-          ))}
-        </ol>
-      </Reveal>
-    </section>
-  );
-}
 
 function Contact() {
   return (
@@ -1269,7 +1239,6 @@ export default function HomePage() {
       <Education />
       <PlanetTransition />
       <Skills />
-      <Process />
       <Contact />
       <Footer />
     </main>
