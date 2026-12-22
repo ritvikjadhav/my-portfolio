@@ -1168,3 +1168,15 @@ html:has(.hero:not([data-phase="live"], [data-phase="static"])) { overflow: hidd
   color: rgb(236 213 174 / 0.8);
   opacity: var(--title);
 }
+
+.hero .hero-name {
+  font-weight: 700;
+  font-size: clamp(80px, 22vw, 270px);
+}
+
+.title,
+.card-title,
+.logo {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
