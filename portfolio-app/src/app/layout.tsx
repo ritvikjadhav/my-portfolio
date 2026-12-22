@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Sora, JetBrains_Mono, Cinzel } from "next/font/google";
+import { Sora, JetBrains_Mono, Chakra_Petch } from "next/font/google";
 import "./globals.css";
 
 const sansFont = Sora({
