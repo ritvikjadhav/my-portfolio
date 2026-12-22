@@ -340,7 +340,7 @@ type Dot = Vec & { land: boolean };
 type Star = Vec & { phase: number };
 type Speck = { angle: number; radius: number; lift: number; size: number };
 type Scene = { dots: Dot[]; stars: Star[]; belt: Speck[] };
-type Theme = { accent: string; soft: string; base: string; font: string };
+type Theme = { accent: string; soft: string; base: string; warm: string; font: string };
 
 type Frame = {
   width: number;
@@ -495,18 +495,19 @@ function drawScene(
     const side = front ? "front" : "back";
     const dim = front ? 1 : 0.4;
 
-    const line = (path: Path2D, lineWidth: number, alpha: number) => {
+    const line = (path: Path2D, lineWidth: number, alpha: number, rgb: string) => {
       ctx.lineWidth = lineWidth;
-      ctx.strokeStyle = paint(theme.soft, alpha * orbitAlpha);
+      ctx.strokeStyle = paint(rgb, alpha * orbitAlpha);
       ctx.stroke(path);
     };
 
-    rings.forEach(({ ring, comet }) => {
-      line(ring[side], 9, 0.05 * dim);
-      line(ring[side], 3.5, 0.12 * dim);
-      line(ring[side], 1, 0.6 * dim);
-      line(comet[side], 8, 0.15 * dim);
-      line(comet[side], 2.5, 0.95 * dim);
+    rings.forEach(({ ring, comet, index }) => {
+      const rgb = index % 2 ? theme.soft : theme.warm;
+      line(ring[side], 9, 0.05 * dim, rgb);
+      line(ring[side], 3.5, 0.12 * dim, rgb);
+      line(ring[side], 1, 0.6 * dim, rgb);
+      line(comet[side], 8, 0.2 * dim, theme.warm);
+      line(comet[side], 2.5, 0.95 * dim, theme.warm);
     });
   };
 
@@ -516,7 +517,8 @@ function drawScene(
   const drawBelt = (front: boolean) => {
     ctx.fillStyle = paint(theme.soft, 1);
 
-    belt.forEach(({ angle, radius: r, lift, size }) => {
+    belt.forEach(({ angle, radius: r, lift, size }, i) => {
+      ctx.fillStyle = paint(i % 3 ? theme.soft : theme.warm, 1);
       const a = angle + (time * 0.3) / r ** 1.5;
       const p = apply(beltMatrix, Math.cos(a) * r * burst, lift * burst, Math.sin(a) * r * burst);
       if (p.z >= 0 !== front) return;
@@ -538,7 +540,10 @@ function drawScene(
       .filter(({ z }) => z >= 0 === front)
       .sort((a, b) => a.z - b.z)
       .forEach(({ label, z, x, y, scale }) => {
-        const size = font * scale;
+        const order = chips.findIndex((chip) => chip.label === label);
+        const pop = ramp(progress, 0.08 + order * 0.015, 0.2 + order * 0.015);
+        if (pop === 0) return;
+        const size = font * scale * lerp(0.4, 1, pop);
         ctx.font = `600 ${size}px ${theme.font}`;
         const w = ctx.measureText(label).width + size * 1.8;
         const h = size * 2.6;
@@ -548,18 +553,44 @@ function drawScene(
         ctx.roundRect(x - w / 2, y - h / 2, w, h, size * 0.8);
         ctx.fillStyle = paint(theme.base, 0.82);
         ctx.fill();
-        ctx.fillStyle = paint(theme.accent, 0.16);
+        const glass = ctx.createLinearGradient(x - w / 2, y - h / 2, x + w / 2, y + h / 2);
+        glass.addColorStop(0, paint(theme.warm, 0.3));
+        glass.addColorStop(1, paint(theme.accent, 0.3));
+        ctx.fillStyle = glass;
+        ctx.shadowColor = paint(theme.accent, 0.8);
+        ctx.shadowBlur = front ? 18 : 0;
         ctx.fill();
+        ctx.shadowBlur = 0;
         ctx.lineWidth = 1;
-        ctx.strokeStyle = paint(theme.soft, 0.55);
+        ctx.strokeStyle = paint(theme.warm, 0.7);
         ctx.stroke();
 
-        ctx.fillStyle = paint(theme.soft, 1);
+        ctx.fillStyle = "#fff6e6";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText(label, x, y + 1);
       });
 
+    ctx.globalAlpha = 1;
+  };
+
+  const drawMoon = (front: boolean) => {
+    const a = time * 0.35;
+    const v = apply(rig, Math.cos(a) * 2.1 * burst, Math.sin(a) * 0.7, Math.sin(a) * 2.1 * burst);
+    if (v.z >= 0 !== front) return;
+
+    const { x, y, scale } = project(v);
+    const r = base * 0.11 * scale;
+    const shade = ctx.createRadialGradient(x - r * 0.4, y - r * 0.4, 0, x, y, r);
+    shade.addColorStop(0, "#fff6e6");
+    shade.addColorStop(0.6, paint(theme.warm, 1));
+    shade.addColorStop(1, "#4a3670");
+
+    ctx.globalAlpha = orbitAlpha;
+    ctx.fillStyle = shade;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, TAU);
+    ctx.fill();
     ctx.globalAlpha = 1;
   };
 
@@ -569,6 +600,7 @@ function drawScene(
 
     drawRings(front);
     drawBelt(front);
+    drawMoon(front);
     drawChips(front);
   };
 
@@ -591,7 +623,7 @@ function drawScene(
     ctx.globalAlpha = 1;
   };
 
- /* --- the planet: glow, lit body, graticule, dots, atmosphere ------- */
+  /* --- the planet: glow, lit body, graticule, dots, atmosphere ------- */
 
   const drawPlanet = () => {
     const glow = ctx.createRadialGradient(cx, cy, edge * 0.9, cx, cy, edge * 1.6);
@@ -612,8 +644,8 @@ function drawScene(
       cy,
       edge
     );
-    lit.addColorStop(0, paint(theme.soft, 0.34 * enter));
-    lit.addColorStop(0.55, paint(theme.accent, 0.1 * enter));
+    lit.addColorStop(0, paint(theme.warm, 0.65 * enter));
+    lit.addColorStop(0.5, paint(theme.accent, 0.3 * enter));
     lit.addColorStop(1, paint(theme.accent, 0));
     ctx.fillStyle = lit;
     ctx.fill();
@@ -670,6 +702,7 @@ function drawScene(
       const scale = CAMERA / (CAMERA - pz);
       const size = (land ? 2 : 1) * unit * scale;
 
+      ctx.fillStyle = paint(land ? theme.warm : theme.soft, 1);
       ctx.globalAlpha = (land ? 0.22 + light * 0.78 : 0.06 + light * 0.36) * fade;
       ctx.fillRect(cx + px * scale * radius - size / 2, cy + py * scale * radius - size / 2, size, size);
     });
@@ -678,13 +711,13 @@ function drawScene(
 
     const rim = ctx.createRadialGradient(cx, cy, edge * 0.8, cx, cy, edge);
     rim.addColorStop(0, paint(theme.accent, 0));
-    rim.addColorStop(1, paint(theme.soft, 0.4 * enter));
+    rim.addColorStop(1, paint(theme.warm, 0.45 * enter));
 
     disc();
     ctx.fillStyle = rim;
     ctx.fill();
     ctx.lineWidth = 1.5;
-    ctx.strokeStyle = paint(theme.soft, 0.7 * enter);
+    ctx.strokeStyle = paint(theme.warm, 0.8 * enter);
     ctx.stroke();
   };
 
@@ -715,6 +748,7 @@ function usePlanetScene(
       accent: read("--accent"),
       soft: read("--accent-soft"),
       base: read("--base"),
+      warm: "236 213 174", /* beige */
       font: read("--font-display"),
     };
 
