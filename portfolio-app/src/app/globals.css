@@ -366,7 +366,7 @@ body::after {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 100svh;
+  min-height: max(100lvh, var(--screen, 0px));
   margin-top: -78px; /* slides under the navbar: true full screen */
   padding-block: 96px 40px;
   overflow: hidden;
@@ -402,20 +402,25 @@ body::after {
   transition: opacity 1.4s;
 }
 
+/* beige flash: bursts from the centre until it fills the screen */
 .flash {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: radial-gradient(circle at 62% 50%, #d8c79a, #b6a084 45%, #93807a);
+  background: radial-gradient(circle, #fffaf0, #f3e0bc 35%, #d9bd8f);
+  clip-path: circle(0%);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.9s ease-out; /* slow fade out */
+  transition: opacity 0.9s ease-out, clip-path 0s 0.9s;
 }
 
 .hero[data-phase="flash"] .flash {
+  clip-path: circle(75%);
   opacity: 1;
-  transition: opacity 0.25s ease-in; /* quick bloom in */
+  transition: clip-path 0.55s cubic-bezier(0.55, 0, 0.3, 1), opacity 0.15s;
 }
+
+.hero[data-phase="flash"] .hero-name { color: #2a1748; text-shadow: none; }
 
 .hero-moon {
   font-size: 32px;
@@ -1136,4 +1141,56 @@ body::after {
   font-family: var(--font-serif-family), serif;
   font-weight: 400;
   letter-spacing: 0.03em;
+}
+
+/* ================================================================
+   Intro gate: only the landing screen exists until the intro ends
+   ================================================================ */
+html:has(.hero:not([data-phase="live"], [data-phase="static"])) { overflow: hidden; }
+
+.hero ~ * { transition: opacity 0.9s var(--ease); }
+
+.hero:not([data-phase="live"], [data-phase="static"]) ~ * {
+  opacity: 0;
+  visibility: hidden;
+}
+
+@media (scripting: none) {
+  html:has(.hero) { overflow: auto; }
+  .hero ~ * { opacity: 1 !important; visibility: visible !important; }
+}
+
+/* ================================================================
+   Skills planet: purple and beige atmosphere
+   ================================================================ */
+.planet-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(45% 35% at 20% 60%, rgb(92 62 210 / 0.35), transparent),
+    radial-gradient(45% 35% at 82% 42%, rgb(236 213 174 / 0.16), transparent);
+  mask-image: linear-gradient(transparent, #000 25% 70%, transparent);
+  animation: drift 12s ease-in-out infinite alternate;
+}
+
+.planet-stage canvas { position: relative; }
+
+.planet-title {
+  z-index: 1;
+  filter: blur(calc((1 - var(--title)) * 10px));
+  scale: calc(0.92 + var(--title) * 0.08);
+
+  & .gradient-text {
+    background-image: linear-gradient(90deg, #f7e8cb, #c4a8ff, #f7e8cb);
+    background-size: 200% 100%;
+    animation: shimmer 6s linear infinite;
+  }
+}
+
+@keyframes drift { to { translate: 4% -3%; scale: 1.08; } }
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .planet-stage::before, .planet-title .gradient-text { animation: none; }
 }
