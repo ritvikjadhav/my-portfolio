@@ -31,9 +31,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body
-        className={`${sansFont.variable} ${monoFont.variable} ${serifFont.variable}`}
-      >
+      <body className={`${sansFont.variable} ${monoFont.variable} ${serifFont.variable}`}>
         {children}
       </body>
     </html>
