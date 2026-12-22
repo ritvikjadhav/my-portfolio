@@ -7,7 +7,7 @@ type Dot = { x: number; y: number; hx: number; hy: number; vx: number; vy: numbe
 type Comet = { x: number; y: number; vx: number; vy: number; w: number };
 
 /* seconds: one clock drives both the canvas and the CSS (via data-phase) */
-const T = { flash: 1.4, logo: 2.1, gather: 3.3, live: 3.9 };
+const T = { flash: 1.5, logo: 1.9, gather: 3.3, live: 3.9 };
 const INK = ["#fff6e6", "#ecd5ae", "#f2cbd8", "#c4a8ff"];
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 const pick = () => INK[Math.floor(Math.random() * INK.length)];
@@ -256,13 +256,14 @@ export default function GalaxyHero({ name, children }: { name: string; children:
       <div className="nebula" aria-hidden="true" />
       <div className="flash" aria-hidden="true" />
       <canvas ref={canvasRef} aria-hidden="true" />
+      <p className="hero-tagline">{"<UIDeveloper />"}</p>
+      <p className="build" aria-hidden="true" />
       <span className="hero-moon" aria-hidden="true">☾</span>
       <h1 ref={titleRef} className="hero-name" aria-label={name}>
         {[...name].map((letter, i) => (
           <span key={i} aria-hidden="true" style={{ transitionDelay: `${i * 90}ms` }}>{letter}</span>
         ))}
       </h1>
-      <p className="hero-tagline">Web developer</p>
       <div className="hero-body container">{children}</div>
     </section>
   );
