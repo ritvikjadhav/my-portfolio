@@ -12,10 +12,10 @@ const monoFont = JetBrains_Mono({
   subsets: ["latin"],
 });
 
-const serifFont = Cinzel({
+const serifFont = Chakra_Petch({
   variable: "--font-serif-family",
   subsets: ["latin"],
-  weight: "400",
+  weight: "700",
 });
 
 export const metadata: Metadata = {
