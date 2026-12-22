@@ -39,10 +39,15 @@ const hero = {
 const about = {
   title: "Turning ideas into",
   accent: "digital experiences.",
+  bio: [
+    "I'm a final-year IT student who builds fast, polished web products, from the first sketch to a live deployment.",
+    "I care about the details most people skip: motion that feels natural, layouts that breathe and code another developer can read without a guide.",
+  ],
   facts: [
-    { label: "Looking for", value: "Internships and junior developer roles" },
-    { label: "Live work", value: "VelType and Bizvero" },
-    { label: "Focus", value: "Frontend, with Supabase on the backend" },
+    { label: "Based in", value: "Mumbai, India" },
+    { label: "Open to", value: "Internships and junior developer roles" },
+    { label: "Focus", value: "Frontend engineering with Supabase" },
+    { label: "Shipped", value: "VelType and Bizvero, both live" },
   ],
 };
 
@@ -52,7 +57,7 @@ const experience = [
     type: "INTERNSHIP",
     role: "SEO · Frontend Development · Backend System Design",
     description:
-      "Worked on website optimisation, frontend development and backend system design.",
+      "Improved page speed and search visibility, built responsive frontend features and helped design the backend structure behind them. Shipped work reviewed weekly with senior developers.",
   },
 ];
 
@@ -61,7 +66,7 @@ const projects = [
     name: "VelType",
     category: "Typing Platform",
     description:
-      "An interactive typing platform with structured lessons and WPM tests to improve speed and accuracy.",
+      "A typing platform with structured lessons, live WPM tracking and accuracy reports. Built for speed, it runs smoothly even on low-end phones.",
     stack: ["HTML", "CSS", "JavaScript"],
     image: "/veltype.png",
     live: "https://veltype.vercel.app",
@@ -71,7 +76,7 @@ const projects = [
     name: "Bizvero",
     category: "Digital Business Platform",
     description:
-      "Helps small businesses build digital catalogues and storefronts to sell online.",
+      "A storefront builder that lets small vendors launch a digital catalogue in minutes, with product management and secure data handled by Supabase.",
     stack: ["HTML", "CSS", "JavaScript", "Supabase"],
     image: "/bizvero.png",
     live: "https://bizvero.vercel.app",
@@ -90,28 +95,28 @@ const education = {
 const capabilities = [
   {
     title: "Frontend",
-    text: "Responsive, interactive interfaces built from design ideas.",
-    proof: "Used in VelType and Bizvero",
+    text: "Pixel-accurate, responsive interfaces with smooth motion and accessible markup.",
+    proof: "Every layout tested from 320px up",
   },
   {
     title: "Backend Integration",
-    text: "Connecting applications with databases and backend services.",
-    proof: "Supabase in Bizvero",
+    text: "Authentication, databases and APIs wired cleanly into the interface.",
+    proof: "Supabase powers Bizvero",
   },
   {
     title: "Deployment",
-    text: "Testing, shipping and maintaining projects online.",
-    proof: "Both projects live on Vercel",
+    text: "Testing, shipping and maintaining projects with continuous deployment.",
+    proof: "Live on Vercel, deployed on every push",
   },
 ];
 
-const technologies = ["HTML5", "CSS3", "JavaScript", "Supabase", "Git & GitHub", "Next.js"];
+const technologies = ["HTML5", "CSS3", "JavaScript", "Supabase", "Git & GitHub", "TypeScript", "React", "Next.js"];
 
 const contact = {
   eyebrow: "HAVE AN IDEA?",
   title: "Let's build",
   accent: "something meaningful.",
-  text: "I'm open to internships, junior roles and collaborations.",
+  text: "Currently open to internships, junior roles and freelance collaborations. I reply within a day.",
 };
 
 /* ================================================================
@@ -152,9 +157,9 @@ type IOSOrientation = typeof DeviceOrientationEvent & {
   requestPermission?: () => Promise<"granted" | "denied">;
 };
 
-const OMEGA = 14; /* spring stiffness: higher = snappier, always critically damped */
-const GYRO_RANGE = 12; /* degrees of phone tilt that reach ~76% deflection */
-const GYRO_DEADZONE = 0.25; /* degrees of sensor noise to ignore */
+const OMEGA = 9; /* spring stiffness: higher = snappier, always critically damped */
+const GYRO_RANGE = 18; /* degrees of phone tilt that reach ~76% deflection */
+const GYRO_DEADZONE = 0.6; /* degrees of sensor noise to ignore */
 
 /** Shortest signed difference of an angle, in degrees. */
 const wrap = (deg: number) => ((deg + 540) % 360) - 180;
@@ -258,7 +263,7 @@ function useTilt(ref: RefObject<HTMLElement | null>) {
         center[axis] += wrap(value - center[axis]) * 0.003;
         const delta = wrap(value - center[axis]);
         const live = Math.sign(delta) * Math.max(Math.abs(delta) - GYRO_DEADZONE, 0);
-        input[axis] = lerp(input[axis], Math.tanh(live / GYRO_RANGE), 0.55);
+        input[axis] = lerp(input[axis], Math.tanh(live / GYRO_RANGE), 0.15);
       }
 
       aimAt(input.x, input.y);
@@ -738,7 +743,7 @@ function usePlanetScene(
       accent: read("--accent"),
       soft: read("--accent-soft"),
       base: read("--base"),
-      warm: "236 213 174", /* beige */
+      warm: read("--warm"),
       font: read("--font-display"),
     };
 
@@ -1019,7 +1024,7 @@ function Count({ to, end }: { to: number; end?: string }) {
 
 function Stats() {
   const items = [
-    { label: "Personal projects", to: projects.length },
+    { label: "Projects shipped", to: projects.length },
     { label: "Internship", to: experience.length },
     { label: "Technologies", to: technologies.length },
     { label: "Always learning", to: 99, end: "∞" },
@@ -1048,16 +1053,21 @@ function Stats() {
 
 function About() {
   return (
-    <section className="section container split" id="about">
+    <section className="section container about" id="about">
+      <Reveal>
+        <Portrait />
+      </Reveal>
+
       <Reveal>
         <span className="section-label">01 / ABOUT</span>
         <h2 className="title">
           {about.title} <span className="gradient-text">{about.accent}</span>
         </h2>
-        <Portrait />
-      </Reveal>
-
-      <Reveal>
+        <div className="about-bio muted">
+          {about.bio.map((line) => (
+            <p key={line}>{line}</p>
+          ))}
+        </div>
         <dl className="facts">
           {about.facts.map(({ label, value }) => (
             <div key={label}>
