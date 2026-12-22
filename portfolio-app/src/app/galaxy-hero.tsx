@@ -7,7 +7,7 @@ type Dot = { x: number; y: number; hx: number; hy: number; vx: number; vy: numbe
 type Comet = { x: number; y: number; vx: number; vy: number; w: number };
 
 /* seconds: one clock drives both the canvas and the CSS (via data-phase) */
-const T = { flash: 1.5, logo: 1.9, gather: 3.3, live: 3.9 };
+const T = { flash: 1.4, logo: 2.1, gather: 3.3, live: 3.9 };
 const INK = ["#fff6e6", "#ecd5ae", "#f2cbd8", "#c4a8ff"];
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 const pick = () => INK[Math.floor(Math.random() * INK.length)];
@@ -27,6 +27,13 @@ export default function GalaxyHero({ name, children }: { name: string; children:
       root.dataset.phase = "static";
       return;
     }
+
+    /* always open on the landing screen, even after a reload on #work */
+    history.scrollRestoration = "manual";
+    if (location.hash) history.replaceState(history.state, "", location.pathname + location.search);
+    window.scrollTo({ top: 0, behavior: "instant" });
+    const fit = () => root.style.setProperty("--screen", `${window.innerHeight}px`);
+    fit();
 
     let width = 0, height = 0, nameY = 0, frame = 0, start = 0, last = 0, nextComet = T.live + 1;
     let dots: Dot[] = [];
@@ -110,7 +117,9 @@ export default function GalaxyHero({ name, children }: { name: string; children:
       ctx.lineCap = "round";
 
       /* 3D starfield: fast warp that eases into a slow outward drift */
-      const speed = 0.025 + 1.3 * Math.max(0, 1 - t / 2.2) ** 2;
+      /* full warp until the name is revealed, then ease into a drift */
+      const ease = Math.min(1, Math.max(0, (t - 3) / 1.2));
+      const speed = 0.03 + 1.5 * (1 - ease * ease * (3 - 2 * ease));
       const focal = Math.max(width, height) * 0.28;
       for (const s of stars) {
         s.z -= speed * dt;
@@ -162,7 +171,7 @@ export default function GalaxyHero({ name, children }: { name: string; children:
 
       if (t > nextComet) {
         comets.push(spawn());
-        nextComet = t + rand(1.4, 3);
+        nextComet = t + rand(4.5, 7);
       }
       ctx.globalAlpha = 1;
       for (const c of comets) {
@@ -219,6 +228,7 @@ export default function GalaxyHero({ name, children }: { name: string; children:
       visibility.observe(canvas);
     });
 
+    window.addEventListener("resize", fit);
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerdown", onMove);
     window.addEventListener("pointerup", onTouchEnd);
@@ -231,6 +241,7 @@ export default function GalaxyHero({ name, children }: { name: string; children:
       cancelAnimationFrame(frame);
       sizing.disconnect();
       visibility.disconnect();
+      window.removeEventListener("resize", fit);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onMove);
       window.removeEventListener("pointerup", onTouchEnd);
