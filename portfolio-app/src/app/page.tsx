@@ -34,8 +34,6 @@ const nav = ["about", "experience", "work", "skills"];
 
 const hero = {
   name: "RITVIK",
-  description:
-    "I build modern, responsive web experiences with a focus on thoughtful design, clean code and functionality.",
 };
 
 const about = {
@@ -604,7 +602,7 @@ function drawScene(
     drawChips(front);
   };
 
-  /* --- background stars -------------------------------------------- */
+/* --- background stars -------------------------------------------- */
 
   const drawStars = () => {
     const drift = mul(rotX(-tilt.y * 0.1), rotY(tilt.x * 0.1 + time * 0.01));
@@ -952,7 +950,15 @@ function SectionLabel({ index, name }: { index: number; name: string }) {
 function Hero() {
   return (
     <GalaxyHero name={hero.name}>
-      <p className="hero-text">{hero.description}</p>
+      <pre className="code-card">
+        <code>
+          <i>const</i> ritvik = {"{"}{"\n"}
+          {"  "}role: <b>&quot;UI Developer&quot;</b>,{"\n"}
+          {"  "}stack: [<b>&quot;Next.js&quot;</b>, <b>&quot;Supabase&quot;</b>],{"\n"}
+          {"  "}status: <b>&quot;open to internships&quot;</b>,{"\n"}
+          {"}"};
+        </code>
+      </pre>
 
       <div className="actions">
         <a href="#work" className="button button-primary">
@@ -1170,6 +1176,7 @@ function PlanetTransition() {
         <h2 className="title planet-title">
           What I&apos;m <span className="gradient-text">building with.</span>
         </h2>
+        <p className="planet-note">// built with Canvas, no 3D library</p>
       </div>
     </section>
   );
@@ -1191,27 +1198,9 @@ function Skills() {
         ))}
       </div>
 
-      <Reveal className="card tech">
-        <div className="tech-intro">
-          <h3 className="card-title">Technologies</h3>
-          <p className="muted">
-            Continuously learning, experimenting and improving through practical projects.
-          </p>
-        </div>
-
-        <ol className="tech-list">
-          {technologies.map((name, index) => (
-            <li key={name}>
-              <span className="highlight">{pad(index + 1)}</span>
-              {name}
-            </li>
-          ))}
-        </ol>
-      </Reveal>
     </section>
   );
 }
-
 function Process() {
   return (
     <section className="section container" id="process">
