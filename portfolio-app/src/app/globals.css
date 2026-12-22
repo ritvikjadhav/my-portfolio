@@ -722,71 +722,6 @@ body::after {
   }
 }
 
-/* Process: the line runs 01 → 05, each segment starting as the last
-   one ends (--i is the step number), lighting each index as it passes. */
-.process {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-}
-
-.step {
-  --pad: clamp(22px, 2.4vw, 34px);
-
-  display: grid;
-  align-content: start;
-  gap: 16px;
-  padding: var(--pad);
-
-  & h3 {
-    font-size: clamp(18px, 1.9vw, 24px);
-    font-weight: 600;
-    letter-spacing: 0.04em;
-  }
-
-  & p {
-    font-size: 13px;
-    line-height: 1.7;
-  }
-}
-
-.step + .step {
-  border-left: 1px solid var(--border);
-}
-
-.step-index {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-right: calc(var(--pad) * -1); /* line runs on to the divider */
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--muted);
-  transition: color 0.4s calc(var(--i) * 0.45s);
-
-  &::after {
-    content: "";
-    flex: 1;
-    height: 1px;
-    background: rgb(var(--accent-soft) / 0.7);
-    box-shadow: 0 0 10px rgb(var(--accent) / 0.8);
-    transform-origin: left;
-    scale: 0 1;
-    transition: scale 0.45s linear calc(var(--i) * 0.45s);
-  }
-}
-
-.step:last-child .step-index::after {
-  mask-image: linear-gradient(90deg, #000, transparent);
-}
-
-[data-visible] .step-index {
-  color: var(--primary-soft);
-
-  &::after {
-    scale: 1 1;
-  }
-}
-
 /* ================================================================
    Planet transition (--x / --y from useTilt, --title from scroll)
    ================================================================ */
@@ -915,45 +850,6 @@ body::after {
     grid-template-columns: 1fr;
   }
 
-    /* process becomes a vertical timeline */
-  .process {
-    position: relative;
-    grid-template-columns: 1fr;
-
-    &::before {
-      content: "";
-      position: absolute;
-      inset: 0 auto 0 calc(var(--pad) + 4.5px);
-      width: 1px;
-      height: auto;
-      background: linear-gradient(transparent, var(--primary) 12%, var(--primary) 88%, transparent);
-    }
-  }
-
-  .step {
-    position: relative;
-    padding-left: calc(var(--pad) + 40px);
-
-    &::before {
-      content: "";
-      position: absolute;
-      left: var(--pad);
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--primary-soft);
-      top: calc(var(--pad) + 4px);
-    }
-  }
-
-  .step + .step {
-    border-top: 1px solid var(--border);
-    border-left: 0;
-  }
-
-  .step-index {
-    margin-bottom: 0;
-  }
 }
 
 @media (max-width: 760px) {
@@ -1055,12 +951,6 @@ body::after {
 }
 
 @media (scripting: none) {
-  .step-index {
-    &::after {
-      scale: 1 1;
-    }
-  }
-
   .reveal {
     opacity: 1;
     translate: none;
