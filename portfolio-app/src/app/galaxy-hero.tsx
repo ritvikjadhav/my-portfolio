@@ -58,7 +58,7 @@ export default function GalaxyHero({ name, children }: { name: string; children:
       mask.height = height;
       const pen = mask.getContext("2d", { willReadFrequently: true })!;
       const style = getComputedStyle(title);
-      pen.font = `${style.fontSize} ${style.fontFamily}`;
+      pen.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
       pen.fontKerning = "none";
       pen.textAlign = "center";
       pen.textBaseline = "middle";
