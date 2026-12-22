@@ -402,25 +402,20 @@ body::after {
   transition: opacity 1.4s;
 }
 
-/* beige flash: bursts from the centre until it fills the screen */
 .flash {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: radial-gradient(circle, #fffaf0, #f3e0bc 35%, #d9bd8f);
-  clip-path: circle(0%);
+  background: radial-gradient(circle at 62% 50%, #d8c79a, #b6a084 45%, #93807a);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.9s ease-out, clip-path 0s 0.9s;
+  transition: opacity 0.9s ease-out; /* slow fade out */
 }
 
 .hero[data-phase="flash"] .flash {
-  clip-path: circle(75%);
   opacity: 1;
-  transition: clip-path 0.55s cubic-bezier(0.55, 0, 0.3, 1), opacity 0.15s;
+  transition: opacity 0.25s ease-in; /* quick bloom in */
 }
-
-.hero[data-phase="flash"] .hero-name { color: #2a1748; text-shadow: none; }
 
 .hero-moon {
   font-size: 32px;
@@ -800,7 +795,7 @@ body::after {
   --y: 0;
   --title: 0;
 
-  height: 170svh; /* scroll length: raise for a slower dive, lower for a quicker one */
+  height: 140svh; /* scroll length: raise for a slower dive, lower for a quicker one */
   margin-top: var(--section-gap);
 
   /* everything after the planet must paint above its sticky canvas */
@@ -1193,4 +1188,93 @@ html:has(.hero:not([data-phase="live"], [data-phase="static"])) { overflow: hidd
 
 @media (prefers-reduced-motion: reduce) {
   .planet-stage::before, .planet-title .gradient-text { animation: none; }
+}
+
+/* ================================================================
+   Galaxy + code layer
+   ================================================================ */
+.portfolio {
+  background-image:
+    linear-gradient(rgb(196 168 255 / 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(196 168 255 / 0.045) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.section-label::before { content: "// "; color: #ecd5ae; }
+
+.card.panel::before,
+.card.project::before {
+  content: "● ● ●";
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.3em;
+  color: rgb(236 213 174 / 0.55);
+}
+
+.card.project::before {
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.tag, .nav-link, .facts dt { font-family: var(--font-mono); }
+.tag::before { content: "{ "; color: #c4a8ff; }
+.tag::after { content: " }"; color: #c4a8ff; }
+.nav-link::before { content: "./"; opacity: 0.5; }
+.facts dt { color: #ecd5ae; }
+.facts dt::after { content: ":"; }
+
+#contact .title::after {
+  content: "_";
+  color: #ecd5ae;
+  animation: blink 1s steps(1) infinite;
+}
+
+@keyframes blink { 50% { opacity: 0; } }
+
+.hero .hero-tagline {
+  margin-bottom: 8px;
+  font: 15px var(--font-mono);
+  letter-spacing: 0.08em;
+}
+
+.code-card {
+  max-width: 100%;
+  margin-block: 24px;
+  padding: 18px 22px;
+  overflow-x: auto;
+  text-align: left;
+  font: 13px/1.9 var(--font-mono);
+  color: #d5cedd;
+  background: rgb(14 10 26 / 0.65);
+  border: 1px solid rgb(196 168 255 / 0.25);
+  border-radius: 14px;
+  backdrop-filter: blur(10px);
+
+  & code { font: inherit; }
+  & i { font-style: normal; color: #c4a8ff; }
+  & b { font-weight: 400; color: #ecd5ae; }
+}
+
+.build {
+  position: absolute;
+  left: 20px;
+  bottom: 24px;
+  font: 12px var(--font-mono);
+  color: #ecd5ae;
+
+  &::after { content: "> building portfolio…"; }
+}
+
+.hero:is([data-phase="gather"], [data-phase="live"], [data-phase="static"]) .build::after {
+  content: "> ready ✓";
+  color: #7ee2a8;
+}
+
+.planet-note {
+  position: absolute;
+  inset: auto 20px 8svh;
+  text-align: center;
+  font: 12px var(--font-mono);
+  color: rgb(236 213 174 / 0.8);
+  opacity: var(--title);
 }
