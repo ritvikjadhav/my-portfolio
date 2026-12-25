@@ -45,8 +45,8 @@ const about = {
   ],
   facts: [
     { label: "Based in", value: "Mumbai, India" },
-    { label: "Open to", value: "Internships and junior developer roles" },
-    { label: "Focus", value: "Frontend engineering with Supabase" },
+    { label: "Open to", value: "Junior developer roles" },
+    { label: "Focus", value: "Full Stack engineering" },
     { label: "Shipped", value: "VelType and Bizvero, both live" },
   ],
 };
@@ -66,8 +66,8 @@ const projects = [
     name: "VelType",
     category: "Typing Platform",
     description:
-      "A typing platform with structured lessons, live WPM tracking and accuracy reports. Built for speed, it runs smoothly even on low-end phones.",
-    stack: ["HTML", "CSS", "JavaScript"],
+      "Typing meets racing. Master 24 lessons, track your WPM, and compete in immersive 3D races against AI or friends — built for smooth performance, even on low-end devices.",
+    stack: ["HTML", "CSS", "JavaScript", "Three.js"],
     image: "/veltype.png",
     live: "https://veltype.vercel.app",
     repo: "",
@@ -76,7 +76,7 @@ const projects = [
     name: "Bizvero",
     category: "Digital Business Platform",
     description:
-      "A storefront builder that lets small vendors launch a digital catalogue in minutes, with product management and secure data handled by Supabase.",
+      "Local businesses, one digital destination. Bizvero helps shop owners manage storefronts and product catalogues while making nearby shops easier for customers to discover.",
     stack: ["HTML", "CSS", "JavaScript", "Supabase"],
     image: "/bizvero.png",
     live: "https://bizvero.vercel.app",
