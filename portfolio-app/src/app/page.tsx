@@ -25,7 +25,7 @@ const profile = {
 };
 
 const socials = [
-  { label: "GITHUB", href: "https://github.com/ritvikjadhav" },
+  { label: "GITHUB", href: "https://github.com/ritvikverse" },
   { label: "LINKEDIN", href: "https://www.linkedin.com/in/ritvikjadhav" },
   { label: "EMAIL", href: `mailto:${profile.email}` },
 ];
